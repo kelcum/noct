@@ -6,6 +6,7 @@
   import Button from '../components/ui/Button.svelte';
   import Dialog from '../components/ui/Dialog.svelte';
   import Field from '../components/ui/Field.svelte';
+  import Menu from '../components/ui/Menu.svelte';
   import Segmented from '../components/ui/Segmented.svelte';
   import { api } from '../lib/api';
   import { fpsCapShort, priorityLabel } from '../lib/format';
@@ -122,8 +123,7 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Profiles</p>
-    <h1>Tune Roblox for the moment.</h1>
+    <h1>Profiles</h1>
     <p class="muted lede">
       A profile bundles Fast Flags, a frame-rate limit and process options. The active one is applied each time Vesper
       launches Roblox.
@@ -143,10 +143,8 @@
     <article class="profile glass" class:active>
       <div class="top">
         <h3>{p.name}</h3>
-        {#if isDefault}<span class="star" title="Default profile"
-            ><Star size={14} fill="currentColor" aria-label="Default" /></span
-          >{/if}
         <span class="spacer"></span>
+        {#if isDefault}<Badge title="Used when Vesper starts">Default</Badge>{/if}
         {#if active}<Badge tone="accent" dot>Active</Badge>{:else if p.builtin}<Badge>Built-in</Badge>{/if}
       </div>
       <p class="desc">{p.description || 'No description.'}</p>
@@ -161,60 +159,49 @@
           <Button
             size="sm"
             icon={Check}
-            onclick={() => app.attempt(() => api.profilesSetActive(p.id)).then((s) => app.setProfiles(s))}>Use</Button
+            onclick={() => app.attempt(() => api.profilesSetActive(p.id)).then((s) => app.setProfiles(s))}
           >
+            Use
+          </Button>
         {/if}
         <Button size="sm" icon={Pencil} onclick={() => edit(p)}>Edit</Button>
         <span class="spacer"></span>
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Copy}
-          label="Duplicate"
-          title="Duplicate"
-          onclick={() => app.attempt(() => api.profilesDuplicate(p.id)).then((s) => app.setProfiles(s))}
+        <Menu
+          label="More for {p.name}"
+          items={[
+            {
+              label: 'Duplicate',
+              icon: Copy,
+              onselect: () => app.attempt(() => api.profilesDuplicate(p.id)).then((s) => app.setProfiles(s)),
+            },
+            { label: 'Export to a file', icon: Download, onselect: () => exportProfile(p) },
+            ...(isDefault
+              ? []
+              : [
+                  {
+                    label: 'Use when Vesper starts',
+                    icon: Star,
+                    onselect: () => app.attempt(() => api.profilesSetDefault(p.id)).then((s) => app.setProfiles(s)),
+                  },
+                ]),
+            p.builtin
+              ? {
+                  label: 'Reset to built-in settings',
+                  icon: RotateCcw,
+                  onselect: () =>
+                    app.attempt(() => api.profilesReset(p.id), `Reset “${p.name}”`).then((s) => app.setProfiles(s)),
+                }
+              : {
+                  label: 'Delete',
+                  icon: Trash,
+                  danger: true,
+                  onselect: () => {
+                    confirmDelete = p;
+                    confirmOpen = true;
+                  },
+                },
+          ]}
         />
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Download}
-          label="Export"
-          title="Export"
-          onclick={() => exportProfile(p)}
-        />
-        {#if !isDefault}
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Star}
-            label="Make default"
-            title="Make default"
-            onclick={() => app.attempt(() => api.profilesSetDefault(p.id)).then((s) => app.setProfiles(s))}
-          />
-        {/if}
-        {#if p.builtin}
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={RotateCcw}
-            label="Reset to built-in"
-            title="Reset to built-in settings"
-            onclick={() =>
-              app.attempt(() => api.profilesReset(p.id), `Reset “${p.name}”`).then((s) => app.setProfiles(s))}
-          />
-        {:else}
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Trash}
-            label="Delete"
-            title="Delete"
-            onclick={() => {
-              confirmDelete = p;
-              confirmOpen = true;
-            }}
-          />
-        {/if}
       </div>
     </article>
   {/each}
@@ -305,8 +292,9 @@
         </p>
         <div class="cores">
           {#each Array.from({ length: Math.min(cpuCount, 64) }, (_, i) => i) as i (i)}
-            <button class="core" class:on={coreOn(i)} aria-pressed={coreOn(i)} onclick={() => toggleCore(i)}>{i}</button
-            >
+            <button class="core" class:on={coreOn(i)} aria-pressed={coreOn(i)} onclick={() => toggleCore(i)}>
+              {i}
+            </button>
           {/each}
         </div>
         {#if editing.affinity != null}
@@ -321,8 +309,10 @@
       onclick={() => {
         saveText();
         editorOpen = false;
-      }}>Done</Button
+      }}
     >
+      Done
+    </Button>
   {/snippet}
 </Dialog>
 
@@ -335,8 +325,7 @@
     margin: var(--space-2) 0 var(--space-6);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .lede {
     margin-top: var(--space-2);
@@ -362,18 +351,12 @@
   }
   .profile.active {
     border-color: color-mix(in srgb, var(--accent) 55%, transparent);
-    box-shadow:
-      inset 0 1px 0 var(--highlight),
-      var(--accent-glow);
+    box-shadow: inset 0 1px 0 var(--highlight);
   }
   .top {
     display: flex;
     align-items: center;
     gap: 8px;
-  }
-  .star {
-    color: var(--warn);
-    display: inline-flex;
   }
   .desc {
     color: var(--text-2);

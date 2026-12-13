@@ -46,7 +46,7 @@
   <Card title="What Vesper is">
     <p class="muted">
       A launcher for Roblox on Windows and macOS. It applies the Fast Flags Roblox still accepts, sets Roblox's own
-      frame-rate limit, lets you customise the cursor, emote wheel, font and sounds, and shows real performance numbers.
+      frame-rate limit, lets you customize the cursor, emote wheel, font and sounds, and shows real performance numbers.
       After each launch it reads Roblox's log to confirm what Roblox actually accepted.
     </p>
     <p class="muted">

@@ -6,6 +6,41 @@ All notable changes to Vesper are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.3.9] - 2026-12-13
+
+### Changed
+
+- A refreshed icon: the planet's horizon is thicker and brighter and the moon
+  is bigger, so it stays readable at taskbar and tray size, and the planet is
+  no longer a flat black block. The wordmark sits closer to its mark.
+- Calmer pages: each page has a plain title instead of a label and a slogan,
+  and the primary button is a solid color without the glow.
+- Rows of small icon buttons are now labeled. Recent games, Profiles, Fast
+  Flags and the Roblox card on Home keep their main action as a labeled button
+  and put the rest in a "⋯" menu that works with the keyboard.
+- The default profile is marked with a "Default" badge instead of a star.
+- Home: the game you're playing sits inside the launch card instead of a card
+  in a card, and the profile column shows what the profile does.
+- Fast Flags: categories with no allowlisted flags are hidden.
+- Customize: tiles fill even rows, every color grading slider shows a unit and
+  a sign, and upload tiles have short labels that fit.
+- Performance: charts have guide lines and show their lowest and highest value
+  over the last two minutes.
+- Settings: "Start hidden" is grayed out while Vesper doesn't start at sign-in.
+- The sidebar status is easier to read.
+- American spelling throughout ("color", "behavior", "customize").
+- Website: a plainer hero, honest feature stats, no gradient text, more
+  readable small text, and on a phone it explains that Vesper is for Windows
+  and Mac instead of offering downloads.
+- The Fast Flag catalog was checked against Roblox's allowlist on
+  2026-12-13; it is unchanged.
+
+### Security
+
+- Updated dependencies, including serde_json, rustls, rustls-webpki, cookie
+  and url, which had published advisories. `cargo audit` and `npm audit` are
+  clean.
+
 ## [0.3.8] - 2026-11-14
 
 ### Fixed

@@ -61,13 +61,13 @@
     <div class="copy">
       <div class="title">
         {info?.title ?? row.name}
-        {#if info?.risk === 'medium'}<Badge tone="warn" title="Can noticeably change how Roblox looks or performs."
-            >Medium risk</Badge
-          >{/if}
+        {#if info?.risk === 'medium'}<Badge tone="warn" title="Can noticeably change how Roblox looks or performs.">
+            Medium risk
+          </Badge>{/if}
         {#if info?.risk === 'high'}<Badge tone="bad">High risk</Badge>{/if}
-        {#if info?.status === 'removal-announced'}<Badge tone="warn" title="Roblox said it will remove this flag."
-            >Being removed</Badge
-          >{/if}
+        {#if info?.status === 'removal-announced'}<Badge tone="warn" title="Roblox said it will remove this flag.">
+            Being removed
+          </Badge>{/if}
       </div>
       <div class="name mono">{row.name}</div>
       {#if info}<p class="summary">{info.summary}</p>{/if}
@@ -105,9 +105,9 @@
           >
             <option value="">Default</option>
             {#each info.input.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
-            {#if row.value && !info.input.options.some((o) => o.value === row.value)}<option value={row.value}
-                >{row.value} (custom)</option
-              >{/if}
+            {#if row.value && !info.input.options.some((o) => o.value === row.value)}<option value={row.value}>
+                {row.value} (custom)
+              </option>{/if}
           </select>
           <ChevronDown size={14} strokeWidth={2} aria-hidden="true" />
         </div>
@@ -170,14 +170,15 @@
           {#each info.references as ref (ref)}
             {@const s = catalog.sources[ref]}
             {#if s}
-              <button class="ref" onclick={() => api.openUrl(s.url)}
-                >{s.label} <ExternalLink size={12} aria-hidden="true" /></button
-              >
+              <button class="ref" onclick={() => api.openUrl(s.url)}>
+                {s.label}
+                <ExternalLink size={12} aria-hidden="true" />
+              </button>
             {/if}
           {/each}
         </div>
         <p class="faint xs">
-          Behaviour {info.behavior === 'established'
+          Behavior {info.behavior === 'established'
             ? 'is consistent across independent sources'
             : "isn't documented by Roblox"} · catalog reviewed {catalog.reviewed}
         </p>

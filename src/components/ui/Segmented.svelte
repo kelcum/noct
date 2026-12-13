@@ -40,8 +40,10 @@
       tabindex={o.value === value ? 0 : -1}
       title={o.title}
       class:active={o.value === value}
-      onclick={() => pick(o.value)}>{o.label}</button
+      onclick={() => pick(o.value)}
     >
+      {o.label}
+    </button>
   {/each}
 </div>
 

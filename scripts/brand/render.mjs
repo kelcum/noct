@@ -122,7 +122,7 @@ const WM = {
   baseline: 196,
   tracking: -7,
   markR: 92,
-  gap: 46,
+  gap: 30,
 };
 
 function wordmarkSource(color) {
@@ -215,7 +215,7 @@ function socialPreview() {
 
   <text x="96" y="296" font-family="Geist" font-weight="600" font-size="76" letter-spacing="-2.6" fill="${ink.light}">Roblox, tuned</text>
   <text x="96" y="382" font-family="Geist" font-weight="600" font-size="76" letter-spacing="-2.6" fill="${ink.light}">and verified.</text>
-  <text x="98" y="444" font-family="Geist" font-weight="400" font-size="27" letter-spacing="-0.2" fill="${ink.muted}">A fast, private Roblox launcher for Windows.</text>
+  <text x="98" y="444" font-family="Geist" font-weight="400" font-size="27" letter-spacing="-0.2" fill="${ink.muted}">A fast, private Roblox launcher for Windows and macOS.</text>
   <text x="98" y="560" font-family="Geist Mono" font-weight="500" font-size="22" fill="#a596ff">xan.gripe/vesper</text>
 </svg>`;
 }

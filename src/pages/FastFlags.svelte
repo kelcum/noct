@@ -5,6 +5,7 @@
   import FlagRow from '../components/flags/FlagRow.svelte';
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
+  import Menu from '../components/ui/Menu.svelte';
   import Dialog from '../components/ui/Dialog.svelte';
   import Segmented from '../components/ui/Segmented.svelte';
   import Select from '../components/ui/Select.svelte';
@@ -160,8 +161,7 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Fast Flags</p>
-    <h1>Only what Roblox accepts.</h1>
+    <h1>Fast Flags</h1>
   </div>
   <div class="row">
     <span class="faint small">Editing</span>
@@ -180,13 +180,13 @@
 <section class="banner glass">
   <div class="banner-copy">
     <p>
-      <strong
-        >Since {new Date(catalog.allowlist.effective).toLocaleDateString(undefined, {
+      <strong>
+        Since {new Date(catalog.allowlist.effective).toLocaleDateString(undefined, {
           day: 'numeric',
           month: 'long',
           year: 'numeric',
-        })}, Roblox only reads {catalog.flags.length} allowlisted Fast Flags.</strong
-      >
+        })}, Roblox only reads {catalog.flags.length} allowlisted Fast Flags.
+      </strong>
       Everything else in ClientAppSettings.json is ignored. After each launch, Vesper reads Roblox's own log to confirm which
       flags it accepted.
     </p>
@@ -197,9 +197,9 @@
   </div>
   <div class="row">
     <Button size="sm" variant="ghost" icon={RefreshCw} onclick={refreshPublished}>Refresh values</Button>
-    <Button size="sm" variant="ghost" icon={ExternalLink} onclick={() => api.openUrl(catalog.allowlist.url)}
-      >Roblox announcement</Button
-    >
+    <Button size="sm" variant="ghost" icon={ExternalLink} onclick={() => api.openUrl(catalog.allowlist.url)}>
+      Roblox announcement
+    </Button>
   </div>
 </section>
 
@@ -246,21 +246,19 @@
   <span class="spacer"></span>
   <Button size="sm" icon={Plus} onclick={() => (addOpen = true)}>Custom flag</Button>
   <Button size="sm" variant="ghost" icon={ClipboardPaste} onclick={() => (pasteOpen = true)}>Paste JSON</Button>
-  <Button
-    size="sm"
-    variant="ghost"
-    icon={Upload}
-    label="Import JSON as a profile"
-    title="Import JSON as a new profile"
-    onclick={importJson}
+  <Menu
+    label="More flag actions"
+    items={[
+      { label: 'Import JSON as a new profile', icon: Upload, onselect: importJson },
+      { label: 'Export these flags as JSON', icon: Download, onselect: exportJson },
+    ]}
   />
-  <Button size="sm" variant="ghost" icon={Download} label="Export JSON" title="Export" onclick={exportJson} />
 </div>
 
 <div class="cats" role="group" aria-label="Category">
   <button class:active={category === null} onclick={() => (category = null)}>All <span>{rows.length}</span></button>
-  {#each Object.entries(CATEGORY_LABELS) as [key, label] (key)}
-    <button class:active={category === key} class:empty={counts[key] === 0} onclick={() => (category = key)}>
+  {#each Object.entries(CATEGORY_LABELS).filter(([key]) => counts[key] > 0) as [key, label] (key)}
+    <button class:active={category === key} onclick={() => (category = key)}>
       {label} <span>{counts[key]}</span>
     </button>
   {/each}
@@ -368,8 +366,7 @@
     margin: var(--space-2) 0 var(--space-5);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .banner {
     display: flex;
@@ -466,9 +463,6 @@
     color: var(--text);
     background: var(--surface-3);
     border-color: var(--border-strong);
-  }
-  .cats button.empty {
-    opacity: 0.55;
   }
   .list {
     padding: var(--space-1) var(--space-2);

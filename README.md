@@ -58,7 +58,7 @@ can't measure something.
 - **Server picking**: join the lowest-ping server, or one in a region or city
   you choose, using RoValra's public server list and your measured ping.
 - **Fast Flags** for all 18 allowlisted flags, explained in plain language,
-  with risk, confidence in the described behaviour, sources, and Roblox's
+  with risk, confidence in the described behavior, sources, and Roblox's
   published values. Conflicts (two graphics APIs at once, a texture level
   without its override) are caught and fixed in one click.
 - **Verification** from Roblox's log after each launch: accepted, denied or
@@ -70,12 +70,12 @@ can't measure something.
   240, 360, 480, unlimited, custom, or your display's refresh rate.
 - **Customize** Roblox's cursor (Shift Lock too, if you like) and emote wheel
   (built-in styles or your own image, generated at every size Roblox uses,
-  with a highlight colour), its font and death sound, its default sky
+  with a highlight color), its font and death sound, its default sky
   (built-in skies, a 360° picture or six pictures), or any other file.
   Originals are backed up and put back, and a folder button shows the files in
   Roblox's folder. On a Mac, other tools' leftovers are put back to Roblox's
   own first. Games that bring their own fonts or sky keep them.
-- **Shaders** (Windows): colour grading laid over your game while you play,
+- **Shaders** (Windows): color grading laid over your game while you play,
   with seven looks and sliders, and a hotkey to switch them while Roblox has
   the focus. Nothing is loaded into Roblox: Vesper grades a capture of Roblox's
   window, as screen recorders do.
@@ -142,7 +142,7 @@ leaves them in place until Roblox next updates.
 next to `Vesper.exe` keeps all settings in a `data` folder beside it.
 
 **Uninstalling** from Windows' "Installed apps" removes the flags and
-customisations Vesper applied to Roblox and restores its original frame-rate
+customizations Vesper applied to Roblox and restores its original frame-rate
 setting. Tick "Delete the application data" to remove Vesper's settings too.
 
 ## Using Vesper
@@ -213,7 +213,7 @@ until then, releases are unsigned.
 - Vesper never reads Roblox cookies, auth tickets, passwords or tokens.
 - It contacts `clientsettingscdn.roblox.com` (Roblox's public version and flag
   values) and `xan.gripe` (update checks). Both requests are anonymous.
-- On a Mac, when a customised Roblox file isn't Roblox's own, Vesper reads
+- On a Mac, when a customized Roblox file isn't Roblox's own, Vesper reads
   Roblox's own copy of that file from Roblox's public download
   (`setup.rbxcdn.com`), also anonymously.
 - When you open the version picker on Home, Vesper reads the list of past Roblox

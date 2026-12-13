@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { signedValue } from '../../lib/format';
   interface Props {
     value: number;
     min: number;
@@ -10,6 +11,7 @@
   }
   let { value = $bindable(), min, max, step = 1, label, unit = '', onchange }: Props = $props();
   const pct = $derived(((value - min) / (max - min)) * 100);
+  const shown = $derived(signedValue(value, min));
 </script>
 
 <div class="slider">
@@ -23,7 +25,7 @@
     style:--pct="{pct}%"
     onchange={() => onchange?.(value)}
   />
-  <output>{value}{unit}</output>
+  <output>{shown}{unit}</output>
 </div>
 
 <style>

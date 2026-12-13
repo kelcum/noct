@@ -147,7 +147,7 @@ fn roblox_original(state: &AppState, rel: &str) -> Option<String> {
 }
 
 fn colour(hex: Option<&str>) -> Result<Option<[u8; 3]>> {
-    hex.map(|h| mods::parse_hex(h).ok_or_else(|| problem("Colours look like #a596ff."))).transpose()
+    hex.map(|h| mods::parse_hex(h).ok_or_else(|| problem("Colors look like #a596ff."))).transpose()
 }
 
 fn count_files(dir: &Path) -> usize {
@@ -161,14 +161,14 @@ fn count_files(dir: &Path) -> usize {
 }
 
 fn problem(what: impl Into<String>) -> Problem {
-    Problem::new("mods", "That customisation can't be used")
+    Problem::new("mods", "That customization can't be used")
         .what(what)
         .why("The file didn't pass Vesper's checks.")
         .fix("Choose another file and try again.")
 }
 
 fn commit(app: &AppHandle, state: &AppState) -> Result<bool> {
-    lock(&state.mods).save(&state.mod_paths).map_err(|e| Problem::io("Couldn't save your customisations.", &e))?;
+    lock(&state.mods).save(&state.mod_paths).map_err(|e| Problem::io("Couldn't save your customizations.", &e))?;
     if state.roblox_running.load(Ordering::Relaxed) {
         return Ok(false);
     }
@@ -424,7 +424,7 @@ pub async fn mods_clear(app: AppHandle, kind: String) -> Result<ModsView> {
                 "sky" => m.sky = None,
                 "customFiles" => m.custom_files = false,
                 "all" => *m = ModsConfig::default(),
-                _ => return Err(Problem::invalid("Unknown customisation.", "This is a bug in Vesper.")),
+                _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in Vesper.")),
             }
         }
         if kind == "all" {
@@ -462,7 +462,7 @@ pub fn mods_reveal(app: AppHandle, state: State<'_, AppState>, kind: String) -> 
         "font" => mods::FONT_FILE.to_owned(),
         "deathSound" => mods::DEATH_SOUNDS[1].to_owned(),
         "sky" => crate::sky::face_rel("ft"),
-        _ => return Err(Problem::invalid("Unknown customisation.", "This is a bug in Vesper.")),
+        _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in Vesper.")),
     };
     let root = install.content_root();
     let mut path = root.join(mods::rel_path(&rel));

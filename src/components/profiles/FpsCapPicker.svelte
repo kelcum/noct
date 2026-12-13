@@ -32,9 +32,9 @@
 
 <div class="picker">
   <div class="chips" role="radiogroup" aria-label="Frame-rate limit">
-    <button role="radio" aria-checked={isSel(null)} class:sel={isSel(null)} onclick={() => onchange(null)}
-      >Don't change</button
-    >
+    <button role="radio" aria-checked={isSel(null)} class:sel={isSel(null)} onclick={() => onchange(null)}>
+      Don't change
+    </button>
     {#each FPS_PRESETS as fps (fps)}
       {@const cap: FpsCap = { mode: 'fixed', value: fps }}
       <button role="radio" aria-checked={isSel(cap)} class:sel={isSel(cap)} onclick={() => onchange(cap)}>{fps}</button>
@@ -43,20 +43,26 @@
       role="radio"
       aria-checked={isSel({ mode: 'matchDisplay' })}
       class:sel={isSel({ mode: 'matchDisplay' })}
-      onclick={() => onchange({ mode: 'matchDisplay' })}>Match display{displayHz ? ` · ${displayHz}` : ''}</button
+      onclick={() => onchange({ mode: 'matchDisplay' })}
     >
+      Match display{displayHz ? ` · ${displayHz}` : ''}
+    </button>
     <button
       role="radio"
       aria-checked={isSel({ mode: 'unlimited' })}
       class:sel={isSel({ mode: 'unlimited' })}
-      onclick={() => onchange({ mode: 'unlimited' })}>Unlimited</button
+      onclick={() => onchange({ mode: 'unlimited' })}
     >
+      Unlimited
+    </button>
     <button
       role="radio"
       aria-checked={isSel({ mode: 'robloxDefault' })}
       class:sel={isSel({ mode: 'robloxDefault' })}
-      onclick={() => onchange({ mode: 'robloxDefault' })}>Roblox default</button
+      onclick={() => onchange({ mode: 'robloxDefault' })}
     >
+      Roblox default
+    </button>
   </div>
   <div class="custom" class:sel={customSelected}>
     <label for="fps-custom">Custom</label>

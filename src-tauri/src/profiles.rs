@@ -483,7 +483,7 @@ pub fn builtins_use_established_flags(catalog: &Catalog) -> Result<(), String> {
         for name in builtin(b).flags.keys() {
             match catalog.get(name) {
                 Some(info) if info.behavior == Behavior::Established => {}
-                Some(_) => return Err(format!("{b:?} uses {name}, whose behaviour is uncertain")),
+                Some(_) => return Err(format!("{b:?} uses {name}, whose behavior is uncertain")),
                 None => return Err(format!("{b:?} uses {name}, which isn't allowlisted")),
             }
         }

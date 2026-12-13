@@ -108,13 +108,13 @@
         {#each list.builds as b (b.hash)}
           <li class="row">
             <div class="info">
-              <span class="name"
-                ><span class="mono">{b.version}</span>
-                {#if pinned === b.hash}<Badge tone="ok" dot>In use</Badge>{/if}</span
-              >
-              <span class="faint small"
-                >{back(b.versionsBack)}{b.released ? ` · released ${relativeTime(b.released)}` : ''}</span
-              >
+              <span class="name">
+                <span class="mono">{b.version}</span>
+                {#if pinned === b.hash}<Badge tone="ok" dot>In use</Badge>{/if}
+              </span>
+              <span class="faint small">
+                {back(b.versionsBack)}{b.released ? ` · released ${relativeTime(b.released)}` : ''}
+              </span>
             </div>
             {#if b.tooOld}
               <Badge tone="warn" title="Roblox refused this version or a newer one on this PC.">Too old</Badge>
@@ -244,7 +244,7 @@
   .fill {
     height: 100%;
     border-radius: 3px;
-    background: var(--accent-gradient);
+    background: var(--accent-strong);
     transition: width var(--dur-fast) var(--ease-out);
   }
 </style>

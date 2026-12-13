@@ -7,3 +7,5 @@ assets
 website/vesper/assets/brand
 package-lock.json
 *.md
+brag-output
+.impeccable

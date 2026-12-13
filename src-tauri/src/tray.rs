@@ -82,14 +82,13 @@ fn tooltip(app: &AppHandle) -> String {
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let mac = cfg!(target_os = "macos");
-    let icon = if mac {
-        Image::from_bytes(include_bytes!("../icons/tray-template.png"))?
+    let builder = if mac {
+        TrayIconBuilder::with_id(TRAY_ID)
+            .icon_templated(Image::from_bytes(include_bytes!("../icons/tray-template.png"))?)
     } else {
-        Image::from_bytes(include_bytes!("../icons/tray.png"))?
+        TrayIconBuilder::with_id(TRAY_ID).icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
     };
-    TrayIconBuilder::with_id(TRAY_ID)
-        .icon(icon)
-        .icon_as_template(mac)
+    builder
         .tooltip(tooltip(app))
         .menu(&build_menu(app)?)
         .show_menu_on_left_click(mac)

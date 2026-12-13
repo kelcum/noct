@@ -271,7 +271,7 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
     if let Some(r) = state.apply_mods(&install.dir) {
         if !r.missing.is_empty() {
             lock(&state.notices).push(format!(
-                "This Roblox version doesn't have {} file(s) a customisation replaces, so they were skipped. Roblox may have moved them.",
+                "This Roblox version doesn't have {} file(s) a customization replaces, so they were skipped. Roblox may have moved them.",
                 r.missing.len()
             ));
         }

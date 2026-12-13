@@ -817,7 +817,7 @@ pub fn apply_build(
                 continue;
             }
             if sha(cur) != entry.sha256 && !is_original(entry, cur) {
-                log::info!("{rel} was changed by another program; writing the customisation again");
+                log::info!("{rel} was changed by another program; writing the customization again");
             }
         }
         let mut original = ours.and_then(|o| o.original.clone());
@@ -1032,7 +1032,7 @@ mod tests {
         assert_eq!(r.written, 2, "{r:?}");
         let img = image::load_from_memory(&read(&e, CURSOR_FILES[0])).unwrap().to_rgba8();
         assert_eq!(img.dimensions(), (64, 64));
-        assert_eq!(img.get_pixel(32, 32)[0], 255, "red in the centre");
+        assert_eq!(img.get_pixel(32, 32)[0], 255, "red in the center");
         assert_eq!(img.get_pixel(2, 2)[3], 0, "transparent outside the scaled area");
 
         let again = apply(&cfg, &e.mods, &e.install, &mut ledger);
@@ -1091,7 +1091,7 @@ mod tests {
         assert_eq!(ring.width(), 1920);
         let hl = image::load_from_memory(&read(&e, &wheel_rel("Large", "SelectedLine", ""))).unwrap().to_rgba8();
         let px = hl.get_pixel(0, 0);
-        assert_eq!((px[0], px[1], px[2], px[3]), (0xa5, 0x96, 0xff, 128), "colour changed, alpha kept");
+        assert_eq!((px[0], px[1], px[2], px[3]), (0xa5, 0x96, 0xff, 128), "color changed, alpha kept");
 
         let cfg2 = ModsConfig {
             emote_wheel: Some(WheelMod {
@@ -1132,7 +1132,7 @@ mod tests {
         assert_eq!((slot[0], slot[1], slot[2], slot[3]), (100, 50, 25, 255), "picture darkened by half");
         let centre = ring.get_pixel(200, 200);
         assert_eq!(centre[3], 255);
-        assert!(centre[0] < 80, "centre darkened further so text stays readable: {centre:?}");
+        assert!(centre[0] < 80, "center darkened further so text stays readable: {centre:?}");
         let a = 22.5f32.to_radians();
         let (x, y) = (200.0 + a.sin() * 140.0, 200.0 - a.cos() * 140.0);
         let divider = ring.get_pixel(x as u32, y as u32);

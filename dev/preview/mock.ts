@@ -12,6 +12,7 @@ const version = '0.742.0.7421053';
 const versionHash = 'version-cec3ad5889b447cf';
 
 const settings = structuredClone(defaults.settings) as Record<string, any>;
+settings.general = { ...settings.general, startWithWindows: true };
 settings.discord = {
   ...settings.discord,
   richPresence: true,

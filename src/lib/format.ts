@@ -102,3 +102,22 @@ export function duration(ms: number): string {
 export function serverKindLabel(kind: 'public' | 'private' | 'reserved'): string | null {
   return kind === 'private' ? 'Private server' : kind === 'reserved' ? 'Reserved server' : null;
 }
+
+export function rangeLabel(values: (number | null | undefined)[], unit: string): string {
+  const known = values.filter((v): v is number => v != null && Number.isFinite(v));
+  if (!known.length) return '—';
+  const lo = Math.round(Math.min(...known));
+  const hi = Math.round(Math.max(...known));
+  return lo === hi ? `${hi}${unit}` : `${lo}–${hi}${unit}`;
+}
+
+export function signedValue(value: number, min: number): string {
+  if (min >= 0 || value === 0) return `${value}`;
+  return value > 0 ? `+${value}` : `−${-value}`;
+}
+
+export function balancedColumns(count: number, max = 5): number {
+  if (count <= max) return Math.max(1, count);
+  const rows = Math.ceil(count / max);
+  return Math.ceil(count / rows);
+}

@@ -15,6 +15,7 @@
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
   import Card from '../components/ui/Card.svelte';
+  import Menu from '../components/ui/Menu.svelte';
   import NowPlaying from '../components/games/NowPlaying.svelte';
   import ServerPicker from '../components/games/ServerPicker.svelte';
   import VersionPicker from '../components/games/VersionPicker.svelte';
@@ -142,8 +143,7 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Home</p>
-    <h1>Good to see you.</h1>
+    <h1>Home</h1>
   </div>
   {#if app.update.state === 'available'}
     <Button icon={Download} onclick={() => app.go('settings', 'updates')}>Vesper {app.update.version} is ready</Button>
@@ -188,11 +188,10 @@
       </div>
     {:else if app.robloxRunning}
       {#if app.nowPlaying}
-        <div class="now-playing"><NowPlaying now={app.nowPlaying} rejoin={false} /></div>
+        <div class="now-playing"><NowPlaying now={app.nowPlaying} rejoin={false} flat /></div>
       {/if}
       <p class="state ok">
-        <CircleCheck size={15} aria-hidden="true" /> Roblox is running. Flag, customisation and frame-rate changes apply the
-        next time it starts; “{launchLabel}” does that now.
+        <CircleCheck size={15} aria-hidden="true" /> Roblox is running. Changes apply at its next start, or now with “{launchLabel}”.
       </p>
     {:else if install && !busy}
       <p class="state">
@@ -206,14 +205,14 @@
         <TriangleAlert size={16} aria-hidden="true" class="warnc" />
         <div class="ended-text">
           <strong>Roblox closed while you were in {ended.name ?? `place ${ended.placeId}`}.</strong>
-          <span class="muted small"
-            >After {duration(ended.playedSecs * 1000)}, without leaving the game first. A crash, a kick or a lost
-            connection can do that.</span
-          >
+          <span class="muted small">
+            After {duration(ended.playedSecs * 1000)}, without leaving the game first. A crash, a kick or a lost
+            connection can do that.
+          </span>
         </div>
-        <Button size="sm" icon={RotateCw} disabled={busy} onclick={rejoin}
-          >{ended.joinUrl ? 'Rejoin server' : 'Play again'}</Button
-        >
+        <Button size="sm" icon={RotateCw} disabled={busy} onclick={rejoin}>
+          {ended.joinUrl ? 'Rejoin server' : 'Play again'}
+        </Button>
         <Button size="sm" variant="ghost" onclick={() => api.playingDismissEnd()}>Dismiss</Button>
       </div>
     {/if}
@@ -235,14 +234,15 @@
         options={app.profiles.profiles.map((p) => ({ value: p.id, label: p.name }))}
         onchange={setProfile}
       />
+      {#if profile.description}<p class="profile-desc">{profile.description}</p>{/if}
       <div class="chips">
         <Badge tone="accent">{fpsCapShort(profile.fpsCap, app.boot?.system.displayHz)}</Badge>
         <Badge>{flagCount} flag{flagCount === 1 ? '' : 's'}</Badge>
         {#if profile.priority !== 'normal' && !isMac}<Badge>{priorityLabel(profile.priority)}</Badge>{/if}
       </div>
-      <button class="link small" onclick={() => app.go('profiles')}
-        >Edit profile <ArrowRight size={13} aria-hidden="true" /></button
-      >
+      <button class="link small" onclick={() => app.go('profiles')}>
+        Edit profile <ArrowRight size={13} aria-hidden="true" />
+      </button>
     {/if}
   </div>
 </section>
@@ -255,43 +255,35 @@
     subtitle={pinned ? 'Older version, kept by Vesper' : install ? sourceLabel(install.source) : 'Not detected'}
   >
     {#snippet actions()}
-      {#if install}<Button
-          size="sm"
-          variant="ghost"
-          icon={History}
-          label="Change Roblox version"
-          title="Change Roblox version"
-          onclick={() => (versionsOpen = true)}
-        />{/if}
-      <Button
-        size="sm"
-        variant="ghost"
-        icon={RefreshCw}
-        label="Detect again"
-        title="Detect again"
-        onclick={() => api.robloxDetect().then((d) => (app.detection = d))}
+      {#if install}<Button size="sm" variant="ghost" icon={History} onclick={() => (versionsOpen = true)}>
+          Versions
+        </Button>{/if}
+      <Menu
+        label="More for Roblox"
+        items={[
+          {
+            label: 'Detect Roblox again',
+            icon: RefreshCw,
+            onselect: () => api.robloxDetect().then((d) => (app.detection = d)),
+          },
+          ...(install
+            ? [{ label: 'Open Roblox folder', icon: FolderOpen, onselect: () => api.openFolder('roblox') }]
+            : []),
+        ]}
       />
-      {#if install}<Button
-          size="sm"
-          variant="ghost"
-          icon={FolderOpen}
-          label="Open Roblox folder"
-          title="Open folder"
-          onclick={() => api.openFolder('roblox')}
-        />{/if}
     {/snippet}
     {#if install}
       <div class="kv">
         <span>Version</span><span class="mono">{install.version ?? 'unknown'}</span>
         <span>Status</span>
         <span>
-          {#if pinned}<Badge tone="warn" title="Vesper launches this version until you go back to latest."
-              >Older version</Badge
-            >
+          {#if pinned}<Badge tone="warn" title="Vesper launches this version until you go back to latest.">
+              Older version
+            </Badge>
           {:else if !latest}<span class="faint">Not checked</span>
-          {:else if outdated}<Badge tone="warn" title="Roblox updates itself when it next starts."
-              >Update available · {minorVersion(latest.version)}</Badge
-            >
+          {:else if outdated}<Badge tone="warn" title="Roblox updates itself when it next starts.">
+              Update available · {minorVersion(latest.version)}
+            </Badge>
           {:else}<Badge tone="ok">Up to date</Badge>{/if}
         </span>
         <span>Last launch</span>
@@ -306,8 +298,9 @@
           {:else}
             If Roblox says it's out of date (error 280), this version is too old.
           {/if}
-          <button class="link small" onclick={() => (versionsOpen = true)}>Pick a newer one or go back to latest</button
-          >
+          <button class="link small" onclick={() => (versionsOpen = true)}>
+            Pick a newer one or go back to latest
+          </button>
         </p>
       {/if}
       {#if app.detection.protocol && app.detection.protocol.owner !== 'Roblox' && app.detection.protocol.owner !== 'Vesper'}
@@ -316,7 +309,7 @@
         </p>
       {/if}
     {:else}
-      <p class="muted">Install Roblox, open it once, then press Detect again.</p>
+      <p class="muted">Install Roblox and open it once, then choose Detect Roblox again from the ⋯ menu.</p>
     {/if}
   </Card>
 
@@ -338,9 +331,9 @@
       {#if report.notRead.length}<p class="note">
           {report.notRead.length} flag(s) weren't read, likely because a different Roblox copy was launched.
         </p>{/if}
-      <button class="link small" onclick={() => app.go('flags')}
-        >See flags <ArrowRight size={13} aria-hidden="true" /></button
-      >
+      <button class="link small" onclick={() => app.go('flags')}>
+        See flags <ArrowRight size={13} aria-hidden="true" />
+      </button>
     {:else}
       <p class="muted">
         Launch Roblox with flags set and Vesper will read Roblox's own log to confirm which ones it accepted.
@@ -369,8 +362,9 @@
       {:else}
         <div class="kv">
           <span>CPU</span><span class="mono">{percent(perf.system.cpuPercent)}</span>
-          <span>Memory</span><span class="mono">{bytes(perf.system.memoryUsed)} / {bytes(perf.system.memoryTotal)}</span
-          >
+          <span>Memory</span><span class="mono">
+            {bytes(perf.system.memoryUsed)} / {bytes(perf.system.memoryTotal)}
+          </span>
           <span>GPU</span><span class="mono">{percent(perf.system.gpuPercent)}</span>
         </div>
         <Sparkline label="CPU usage" values={series((s) => s.system.cpuPercent)} max={100} />
@@ -429,8 +423,7 @@
     margin: var(--space-2) 0 var(--space-5);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .hero {
     display: grid;
@@ -516,6 +509,11 @@
     gap: var(--space-3);
     padding-left: var(--space-6);
     border-left: 1px solid var(--border);
+  }
+  .profile-desc {
+    color: var(--text-2);
+    font-size: var(--text-sm);
+    line-height: 1.45;
   }
   .chips {
     display: flex;

@@ -9,7 +9,19 @@ import {
   parseFlagJson,
   verificationBadge,
 } from '../src/lib/flags';
-import { bytes, compareVersions, fpsCapLabel, minorVersion, percent, relativeTime } from '../src/lib/format';
+import {
+  balancedColumns,
+  bytes,
+  compareVersions,
+  duration,
+  fpsCapLabel,
+  minorVersion,
+  percent,
+  rangeLabel,
+  relativeTime,
+  serverKindLabel,
+  signedValue,
+} from '../src/lib/format';
 import { gameKey, hotkeyLabel, matchesQuery, profileForGame, totalsByGame } from '../src/lib/games';
 import type { Visit } from '../src/lib/types';
 import type { Catalog } from '../src/lib/types';
@@ -47,6 +59,43 @@ describe('format', () => {
     expect(compareVersions('0.99.0.1', '0.741.0.1')).toBeLessThan(0);
     expect(compareVersions('0.741.0.1', '0.741.0.1')).toBe(0);
     expect(minorVersion('0.742.0.7421053')).toBe('0.742');
+  });
+});
+
+describe('format helpers added in 0.3.9', () => {
+  it('labels chart ranges from known samples only', () => {
+    expect(rangeLabel([], '%')).toBe('—');
+    expect(rangeLabel([null, undefined], '%')).toBe('—');
+    expect(rangeLabel([12.4, null, 12.2], '%')).toBe('12%');
+    expect(rangeLabel([8.2, 11.4, 9], '%')).toBe('8–11%');
+    expect(rangeLabel([143.6, 144.2, Number.NaN], ' FPS')).toBe('144 FPS');
+  });
+
+  it('signs values only on sliders that go below zero', () => {
+    expect(signedValue(40, 0)).toBe('40');
+    expect(signedValue(40, -100)).toBe('+40');
+    expect(signedValue(-25, -100)).toBe('−25');
+    expect(signedValue(0, -100)).toBe('0');
+  });
+
+  it('balances tile rows instead of leaving orphans', () => {
+    expect(balancedColumns(0)).toBe(1);
+    expect(balancedColumns(4)).toBe(4);
+    expect(balancedColumns(5)).toBe(5);
+    expect(balancedColumns(7)).toBe(4);
+    expect(balancedColumns(8)).toBe(4);
+    expect(balancedColumns(9)).toBe(5);
+    expect(balancedColumns(11)).toBe(4);
+  });
+
+  it('describes durations and server kinds', () => {
+    expect(duration(20_000)).toBe('less than a minute');
+    expect(duration(23 * 60_000)).toBe('23 min');
+    expect(duration(120 * 60_000)).toBe('2 h');
+    expect(duration(135 * 60_000)).toBe('2 h 15 min');
+    expect(serverKindLabel('public')).toBeNull();
+    expect(serverKindLabel('private')).toBe('Private server');
+    expect(serverKindLabel('reserved')).toBe('Reserved server');
   });
 });
 
@@ -100,6 +149,25 @@ describe('flag rows', () => {
     expect(c.networking).toBe(0);
     expect(c.physics).toBe(0);
     expect(c.rendering).toBeGreaterThan(0);
+  });
+});
+
+describe('catalog', () => {
+  it('lists exactly the 18 allowlisted flags with unique names', () => {
+    const names = catalog.flags.map((f) => f.name);
+    expect(names).toHaveLength(18);
+    expect(new Set(names).size).toBe(names.length);
+  });
+
+  it('keeps known-ignored entries off the allowlist', () => {
+    const names = new Set(catalog.flags.map((f) => f.name));
+    for (const k of catalog.knownIgnored) expect(names.has(k.name)).toBe(false);
+  });
+
+  it('has a valid review date that is not in the future', () => {
+    const reviewed = new Date(`${catalog.reviewed}T00:00:00Z`);
+    expect(Number.isNaN(reviewed.getTime())).toBe(false);
+    expect(reviewed.getTime()).toBeLessThanOrEqual(Date.now());
   });
 });
 

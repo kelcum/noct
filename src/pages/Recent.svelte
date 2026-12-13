@@ -19,6 +19,7 @@
   import Card from '../components/ui/Card.svelte';
   import Dialog from '../components/ui/Dialog.svelte';
   import Field from '../components/ui/Field.svelte';
+  import Menu from '../components/ui/Menu.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import GameIcon from '../components/games/GameIcon.svelte';
   import GameProfile from '../components/games/GameProfile.svelte';
@@ -119,7 +120,6 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Recent</p>
     <h1>Recent games</h1>
   </div>
   <div class="tools">
@@ -147,9 +147,9 @@
           <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
           <h3>History is off</h3>
           <p>Turn it on to keep a list of the games and servers you play, on this PC only.</p>
-          <Button variant="primary" onclick={() => app.saveSettings({ games: { history: true } })}
-            >Keep a history</Button
-          >
+          <Button variant="primary" onclick={() => app.saveSettings({ games: { history: true } })}>
+            Keep a history
+          </Button>
         </div>
       </Card>
     {:else if !app.history.visits.length}
@@ -183,9 +183,10 @@
           <div class="title">
             <span class="name" title={v.name ?? ''}>{v.name ?? `Place ${v.placeId}`}</span>
             {#if isCurrent(v)}<Badge tone="ok" dot>Playing</Badge>{/if}
-            {#if assigned}<Badge tone="info" title="Launches with this profile"
-                ><Layers size={11} aria-hidden="true" /> {assigned}</Badge
-              >{/if}
+            {#if assigned}<Badge tone="info" title="Launches with this profile">
+                <Layers size={11} aria-hidden="true" />
+                {assigned}
+              </Badge>{/if}
           </div>
           <div class="meta">
             {#if v.creator}<span>by {v.creator}</span>{/if}
@@ -202,8 +203,10 @@
               icon={LogIn}
               disabled={busy}
               title="Join this same server, if it's still open"
-              onclick={() => launch(url)}>Join server</Button
+              onclick={() => launch(url)}
             >
+              Join server
+            </Button>
           {/if}
           <Button
             size="sm"
@@ -211,49 +214,27 @@
             icon={Play}
             disabled={busy}
             title="Play this game in any server"
-            onclick={() => launch(String(v.placeId))}>Play</Button
+            onclick={() => launch(String(v.placeId))}
           >
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={v.pinned ? PinOff : Pin}
-            label={v.pinned ? 'Unpin' : 'Pin'}
-            title={v.pinned ? 'Unpin' : 'Pin to the top'}
-            onclick={() => pin(v)}
-          />
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Layers}
-            label="Profile for this game"
-            title="Profile for this game"
-            onclick={() => chooseProfile(v)}
-          />
-          {#if url}
-            <Button
-              size="sm"
-              variant="ghost"
-              icon={Copy}
-              label="Copy join link"
-              title="Copy join link"
-              onclick={() => copy(v)}
-            />
-          {/if}
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={ExternalLink}
-            label="Game page"
-            title="Open the game's page"
-            onclick={() => api.openUrl(`https://www.roblox.com/games/${v.placeId}`)}
-          />
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={X}
-            label="Remove"
-            title="Remove from history"
-            onclick={() => remove(v)}
+            Play
+          </Button>
+          <Menu
+            label="More for {v.name ?? `place ${v.placeId}`}"
+            items={[
+              {
+                label: v.pinned ? 'Unpin' : 'Pin to the top',
+                icon: v.pinned ? PinOff : Pin,
+                onselect: () => pin(v),
+              },
+              { label: 'Profile for this game', icon: Layers, onselect: () => chooseProfile(v) },
+              ...(url ? [{ label: 'Copy join link', icon: Copy, onselect: () => copy(v) }] : []),
+              {
+                label: 'Open game page',
+                icon: ExternalLink,
+                onselect: () => api.openUrl(`https://www.roblox.com/games/${v.placeId}`),
+              },
+              { label: 'Remove from history', icon: X, danger: true, onselect: () => remove(v) },
+            ]}
           />
         </div>
       </li>
@@ -329,7 +310,7 @@
       </Field>
       <p class="note">
         Servers close when everyone leaves, so an old “Join server” link may land you in a new server instead. Joining
-        from here goes through Vesper, so your profile and customisations apply.
+        from here goes through Vesper, so your profile and customizations apply.
       </p>
     </Card>
   </aside>
@@ -391,16 +372,8 @@
     font: inherit;
     outline: none;
   }
-  .eyebrow {
-    margin: 0;
-    font-size: var(--text-xs);
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-3);
-  }
   h1 {
-    margin: 4px 0 0;
+    margin: 0;
     font-size: var(--text-2xl);
     letter-spacing: var(--tracking-tight);
   }

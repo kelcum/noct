@@ -87,7 +87,7 @@
           <img class="logo" src={iconUrl} alt="" width="84" height="84" />
           <h1>Welcome to Vesper</h1>
           <p class="lead">
-            A calm launcher for Roblox: the Fast Flags Roblox still accepts, a frame-rate limit, customisation and
+            A calm launcher for Roblox: the Fast Flags Roblox still accepts, a frame-rate limit, customization and
             honest performance numbers.
           </p>
           <p class="muted small">No accounts, no telemetry. Vesper never touches your Roblox login.</p>
@@ -123,8 +123,9 @@
             </div>
           {/if}
           <div class="row">
-            <Button size="sm" variant="ghost" icon={RefreshCw} loading={detecting} onclick={detect}>Detect again</Button
-            >
+            <Button size="sm" variant="ghost" icon={RefreshCw} loading={detecting} onclick={detect}>
+              Detect again
+            </Button>
             <Button size="sm" variant="ghost" icon={FolderOpen} onclick={chooseFolder}>It's somewhere else…</Button>
           </div>
         {:else if step === 2}
@@ -217,8 +218,10 @@
               icon={Play}
               loading={finishing}
               disabled={!install}
-              onclick={() => finish(true)}>Launch Roblox</Button
+              onclick={() => finish(true)}
             >
+              Launch Roblox
+            </Button>
             <Button size="lg" loading={finishing} onclick={() => finish(false)}>Open Vesper</Button>
           </div>
         {/if}
@@ -273,7 +276,7 @@
   .dots li.current {
     width: 24px;
     border-radius: 4px;
-    background: var(--accent-gradient);
+    background: var(--accent-strong);
   }
   .panel {
     width: min(620px, 100%);

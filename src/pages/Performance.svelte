@@ -7,7 +7,7 @@
   import Sparkline from '../components/ui/Sparkline.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import { api } from '../lib/api';
-  import { bytes, fpsCapLabel, percent, priorityLabel } from '../lib/format';
+  import { bytes, fpsCapLabel, percent, priorityLabel, rangeLabel } from '../lib/format';
   import { computer, isMac, osName } from '../lib/platform';
   import { app } from '../lib/store.svelte';
   import type { FpsCapStatus, PerfSample } from '../lib/types';
@@ -47,8 +47,7 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Performance</p>
-    <h1>Measured, not promised.</h1>
+    <h1>Performance</h1>
     <p class="muted lede">
       Live numbers from {osName}. Vesper never opens a handle to Roblox to read them, and shows a dash rather than a
       guess when something can't be measured.
@@ -87,7 +86,7 @@
         <div class="sub">macOS doesn't let other apps count Roblox's frames</div>
       {:else}
         <div class="value faint">—</div>
-        <div class="sub">No frames yet (minimised, loading, or not Direct3D)</div>
+        <div class="sub">No frames yet (minimized, loading, or not Direct3D)</div>
       {/if}
     </div>
     <div class="tile glass">
@@ -127,7 +126,14 @@
           <span class="small muted">Frame rate</span><Sparkline
             label="Frame rate history"
             values={series((x) => x.roblox?.frames?.fps)}
+            grid
           />
+          <span class="range mono" title="Lowest and highest in the last two minutes">
+            {rangeLabel(
+              series((x) => x.roblox?.frames?.fps),
+              ' FPS',
+            )}
+          </span>
         </div>
         <div class="chart">
           <span class="small muted">CPU</span><Sparkline
@@ -135,7 +141,14 @@
             values={series((x) => x.roblox?.cpuPercent)}
             max={100}
             color="var(--blue-400)"
+            grid
           />
+          <span class="range mono" title="Lowest and highest in the last two minutes">
+            {rangeLabel(
+              series((x) => x.roblox?.cpuPercent),
+              '%',
+            )}
+          </span>
         </div>
         <div class="chart">
           <span class="small muted">GPU</span><Sparkline
@@ -143,7 +156,14 @@
             values={series((x) => x.roblox?.gpuPercent)}
             max={100}
             color="var(--ok)"
+            grid
           />
+          <span class="range mono" title="Lowest and highest in the last two minutes">
+            {rangeLabel(
+              series((x) => x.roblox?.gpuPercent),
+              '%',
+            )}
+          </span>
         </div>
       {:else}
         <p class="muted">Roblox isn't running. Charts fill in once it starts.</p>
@@ -152,9 +172,9 @@
     <Card title="This {computer}" subtitle="Whole system">
       <div class="kv">
         <span>CPU</span><span class="mono">{percent(s?.system.cpuPercent)}</span>
-        <span>Memory</span><span class="mono"
-          >{s ? `${bytes(s.system.memoryUsed)} of ${bytes(s.system.memoryTotal)}` : '—'}</span
-        >
+        <span>Memory</span><span class="mono">
+          {s ? `${bytes(s.system.memoryUsed)} of ${bytes(s.system.memoryTotal)}` : '—'}
+        </span>
         <span>GPU</span><span class="mono">{percent(s?.system.gpuPercent)}</span>
       </div>
       <div class="chart">
@@ -163,7 +183,14 @@
           values={series((x) => x.system.cpuPercent)}
           max={100}
           color="var(--blue-400)"
+          grid
         />
+        <span class="range mono" title="Lowest and highest in the last two minutes">
+          {rangeLabel(
+            series((x) => x.system.cpuPercent),
+            '%',
+          )}
+        </span>
       </div>
       <div class="chart">
         <span class="small muted">GPU</span><Sparkline
@@ -171,7 +198,14 @@
           values={series((x) => x.system.gpuPercent)}
           max={100}
           color="var(--ok)"
+          grid
         />
+        <span class="range mono" title="Lowest and highest in the last two minutes">
+          {rangeLabel(
+            series((x) => x.system.gpuPercent),
+            '%',
+          )}
+        </span>
       </div>
     </Card>
   </div>
@@ -212,8 +246,10 @@
           variant="ghost"
           icon={RotateCcw}
           onclick={restoreCap}
-          disabled={app.robloxRunning || (cap.locked && cap.original !== cap.current)}>Restore original</Button
+          disabled={app.robloxRunning || (cap.locked && cap.original !== cap.current)}
         >
+          Restore original
+        </Button>
       {/if}
     </div>
     {#if !app.settings.roblox.applyFpsCap || cap?.locked}
@@ -223,10 +259,10 @@
         {/if}
         {#if cap?.locked}
           <p class="note-line">
-            <Badge tone="warn">Read-only</Badge><span
-              >Roblox's settings file is locked, usually by another launcher's “lock settings” option. Vesper leaves the
-              lock alone, so the limit can't change until it's turned off there.</span
-            >
+            <Badge tone="warn">Read-only</Badge><span>
+              Roblox's settings file is locked, usually by another launcher's “lock settings” option. Vesper leaves the
+              lock alone, so the limit can't change until it's turned off there.
+            </span>
           </p>
         {/if}
       </div>
@@ -236,9 +272,9 @@
     <div class="kv">
       <span>{osName}</span><span>{sys.os}</span>
       <span>Processor</span><span>{sys.cpu}</span>
-      {#each sys.gpus as g (g.name)}<span>Graphics</span><span
-          >{g.name} · {g.dedicatedMemory ? bytes(g.dedicatedMemory, 0) : 'shared memory'}</span
-        >{/each}
+      {#each sys.gpus as g (g.name)}<span>Graphics</span><span>
+          {g.name} · {g.dedicatedMemory ? bytes(g.dedicatedMemory, 0) : 'shared memory'}
+        </span>{/each}
       <span>Memory</span><span>{bytes(sys.memoryTotal, 0)}</span>
       <span>Display</span><span>{sys.displayHz ? `${sys.displayHz} Hz` : 'unknown'}</span>
     </div>
@@ -254,8 +290,7 @@
     margin: var(--space-2) 0 var(--space-6);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .lede {
     margin-top: var(--space-2);
@@ -307,10 +342,16 @@
   }
   .chart {
     display: grid;
-    grid-template-columns: 70px 1fr;
+    grid-template-columns: 70px 1fr 96px;
     align-items: center;
     gap: var(--space-3);
     margin-top: var(--space-2);
+  }
+  .range {
+    color: var(--text-2);
+    font-size: var(--text-xs);
+    text-align: right;
+    white-space: nowrap;
   }
   .kv {
     display: grid;

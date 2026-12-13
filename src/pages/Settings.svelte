@@ -233,7 +233,6 @@
 </script>
 
 <header class="head">
-  <p class="eyebrow">Settings</p>
   <h1>Settings</h1>
 </header>
 
@@ -246,10 +245,7 @@
 
   <div class="sections">
     <Card id="s-general" title="General">
-      <Field
-        label={isMac ? 'Open at login' : 'Start with Windows'}
-        hint="Vesper starts in the {trayName} when you sign in."
-      >
+      <Field label={isMac ? 'Open at login' : 'Start with Windows'} hint="Vesper starts when you sign in.">
         <Toggle
           label={isMac ? 'Open at login' : 'Start with Windows'}
           checked={s.general.startWithWindows}
@@ -263,6 +259,7 @@
         <Toggle
           label="Start hidden"
           checked={s.general.startMinimized}
+          disabled={!s.general.startWithWindows}
           onchange={(v) => app.saveSettings({ general: { startMinimized: v } })}
         />
       </Field>
@@ -432,8 +429,10 @@
                 app.settings = st;
               }
             }
-          }}>Choose…</Button
+          }}
         >
+          Choose…
+        </Button>
         {#if s.appearance.background}
           <Button
             size="sm"
@@ -444,8 +443,10 @@
                 invalidateBackground();
                 app.settings = st;
               }
-            }}>Remove</Button
+            }}
           >
+            Remove
+          </Button>
         {/if}
       </Field>
     </Card>
@@ -496,8 +497,10 @@
         {#if s.roblox.installDir}<Button
             size="sm"
             variant="ghost"
-            onclick={() => app.saveSettings({ roblox: { installDir: null } })}>Automatic</Button
-          >{/if}
+            onclick={() => app.saveSettings({ roblox: { installDir: null } })}
+          >
+            Automatic
+          </Button>{/if}
       </Field>
       {#if app.detection.overrideProblem}<p class="warn small">{app.detection.overrideProblem}</p>{/if}
       {#if app.detection.installs.length > 1}
@@ -692,13 +695,13 @@
           <div>
             <div class="label">Your ping to Roblox's regions</div>
             <p class="faint small">
-              Measured with a quick connection to a cloud data centre in or next to each city; cities without one are
+              Measured with a quick connection to a cloud data center in or next to each city; cities without one are
               estimated from distance.
             </p>
           </div>
-          <Button size="sm" icon={Gauge} loading={pinging} onclick={testPing}
-            >{pings ? 'Test again' : 'Test ping'}</Button
-          >
+          <Button size="sm" icon={Gauge} loading={pinging} onclick={testPing}>
+            {pings ? 'Test again' : 'Test ping'}
+          </Button>
         </div>
         {#if byRegion.length}
           <div class="ping-grid">
@@ -714,9 +717,10 @@
                   {best.ms ?? '—'}<span> ms</span>
                 </div>
                 <div class="ping-cities faint">
-                  {#each g.cities as c (c.key)}<span title={c.measured ? 'Measured' : 'Estimated from distance'}
-                      >{c.city} {c.ms ?? '—'}{c.measured ? '' : '*'}</span
-                    >{/each}
+                  {#each g.cities as c (c.key)}<span title={c.measured ? 'Measured' : 'Estimated from distance'}>
+                      {c.city}
+                      {c.ms ?? '—'}{c.measured ? '' : '*'}
+                    </span>{/each}
                 </div>
               </div>
             {/each}
@@ -743,15 +747,15 @@
               : 'Updates are signed and verified before they install.'}
       >
         {#if app.update.state === 'available'}
-          <Button variant="primary" size="sm" icon={Download} onclick={() => app.attempt(() => api.updatesInstall())}
-            >Install and restart</Button
-          >
+          <Button variant="primary" size="sm" icon={Download} onclick={() => app.attempt(() => api.updatesInstall())}>
+            Install and restart
+          </Button>
         {:else if app.update.state === 'downloading'}
-          <Badge tone="info"
-            >Downloading {app.update.total
+          <Badge tone="info">
+            Downloading {app.update.total
               ? Math.round((app.update.downloaded / app.update.total) * 100) + '%'
-              : bytes(app.update.downloaded)}</Badge
-          >
+              : bytes(app.update.downloaded)}
+          </Badge>
         {:else if app.update.state === 'installing'}
           <Badge tone="info">Installing…</Badge>
         {:else}
@@ -759,8 +763,10 @@
             size="sm"
             icon={RefreshCw}
             loading={app.update.state === 'checking'}
-            onclick={() => app.attempt(() => api.updatesCheck())}>Check now</Button
+            onclick={() => app.attempt(() => api.updatesCheck())}
           >
+            Check now
+          </Button>
         {/if}
       </Field>
       {#if app.update.state === 'available' && app.update.notes}
@@ -813,8 +819,10 @@
                     'Your current settings and profiles will be replaced. Vesper saves them as a backup first.',
                     'Restore',
                     () => restore(b.id),
-                  )}>Restore</Button
+                  )}
               >
+                Restore
+              </Button>
               <Button
                 size="sm"
                 variant="ghost"
@@ -860,24 +868,30 @@
                     'ok',
                   );
               },
-            )}>Remove flags</Button
+            )}
         >
+          Remove flags
+        </Button>
       </Field>
-      <Field label="Undo all customisations" hint="Restores Roblox's original cursor, emote wheel, font and sounds.">
+      <Field label="Undo all customizations" hint="Restores Roblox's original cursor, emote wheel, font and sounds.">
         <Button
           size="sm"
           onclick={() =>
-            ask('Undo all customisations?', "Roblox's original files are put back.", 'Undo all', async () => {
-              await app.attempt(() => api.modsClear('all'), 'Customisations removed');
-            })}>Undo all</Button
+            ask('Undo all customizations?', "Roblox's original files are put back.", 'Undo all', async () => {
+              await app.attempt(() => api.modsClear('all'), 'Customizations removed');
+            })}
         >
+          Undo all
+        </Button>
       </Field>
       <Field label="Restore Roblox's frame-rate setting" hint="Puts back the value from before Vesper changed it.">
         <Button
           size="sm"
           disabled={app.robloxRunning}
-          onclick={() => app.attempt(() => api.fpsCapRestore(), 'Frame-rate setting restored')}>Restore</Button
+          onclick={() => app.attempt(() => api.fpsCapRestore(), 'Frame-rate setting restored')}
         >
+          Restore
+        </Button>
       </Field>
       <Field label="Reset Vesper's settings" hint="Profiles return to the built-ins. A backup is made first.">
         <Button
@@ -896,8 +910,10 @@
                   backups = await api.backupsList();
                 }
               },
-            )}>Reset settings</Button
+            )}
         >
+          Reset settings
+        </Button>
       </Field>
       <Field label="Configuration folder">
         <Button size="sm" variant="ghost" icon={FolderOpen} onclick={() => api.openFolder('config')}>Open</Button>
@@ -941,8 +957,10 @@
               await navigator.clipboard.writeText(t);
               app.toast('Diagnostics copied', 'ok');
             }
-          }}>Copy diagnostics</Button
+          }}
         >
+          Copy diagnostics
+        </Button>
         <Button size="sm" variant="ghost" onclick={showDiagnostics}>Preview</Button>
       </Field>
       {#if diagnostics}<pre class="log">{diagnostics}</pre>{/if}
@@ -958,8 +976,10 @@
       onclick={async () => {
         confirmOpen = false;
         await confirm?.run();
-      }}>{confirm?.action}</Button
+      }}
     >
+      {confirm?.action}
+    </Button>
   {/snippet}
 </Dialog>
 
@@ -968,8 +988,7 @@
     margin: var(--space-2) 0 var(--space-6);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .layout {
     display: grid;

@@ -44,7 +44,7 @@ pub fn run_cli() -> i32 {
     let mut mod_ledger = crate::mods::ModLedger::load(&mod_paths.ledger);
     let mods = crate::mods::restore_all(&mut mod_ledger);
     let _ = mod_ledger.save(&mod_paths.ledger);
-    log::info!("Restored {} customised Roblox file(s)", mods.restored);
+    log::info!("Restored {} customized Roblox file(s)", mods.restored);
 
     let older_versions = paths.cache.join("roblox-versions");
     if older_versions.is_dir() {

@@ -13,8 +13,9 @@
   interface Props {
     now: NowPlaying;
     rejoin?: boolean;
+    flat?: boolean;
   }
-  let { now, rejoin = true }: Props = $props();
+  let { now, rejoin = true, flat = false }: Props = $props();
 
   let tick = $state(Date.now());
   let profileOpen = $state(false);
@@ -37,7 +38,7 @@
 </script>
 
 <div class="wrap">
-  <div class="now">
+  <div class="now" class:flat>
     <GameIcon url={now.game?.iconUrl} size={64} alt="" />
     <div class="info">
       <p class="eyebrow">Now playing</p>
@@ -53,9 +54,9 @@
     </div>
     <div class="actions">
       {#if now.joinUrl}
-        <Button size="sm" icon={Copy} onclick={copyLink} title="Copy a link that joins this exact server"
-          >Copy join link</Button
-        >
+        <Button size="sm" icon={Copy} onclick={copyLink} title="Copy a link that joins this exact server">
+          Copy join link
+        </Button>
       {/if}
       <Button size="sm" variant="ghost" icon={ExternalLink} onclick={() => api.openUrl(now.pageUrl)}>Game page</Button>
       <Button
@@ -75,8 +76,10 @@
           title={now.joinUrl
             ? 'Force-quit Roblox and open it again in this same server'
             : 'Force-quit Roblox and open this game again (this server can only be joined by invite)'}
-          onclick={() => app.attempt(() => api.robloxRestart(null, true))}>{now.joinUrl ? 'Rejoin' : 'Restart'}</Button
+          onclick={() => app.attempt(() => api.robloxRestart(null, true))}
         >
+          {now.joinUrl ? 'Rejoin' : 'Restart'}
+        </Button>
       {/if}
     </div>
   </div>
@@ -97,6 +100,13 @@
     border-radius: var(--radius-lg);
     border: 1px solid var(--border);
     background: color-mix(in srgb, var(--surface-2) 70%, transparent);
+  }
+  .now.flat {
+    padding: var(--space-4) 0 0;
+    border: 0;
+    border-top: 1px solid var(--border);
+    border-radius: 0;
+    background: none;
   }
   .info {
     min-width: 0;

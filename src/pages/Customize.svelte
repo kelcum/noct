@@ -32,6 +32,7 @@
   import { app } from '../lib/store.svelte';
   import type { ModsView, Option, ShaderParams } from '../lib/types';
   import { hotkeyLabel } from '../lib/games';
+  import { balancedColumns } from '../lib/format';
   import studioScript from '../../docs/studio/ColorPresets.client.lua?raw';
 
   const thumbs = import.meta.glob('../assets/mods/*.png', { eager: true, query: '?url', import: 'default' }) as Record<
@@ -77,7 +78,7 @@
     { value: '#ff6b6b', label: 'Red' },
   ];
   const ACCENTS = [{ value: null, label: "Roblox's white" }, ...COLOURS];
-  const CURSOR_COLOURS = [{ value: null, label: 'Original colours' }, ...COLOURS];
+  const CURSOR_COLOURS = [{ value: null, label: 'Original colors' }, ...COLOURS];
 
   onMount(load);
 
@@ -154,12 +155,15 @@
     { key: 'vibrance', label: 'Vibrance', min: -100, max: 100, scale: 100, unit: '' },
     { key: 'temperature', label: 'Warmth', min: -100, max: 100, scale: 100, unit: '' },
     { key: 'tint', label: 'Tint', min: -100, max: 100, scale: 100, unit: '' },
-    { key: 'sharpen', label: 'Sharpen', min: 0, max: 100, scale: 100, unit: '' },
-    { key: 'bloom', label: 'Glow', min: 0, max: 100, scale: 100, unit: '' },
-    { key: 'tonemap', label: 'Film tone', min: 0, max: 100, scale: 100, unit: '' },
-    { key: 'vignette', label: 'Vignette', min: 0, max: 100, scale: 100, unit: '' },
+    { key: 'sharpen', label: 'Sharpen', min: 0, max: 100, scale: 100, unit: '%' },
+    { key: 'bloom', label: 'Glow', min: 0, max: 100, scale: 100, unit: '%' },
+    { key: 'tonemap', label: 'Film tone', min: 0, max: 100, scale: 100, unit: '%' },
+    { key: 'vignette', label: 'Vignette', min: 0, max: 100, scale: 100, unit: '%' },
   ];
   let sliderValues = $state<Record<string, number>>({});
+  const balanced = (n: number) => `repeat(${balancedColumns(n)}, minmax(0, 1fr))`;
+  const cursorColumns = $derived(balanced((view?.cursorPresets.length ?? 0) + 2));
+  const skyColumns = $derived(balanced((view?.skyPresets.length ?? 0) + 3));
   $effect(() => {
     const p = shaders.params;
     const next: Record<string, number> = {};
@@ -334,8 +338,7 @@
 
 <header class="head">
   <div>
-    <p class="eyebrow">Customize</p>
-    <h1>Make Roblox yours.</h1>
+    <h1>Customize</h1>
     <p class="muted lede">
       Swap Roblox's cursor, emote wheel, font and death sound. Vesper backs up every original file and puts it back when
       you switch something off. Changes take effect the next time Roblox starts.
@@ -346,7 +349,7 @@
 </header>
 
 {#if !app.install}
-  <p class="note glass">Install Roblox first; customisations are applied to its files.</p>
+  <p class="note glass">Install Roblox first; customizations are applied to its files.</p>
 {/if}
 
 <div class="grid">
@@ -364,8 +367,10 @@
           size="sm"
           variant="ghost"
           icon={RotateCcw}
-          onclick={() => run('cursor', () => api.modsClear('cursor'))}>Reset</Button
-        >{/if}
+          onclick={() => run('cursor', () => api.modsClear('cursor'))}
+        >
+          Reset
+        </Button>{/if}
     {/snippet}
     <RobloxScene height={170} hideCursor onpointermove={tryCursor} onpointerleave={() => (tryAt = null)}>
       {#if view?.previews.cursor}
@@ -381,7 +386,7 @@
       {/if}
       {#if !tryAt}<span class="scene-hint">Move your mouse here to try it</span>{/if}
     </RobloxScene>
-    <div class="tiles">
+    <div class="tiles" style:grid-template-columns={cursorColumns}>
       <button
         class="tile"
         class:sel={cursorSel === null}
@@ -406,7 +411,7 @@
         {:else}
           <span class="tile-art"><ImagePlus size={20} aria-hidden="true" /></span>
         {/if}
-        <span>{cursorSel === 'file' ? 'Change image…' : 'Your image…'}</span>
+        <span>{cursorSel === 'file' ? 'Change…' : 'Upload…'}</span>
       </button>
     </div>
     {#if cfg?.cursor}
@@ -433,8 +438,8 @@
       </div>
       {#if cfg.cursor.source.kind === 'preset'}
         <div class="field">
-          <span class="small muted">Colour</span>
-          <div class="swatches" role="radiogroup" aria-label="Cursor colour">
+          <span class="small muted">Color</span>
+          <div class="swatches" role="radiogroup" aria-label="Cursor color">
             {#each CURSOR_COLOURS as c (c.label)}
               <button
                 role="radio"
@@ -453,8 +458,8 @@
       {/if}
     {/if}
     <p class="faint xs">
-      Roblox draws the cursor centred on the mouse, so the middle of your image is where you aim. With Shift Lock on, it
-      sits in the middle of the screen in place of Roblox's crosshair. Images are fitted into Roblox's 64×64 cursor;
+      Roblox draws the cursor centered on the mouse, so the middle of your image is where you aim. With Shift Lock on,
+      it sits in the middle of the screen in place of Roblox's crosshair. Images are fitted into Roblox's 64×64 cursor;
       above 100% the edges are cut off.
     </p>
   </Card>
@@ -473,8 +478,10 @@
           size="sm"
           variant="ghost"
           icon={RotateCcw}
-          onclick={() => run('wheel', () => api.modsClear('emoteWheel'))}>Reset</Button
-        >{/if}
+          onclick={() => run('wheel', () => api.modsClear('emoteWheel'))}
+        >
+          Reset
+        </Button>{/if}
     {/snippet}
     <RobloxScene height={250}>
       <WheelPreview
@@ -504,7 +511,7 @@
         {:else}
           <span class="tile-art"><ImagePlus size={20} aria-hidden="true" /></span>
         {/if}
-        <span>{wheelSel === 'file' ? 'Change image…' : 'Your image…'}</span>
+        <span>{wheelSel === 'file' ? 'Change…' : 'Upload…'}</span>
       </button>
     </div>
     {#if wheelSel === 'file'}
@@ -526,8 +533,8 @@
       </div>
     {/if}
     <div class="field">
-      <span class="small muted">Highlight colour</span>
-      <div class="swatches" role="radiogroup" aria-label="Highlight colour">
+      <span class="small muted">Highlight color</span>
+      <div class="swatches" role="radiogroup" aria-label="Highlight color">
         {#each ACCENTS as a (a.label)}
           <button
             role="radio"
@@ -546,7 +553,7 @@
       {#if cfg?.emoteWheel?.source?.kind === 'file'}
         Your picture is cut into a circle from its middle and darkened a little so emotes stay readable.
       {:else}
-        Choose “Your image…” to put a picture behind your emotes.
+        Choose “Upload…” to put a picture behind your emotes.
       {/if}
       Point at the preview to see a slot highlighted. Vesper makes every size Roblox uses (small screens, PC, TV).
     </p>
@@ -566,8 +573,10 @@
           size="sm"
           variant="ghost"
           icon={RotateCcw}
-          onclick={() => run('font', () => api.modsClear('font'))}>Reset</Button
-        >{/if}
+          onclick={() => run('font', () => api.modsClear('font'))}
+        >
+          Reset
+        </Button>{/if}
     {/snippet}
     {#if cfg?.font}
       <div class="font-sample" style:font-family={fontFamily ? `"${fontFamily}", var(--font-sans)` : null}>
@@ -591,18 +600,20 @@
         onclick={async () => {
           const p = await pick('Font', ['ttf', 'otf', 'ttc']);
           if (p) run('font', () => api.modsSetFont(p));
-        }}>Choose font…</Button
+        }}
       >
+        Choose font…
+      </Button>
       {#each view?.launcherFonts ?? [] as l (l)}
         {#if cfg?.font?.name !== `${l}'s font`}
-          <Button variant="ghost" icon={Copy} onclick={() => run('font', () => api.modsUseLauncherFont(l))}
-            >Use {l}'s font</Button
-          >
+          <Button variant="ghost" icon={Copy} onclick={() => run('font', () => api.modsUseLauncherFont(l))}>
+            Use {l}'s font
+          </Button>
         {/if}
       {/each}
-      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://fonts.google.com')}
-        >Find free fonts</Button
-      >
+      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://fonts.google.com')}>
+        Find free fonts
+      </Button>
     </div>
     <p class="faint xs">
       A .ttf or .otf file. Roblox uses this one file for every weight, so pick the exact style you want (for example
@@ -625,8 +636,10 @@
           size="sm"
           variant="ghost"
           icon={RotateCcw}
-          onclick={() => run('sky', () => api.modsClear('sky'))}>Reset</Button
-        >{/if}
+          onclick={() => run('sky', () => api.modsClear('sky'))}
+        >
+          Reset
+        </Button>{/if}
     {/snippet}
     <div class="sky-view">
       {#if view?.previews.sky}
@@ -636,7 +649,7 @@
       {/if}
       {#if busy === 'sky'}<span class="sky-busy">Building the sky…</span>{/if}
     </div>
-    <div class="tiles">
+    <div class="tiles" style:grid-template-columns={skyColumns}>
       <button
         class="tile"
         class:sel={skySel === null}
@@ -656,17 +669,17 @@
         </button>
       {/each}
       <button class="tile" class:sel={skySel === 'panorama'} onclick={skyFromPanorama} disabled={busy === 'sky'}>
-        <span class="tile-art"><ImagePlus size={20} aria-hidden="true" /></span><span>360° picture…</span>
+        <span class="tile-art"><ImagePlus size={20} aria-hidden="true" /></span><span>360°…</span>
       </button>
       <button class="tile" class:sel={skySel === 'faces'} onclick={skyFromFaces} disabled={busy === 'sky'}>
-        <span class="tile-art"><Images size={20} aria-hidden="true" /></span><span>Six pictures…</span>
+        <span class="tile-art"><Images size={20} aria-hidden="true" /></span><span>6 sides…</span>
       </button>
     </div>
     {#if cfg?.sky?.source.kind === 'file'}<p class="current">{cfg.sky.source.name}</p>{/if}
     <div class="row-buttons">
-      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://polyhaven.com/hdris')}
-        >Find free 360° skies</Button
-      >
+      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://polyhaven.com/hdris')}>
+        Find free 360° skies
+      </Button>
     </div>
     <p class="faint xs">
       A 360° picture is a panorama twice as wide as it is tall (on Poly Haven, download the “Tonemapped JPG”). Six
@@ -690,8 +703,10 @@
           size="sm"
           variant="ghost"
           icon={RotateCcw}
-          onclick={() => run('sound', () => api.modsClear('deathSound'))}>Reset</Button
-        >{/if}
+          onclick={() => run('sound', () => api.modsClear('deathSound'))}
+        >
+          Reset
+        </Button>{/if}
     {/snippet}
     <p class="current">{cfg?.deathSound ? cfg.deathSound.name : "Roblox's default"}</p>
     <Button
@@ -700,8 +715,10 @@
       onclick={async () => {
         const p = await pick('Sound', ['ogg', 'mp3']);
         if (p) run('sound', () => api.modsSetSound(p));
-      }}>Choose sound…</Button
+      }}
     >
+      Choose sound…
+    </Button>
     <p class="faint xs">.ogg works best. Games with their own death sounds keep them.</p>
   </Card>
 
@@ -718,13 +735,15 @@
               invalidateBackground();
               app.settings = s;
             }
-          }}>Remove</Button
+          }}
         >
+          Remove
+        </Button>
       {/if}
     {/snippet}
-    <Button icon={ImagePlus} loading={busy === 'bg'} onclick={chooseBackground}
-      >{app.settings.appearance.background ? 'Change image…' : 'Choose image…'}</Button
-    >
+    <Button icon={ImagePlus} loading={busy === 'bg'} onclick={chooseBackground}>
+      {app.settings.appearance.background ? 'Change image…' : 'Choose image…'}
+    </Button>
     {#if app.settings.appearance.background}
       <div class="field">
         <span class="small muted">Darken</span>
@@ -785,7 +804,7 @@
       <span class="ico"><Paintbrush size={16} aria-hidden="true" /></span>
       <div class="sh-titles">
         <h3>Shaders</h3>
-        <p class="faint small">Colour grading for the games you play in Roblox</p>
+        <p class="faint small">Color grading for the games you play in Roblox</p>
       </div>
       <Badge tone={shaderBadge.tone} dot>{shaderBadge.label}</Badge>
       <Toggle
@@ -801,12 +820,13 @@
       <Keyboard size={15} aria-hidden="true" />
       <span class="faint small">Hotkey to switch shaders on and off, anywhere</span>
       <kbd class="keys" class:recording>{recording ? 'Press keys…' : hotkeyLabel(shaders.hotkey)}</kbd>
-      <Button size="sm" variant={recording ? 'primary' : 'secondary'} onclick={() => (recording = !recording)}
-        >{recording ? 'Cancel' : shaders.hotkey ? 'Change' : 'Set hotkey'}</Button
-      >
+      <Button size="sm" variant={recording ? 'primary' : 'secondary'} onclick={() => (recording = !recording)}>
+        {recording ? 'Cancel' : shaders.hotkey ? 'Change' : 'Set hotkey'}
+      </Button>
       {#if shaders.hotkey && !recording}
-        <Button size="sm" variant="ghost" onclick={() => app.saveSettings({ shaders: { hotkey: null } })}>Remove</Button
-        >
+        <Button size="sm" variant="ghost" onclick={() => app.saveSettings({ shaders: { hotkey: null } })}>
+          Remove
+        </Button>
       {/if}
     </div>
     <div class="sh-body">
@@ -866,8 +886,9 @@
         variant="ghost"
         icon={ExternalLink}
         onclick={() => api.openUrl('https://www.microsoft.com/wdsi/filesubmission')}
-        >Report a mistake to Microsoft</Button
       >
+        Report a mistake to Microsoft
+      </Button>
     </div>
     <details class="studio">
       <summary class="small">Making your own game? Copy these looks as a Studio script</summary>
@@ -878,8 +899,10 @@
           onclick={async () => {
             await navigator.clipboard.writeText(studioScript);
             app.toast('Studio script copied. Paste it into a LocalScript in StarterPlayerScripts.', 'ok');
-          }}>Copy Studio script</Button
+          }}
         >
+          Copy Studio script
+        </Button>
       </div>
     </details>
   </section>{/if}
@@ -903,8 +926,7 @@
     margin: var(--space-2) 0 var(--space-6);
   }
   h1 {
-    font-size: var(--text-3xl);
-    margin-top: 4px;
+    font-size: var(--text-2xl);
   }
   .lede {
     margin-top: var(--space-2);
@@ -980,7 +1002,7 @@
     display: grid;
     place-items: center;
     border-radius: 10px;
-    background: linear-gradient(135deg, #5d7180, #8a9a80);
+    background: linear-gradient(160deg, #767b84, #565a61);
     color: #fff;
   }
   .tile-art.round {
@@ -1126,7 +1148,7 @@
     background: radial-gradient(ellipse at center, transparent 45%, rgba(0, 0, 0, 0.85));
   }
   .looks {
-    grid-template-columns: repeat(auto-fill, minmax(92px, 1fr));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
   .looks .tile {
     padding: 8px 6px;

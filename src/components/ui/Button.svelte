@@ -107,16 +107,13 @@
     width: 100%;
   }
   .primary {
-    background: var(--accent-gradient);
+    background: var(--accent-strong);
     border-color: transparent;
-    color: #0b0a14;
-    box-shadow:
-      inset 0 1px 0 rgba(255, 255, 255, 0.35),
-      var(--accent-glow);
+    color: var(--text-on-accent);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
   }
   .primary:hover:not(:disabled) {
-    background: var(--accent-gradient);
-    filter: brightness(1.07);
+    background: color-mix(in srgb, var(--accent-strong) 86%, white);
     border-color: transparent;
   }
   .ghost {

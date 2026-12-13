@@ -108,7 +108,7 @@ impl VersionsWatcher {
                         break;
                     }
                     if exe.is_file() {
-                        log::debug!("Roblox.app changed; checking flags and customisations");
+                        log::debug!("Roblox.app changed; checking flags and customizations");
                         on_new_version(&dir);
                     }
                 }

@@ -5,8 +5,9 @@
     height?: number;
     color?: string;
     label: string;
+    grid?: boolean;
   }
-  let { values, max, height = 44, color = 'var(--accent-strong)', label }: Props = $props();
+  let { values, max, height = 44, color = 'var(--accent-strong)', label, grid = false }: Props = $props();
 
   const W = 240;
   const top = $derived(max ?? Math.max(1, ...values.filter((v): v is number => v != null)) * 1.15);
@@ -33,6 +34,19 @@
       <stop offset="1" stop-color={color} stop-opacity="0" />
     </linearGradient>
   </defs>
+  {#if grid}
+    {#each [0.5, 1] as f (f)}
+      <line
+        x1="0"
+        x2={W}
+        y1={height - f * (height - 2) - 1}
+        y2={height - f * (height - 2) - 1}
+        class="grid"
+        vector-effect="non-scaling-stroke"
+      />
+    {/each}
+    <line x1="0" x2={W} y1={height - 0.5} y2={height - 0.5} class="base" vector-effect="non-scaling-stroke" />
+  {/if}
   {#if points}
     <polygon points={area} fill="url(#{id})" />
     <polyline
@@ -51,5 +65,12 @@
     display: block;
     width: 100%;
     overflow: visible;
+  }
+  .grid {
+    stroke: var(--border);
+    stroke-dasharray: 3 4;
+  }
+  .base {
+    stroke: var(--border-strong);
   }
 </style>

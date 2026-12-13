@@ -71,7 +71,7 @@
     </div>
     {#if app.activeProfile}
       <button class="profile" title="Active profile" onclick={() => app.go('profiles')}>
-        <span class="label">{app.activeProfile.name}</span>
+        <span class="label"><span class="k">Profile</span> {app.activeProfile.name}</span>
       </button>
     {/if}
   </div>
@@ -152,7 +152,7 @@
     bottom: 9px;
     width: 3px;
     border-radius: 0 3px 3px 0;
-    background: var(--accent-gradient);
+    background: var(--accent-strong);
   }
   .nav button.active :global(svg) {
     color: var(--accent-strong);
@@ -161,8 +161,11 @@
     margin-top: auto;
     display: flex;
     flex-direction: column;
-    gap: 8px;
-    padding: 0 6px;
+    gap: 6px;
+    padding: 10px 12px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    background: var(--surface);
   }
   .status {
     display: flex;
@@ -191,8 +194,11 @@
     padding: 0 0 0 17px;
     text-align: left;
     font-size: var(--text-xs);
-    color: var(--text-3);
+    color: var(--text-2);
     cursor: pointer;
+  }
+  .profile .k {
+    color: var(--text-3);
   }
   .profile:hover {
     color: var(--text);
@@ -212,6 +218,11 @@
     }
     .status {
       justify-content: center;
+    }
+    .foot {
+      padding: 10px 0;
+      border: 0;
+      background: none;
     }
   }
 </style>

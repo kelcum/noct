@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "reviewed": "2026-10-07",
+  "reviewed": "2026-12-13",
   "allowlist": {
     "title": "Allowlist for local client configuration via Fast Flags",
     "url": "https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569",
@@ -44,7 +44,7 @@
       "risk": "low",
       "behavior": "established",
       "input": { "kind": "toggle" },
-      "robloxDefault": { "value": "True", "source": "robloxCdn", "observed": "2026-10-07" },
+      "robloxDefault": { "value": "True", "source": "robloxCdn", "observed": "2026-12-13" },
       "status": "active",
       "references": ["allowlist", "bloxstrapPresets", "bloxstrapStrings"],
       "observations": [
@@ -268,7 +268,7 @@
       "risk": "low",
       "behavior": "uncertain",
       "input": { "kind": "number", "min": 0, "max": 10000, "step": 50 },
-      "robloxDefault": { "value": "250", "source": "robloxCdn", "observed": "2026-10-07" },
+      "robloxDefault": { "value": "250", "source": "robloxCdn", "observed": "2026-12-13" },
       "status": "active",
       "references": ["allowlist", "robloxCdn", "fishstrapPresets"]
     },
@@ -281,7 +281,7 @@
       "risk": "low",
       "behavior": "uncertain",
       "input": { "kind": "number", "min": 0, "max": 10000, "step": 50 },
-      "robloxDefault": { "value": "500", "source": "robloxCdn", "observed": "2026-10-07" },
+      "robloxDefault": { "value": "500", "source": "robloxCdn", "observed": "2026-12-13" },
       "status": "active",
       "references": ["allowlist", "robloxCdn", "fishstrapPresets"]
     },

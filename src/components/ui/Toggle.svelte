@@ -43,7 +43,7 @@
       border-color var(--dur) var(--ease-out);
   }
   .toggle.on {
-    background: var(--accent-gradient);
+    background: var(--accent-strong);
     border-color: transparent;
   }
   .toggle:disabled {

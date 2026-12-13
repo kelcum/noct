@@ -218,7 +218,7 @@ mod tests {
                     ["reported", "documented", "isn't", "aren't", "hasn't", "commonly"]
                         .iter()
                         .any(|w| text.contains(w)),
-                    "{}: uncertain behaviour must be described as such",
+                    "{}: uncertain behavior must be described as such",
                     f.name
                 );
             }

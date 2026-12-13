@@ -1,8 +1,8 @@
 export const palette = {
   skyTop: '#0c0b1a',
   skyHorizon: '#221d47',
-  ground: '#090812',
-  groundDeep: '#06050c',
+  ground: '#1a1638',
+  groundDeep: '#0b0a18',
   limbCore: '#f1edff',
   limbMid: '#a596ff',
   limbEdge: '#5d7dff',
@@ -29,9 +29,9 @@ function solveCut(cy, r, top, edge) {
 }
 
 const OPTICAL = {
-  full: { planetCy: 1640, top: 74, edge: 12, star: { x: 668, y: 304, r: 30 } },
-  medium: { planetCy: 1610, top: 104, edge: 28, star: { x: 684, y: 300, r: 56 } },
-  small: { planetCy: 1560, top: 150, edge: 54, star: { x: 700, y: 296, r: 96 } },
+  full: { planetCy: 1680, top: 104, edge: 30, star: { x: 680, y: 312, r: 46 } },
+  medium: { planetCy: 1650, top: 132, edge: 46, star: { x: 690, y: 304, r: 68 } },
+  small: { planetCy: 1600, top: 176, edge: 72, star: { x: 704, y: 292, r: 104 } },
 };
 
 function geometry(detail) {
@@ -70,7 +70,7 @@ export function markBody({ detail = 'full', container = 'squircle', id = 'v' } =
       <stop offset="0" stop-color="${palette.skyTop}"/>
       <stop offset="1" stop-color="${palette.skyHorizon}"/>
     </linearGradient>
-    <linearGradient id="${id}-ground" x1="0" y1="${horizonY}" x2="0" y2="${S}" gradientUnits="userSpaceOnUse">
+    <linearGradient id="${id}-ground" x1="0" y1="${(g.cut.cy - g.cut.r).toFixed(1)}" x2="0" y2="${S}" gradientUnits="userSpaceOnUse">
       <stop offset="0" stop-color="${palette.ground}"/>
       <stop offset="1" stop-color="${palette.groundDeep}"/>
     </linearGradient>
