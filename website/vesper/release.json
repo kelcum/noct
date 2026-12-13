@@ -1,27 +1,27 @@
 {
   "status": "released",
-  "version": "0.3.8",
-  "date": "2026-11-14",
+  "version": "0.3.9",
+  "date": "2026-12-13",
   "installer": {
-    "file": "Vesper_0.3.8_x64-setup.exe",
-    "size": 4895763,
-    "sha256": "c001073371b14db4fa33d78e7a9e66f195efdfee23ba7d998a2c17fec41d6eb6"
+    "file": "Vesper_0.3.9_x64-setup.exe",
+    "size": 4956235,
+    "sha256": "48e54a1f5a8e090053dd2d421e0dc09723ab4774ef17ae3a1144a774cceb06c5"
   },
   "portable": {
-    "file": "Vesper_0.3.8_x64-portable.zip",
-    "size": 6350523,
-    "sha256": "bc4aba33a73df4168d768e7ab1bf974044d59d7a756bb4d59d9b3f1bb9691ac2"
+    "file": "Vesper_0.3.9_x64-portable.zip",
+    "size": 6412254,
+    "sha256": "d8ff6c87fdee1d342e78a16a011f42c0b8f86b069c3b14761cd583dc20acd3cd"
   },
   "repoPublic": false,
   "repo": "https://github.com/kelcum/vesper",
   "mac": {
-    "file": "Vesper_0.3.8_universal.dmg",
-    "size": 11477521,
-    "sha256": "b3a18b31b1b124274905817e6d06b3137983e972cc3fc5550d818dc2ca835f2d"
+    "file": "Vesper_0.3.9_universal.dmg",
+    "size": 11572968,
+    "sha256": "bc3118fc75ece732e980827c23821472a4ebbb96a7f454874dec7e18c83f4e9a"
   },
   "macUpdate": {
-    "file": "Vesper_0.3.8_universal.app.tar.gz",
-    "size": 11747238,
-    "sha256": "1e5266572055e0c4b8ddae8fe156ef4c149a4300bf40dc0fcd81fe7e6c4a3b74"
+    "file": "Vesper_0.3.9_universal.app.tar.gz",
+    "size": 11837504,
+    "sha256": "55aa78264a85848c7d951af23b4d78606c986968234a2bfe4c8a2c1d9d8b16d3"
   }
 }
