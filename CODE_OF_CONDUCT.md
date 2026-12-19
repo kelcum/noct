@@ -1,6 +1,6 @@
 # Code of conduct
 
-Vesper is a small project used by players of all ages. Everyone taking part,
+NOCT is a small project used by players of all ages. Everyone taking part,
 in issues, pull requests, discussions or anywhere else the project lives, is
 expected to make that a good experience.
 
@@ -17,7 +17,7 @@ expected to make that a good experience.
 - Sexual content or advances. Many Roblox players are children.
 - Posting someone's private information, including account details.
 - Requests or instructions for cheating, exploiting, account theft, or
-  getting around Roblox's anti-cheat. Vesper doesn't do these things and the
+  getting around Roblox's anti-cheat. NOCT doesn't do these things and the
   project won't help with them.
 - Asking anyone to share passwords, cookies or tokens.
 

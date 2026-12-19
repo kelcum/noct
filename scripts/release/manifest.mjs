@@ -5,10 +5,10 @@ import { sectionFor } from './notes.mjs';
 const args = process.argv.slice(2);
 const macAt = args.indexOf('--mac');
 const mac = macAt === -1 ? null : args.splice(macAt, 2)[1];
-const [version, installer, out, base = 'https://xan.gripe/vesper/download'] = args;
+const [version, installer, out, base = 'https://xan.gripe/noct/download'] = args;
 if (!version || !installer || !out || (macAt !== -1 && !mac)) {
   console.error(
-    'usage: manifest.mjs <version> <installer.exe> <out.json> [download-base-url] [--mac <Vesper.app.tar.gz>]',
+    'usage: manifest.mjs <version> <installer.exe> <out.json> [download-base-url] [--mac <NOCT.app.tar.gz>]',
   );
   process.exit(2);
 }
@@ -18,7 +18,7 @@ const entry = (file) => ({
   url: `${base.replace(/\/$/, '')}/${encodeURIComponent(basename(file))}`,
 });
 const changelog = readFileSync(new URL('../../CHANGELOG.md', import.meta.url), 'utf8');
-const notes = sectionFor(changelog, version) ?? `Vesper ${version}`;
+const notes = sectionFor(changelog, version) ?? `NOCT ${version}`;
 
 const platforms = { 'windows-x86_64': entry(installer) };
 if (mac) {

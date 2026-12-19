@@ -11,7 +11,20 @@ const out = (p) => {
 };
 const render = (svg, w) => new Resvg(svg, { fitTo: { mode: 'width', value: w } }).render().asPng();
 
+const reticle = (shape) =>
+  ['#101512', '#A3D9B4']
+    .map(
+      (stroke, i) =>
+        `<g fill="none" stroke="${stroke}" stroke-width="${i ? 1.8 : 4.2}" stroke-linecap="round" stroke-linejoin="round">${shape}</g>`,
+    )
+    .join('') + '<circle cx="32" cy="32" r="2.4" fill="#101512"/><circle cx="32" cy="32" r="1.3" fill="#D8E5D9"/>';
+
 const cursors = {
+  scope: reticle('<circle cx="32" cy="32" r="11"/><path d="M32 17v8m0 14v8M17 32h8m14 0h8"/>'),
+  focus: reticle('<path d="M20 27v-7h7m10 0h7v7m0 10v7h-7m-10 0h-7v-7"/>'),
+  dial: reticle(
+    '<path d="M21 28a12 12 0 0 1 7-7m8 0a12 12 0 0 1 7 7m0 8a12 12 0 0 1-7 7m-8 0a12 12 0 0 1-7-7M32 20v5m0 14v5M20 32h5m14 0h5"/><circle cx="32" cy="32" r="4"/>',
+  ),
   dot: `
     <circle cx="32" cy="32" r="10" fill="none" stroke="#c9bdff" stroke-opacity="0.42" stroke-width="1.6"/>
     <circle cx="32" cy="32" r="6.2" fill="#0a0914" fill-opacity="0.9"/>

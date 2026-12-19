@@ -183,7 +183,7 @@ pub async fn scan(
     };
     let (samples, model) = cache.pings(refresh).await;
     if samples.iter().all(|s| s.ms.is_none()) {
-        return Err("Vesper couldn't reach any of the test endpoints. Check your internet connection.".into());
+        return Err("NOCT couldn't reach any of the test endpoints. Check your internet connection.".into());
     }
     let mut list: Vec<CityPing> = dcs
         .iter()

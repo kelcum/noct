@@ -49,7 +49,7 @@ export function toProblem(err: unknown): Problem {
   return {
     code: 'unexpected',
     title: 'Something went wrong',
-    what: 'Vesper hit an unexpected error.',
+    what: 'NOCT hit an unexpected error.',
     why: 'This is probably a bug.',
     fix: 'Try again. If it keeps happening, copy the details and send them through xan.gripe/k3.',
     details: String(err),
@@ -68,6 +68,7 @@ async function call<T>(cmd: string, args?: Record<string, unknown>): Promise<T> 
 export const api = {
   bootstrap: () => call<Bootstrap>('bootstrap'),
   noticesTake: () => call<string[]>('notices_take'),
+  appLoading: () => call<Appearance['motion'] | null>('app_loading'),
   appReady: () => call<void>('app_ready'),
   appHide: () => call<void>('app_hide'),
   appQuit: () => call<void>('app_quit'),

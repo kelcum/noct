@@ -75,7 +75,7 @@ pub fn validate(flags: &FlagSet, catalog: &Catalog) -> Vec<Issue> {
             let message = match catalog.known_ignored(name) {
                 Some(k) => k.reason.clone(),
                 None => "Not on Roblox's allowlist. Roblox has ignored local flags like this since \
-                         September 2025. Vesper will confirm after your next launch."
+                         September 2025. NOCT will confirm after your next launch."
                     .to_owned(),
             };
             issues.push(

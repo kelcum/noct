@@ -133,8 +133,8 @@
 
   async function exportJson() {
     const path = await save({
-      defaultPath: `${profile.name}.vesper-profile.json`,
-      filters: [{ name: 'Vesper profile', extensions: ['json'] }],
+      defaultPath: `${profile.name}.noct-profile.json`,
+      filters: [{ name: 'NOCT profile', extensions: ['json'] }],
     });
     if (!path) return;
     await app.attempt(() => api.profilesExport(profile.id, path), 'Exported this profile');
@@ -187,7 +187,7 @@
           year: 'numeric',
         })}, Roblox only reads {catalog.flags.length} allowlisted Fast Flags.
       </strong>
-      Everything else in ClientAppSettings.json is ignored. After each launch, Vesper reads Roblox's own log to confirm which
+      Everything else in ClientAppSettings.json is ignored. After each launch, NOCT reads Roblox's own log to confirm which
       flags it accepted.
     </p>
     <p class="faint small">
@@ -295,11 +295,11 @@
     {:else if installed.flags}
       <p class="muted small">
         {Object.keys(installed.flags).length} flag(s) in <span class="mono">{installed.file}</span>
-        {installed.writtenByVesper ? '· written by Vesper' : '· not written by Vesper (kept as is)'}
+        {installed.writtenByNoct ? '· written by NOCT' : '· not written by NOCT (kept as is)'}
       </p>
     {:else}
       <p class="muted small">
-        No flags file. Roblox uses its defaults until Vesper launches it with a profile that sets flags.
+        No flags file. Roblox uses its defaults until NOCT launches it with a profile that sets flags.
       </p>
     {/if}
   </div>
@@ -312,7 +312,7 @@
 <Dialog
   bind:open={addOpen}
   title="Add a custom flag"
-  description="Flags that aren't on Roblox's allowlist are ignored by Roblox. Vesper will show what Roblox says after your next launch."
+  description="Flags that aren't on Roblox's allowlist are ignored by Roblox. NOCT will show what Roblox says after your next launch."
 >
   <div class="form">
     <input

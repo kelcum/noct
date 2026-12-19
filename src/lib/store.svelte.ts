@@ -1,4 +1,4 @@
-import { listen } from '@tauri-apps/api/event';
+import { emit, listen } from '@tauri-apps/api/event';
 import { api, toProblem } from './api';
 import { applyAppearance } from './appearance';
 import type {
@@ -35,6 +35,8 @@ const PERF_HISTORY = 120;
 
 class AppStore {
   ready = $state(false);
+  splash = $state<'full' | 'reduced' | null>(null);
+  closingIris = $state(false);
   bootError = $state<Problem | null>(null);
   boot = $state<Bootstrap | null>(null);
 
@@ -83,6 +85,10 @@ class AppStore {
 
   async init() {
     try {
+      const motion = await api.appLoading();
+      const quiet = motion === 'reduced' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      if (motion && motion !== 'off') this.splash = quiet ? 'reduced' : 'full';
+      const settled = this.splash ? new Promise<void>((resolve) => setTimeout(resolve, quiet ? 180 : 2700)) : null;
       const b = await api.bootstrap();
       this.applyBoot(b);
       await this.subscribe();
@@ -103,6 +109,7 @@ class AppStore {
       if (builds) this.builds = builds;
       this.buildIssue = buildIssue;
       await applyAppearance(this.settings.appearance);
+      await settled;
       this.ready = true;
       for (const n of b.notices) this.toast(n, 'info');
     } catch (err) {
@@ -129,6 +136,18 @@ class AppStore {
     await Promise.all([
       listen<{ running: boolean }>('roblox://running', (e) => (this.robloxRunning = e.payload.running)),
       listen<Detection>('roblox://detection', (e) => (this.detection = e.payload)),
+      listen('launch://iris', () => {
+        if (
+          document.documentElement.dataset.motion !== 'full' ||
+          document.hidden ||
+          matchMedia('(prefers-reduced-motion: reduce)').matches
+        ) {
+          void emit('launch://closed');
+        } else {
+          this.closingIris = true;
+        }
+      }),
+      listen('launch://clear', () => (this.closingIris = false)),
       listen<LaunchStatus>('launch://status', (e) => this.onLaunch(e.payload)),
       listen<LaunchReport>('launch://verified', (e) => this.onVerified(e.payload)),
       listen<PerfSample>('perf://sample', (e) => {
@@ -171,7 +190,7 @@ class AppStore {
     const previous = this.builds;
     this.builds = s;
     if (previous.state === 'working' && s.state === 'idle' && this.settings.roblox.pinnedBuild === previous.hash) {
-      this.toast(`Roblox ${previous.version} is ready. Vesper will launch it from now on.`, 'ok');
+      this.toast(`Roblox ${previous.version} is ready. NOCT will launch it from now on.`, 'ok');
     }
   }
 

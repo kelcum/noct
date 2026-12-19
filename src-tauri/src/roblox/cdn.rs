@@ -30,7 +30,7 @@ pub struct PublishedValues {
 
 pub fn http_client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent(concat!("Vesper/", env!("CARGO_PKG_VERSION"), " (+https://xan.gripe/vesper)"))
+        .user_agent(concat!("NOCT/", env!("CARGO_PKG_VERSION"), " (+https://xan.gripe/noct)"))
         .timeout(Duration::from_secs(15))
         .connect_timeout(Duration::from_secs(8))
         .build()

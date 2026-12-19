@@ -209,7 +209,7 @@ impl ActivityWatcher {
     ) -> std::io::Result<Self> {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
-        std::thread::Builder::new().name("vesper-activity".into()).spawn(move || {
+        std::thread::Builder::new().name("noct-activity".into()).spawn(move || {
             let mut tracker = Tracker::default();
             let mut tail: Option<Tail> = None;
             let mut checked = SystemTime::UNIX_EPOCH;

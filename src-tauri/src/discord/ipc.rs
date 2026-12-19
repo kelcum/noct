@@ -202,7 +202,7 @@ pub(crate) mod tests {
     pub(crate) fn test_base(tag: &str) -> String {
         let id = uuid::Uuid::new_v4().simple().to_string();
         if cfg!(windows) {
-            format!(r"\\.\pipe\vesper-{tag}-{id}-")
+            format!(r"\\.\pipe\noct-{tag}-{id}-")
         } else {
             std::env::temp_dir().join(format!("vp-{tag}-{}-", &id[..12])).to_string_lossy().into_owned()
         }
@@ -362,10 +362,10 @@ pub(crate) mod tests {
         assert_eq!(hello["client_id"], "123456789");
         assert_eq!(hello["v"], 1);
 
-        c.set_activity(Some(&json!({"details": "Using Vesper"}))).unwrap();
+        c.set_activity(Some(&json!({"details": "Using NOCT"}))).unwrap();
         let frame = rx.recv().unwrap();
         assert_eq!(frame["cmd"], "SET_ACTIVITY");
-        assert_eq!(frame["args"]["activity"]["details"], "Using Vesper");
+        assert_eq!(frame["args"]["activity"]["details"], "Using NOCT");
         assert_eq!(frame["args"]["pid"], std::process::id());
 
         c.set_activity(None).unwrap();

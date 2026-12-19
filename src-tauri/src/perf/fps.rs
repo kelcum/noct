@@ -79,7 +79,7 @@ mod imp {
         PROCESS_TRACE_MODE_REAL_TIME, WNODE_FLAG_TRACED_GUID,
     };
 
-    const SESSION: &str = "Vesper Frame Timing";
+    const SESSION: &str = "NOCT Frame Timing";
     const TRACE_LEVEL_INFORMATION: u8 = 4;
 
     fn wide(s: &str) -> Vec<u16> {
@@ -195,7 +195,7 @@ mod imp {
 
             let ctx_addr = context as usize;
             let thread = std::thread::Builder::new()
-                .name("vesper-fps".into())
+                .name("noct-fps".into())
                 .spawn(move || {
                     let _keep = logger_name;
                     unsafe {

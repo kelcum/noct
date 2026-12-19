@@ -114,7 +114,7 @@ pub fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
 
 impl AppState {
     pub fn load(paths: AppPaths) -> std::result::Result<Self, String> {
-        paths.ensure().map_err(|e| format!("Couldn't create Vesper's folders: {e}"))?;
+        paths.ensure().map_err(|e| format!("Couldn't create NOCT's folders: {e}"))?;
         let env = DetectEnv::system().ok_or(if cfg!(target_os = "macos") {
             "Your home folder isn't set (HOME)"
         } else {
@@ -123,7 +123,7 @@ impl AppState {
         let loaded = Settings::load(&paths.settings_file());
         let mut notices = Vec::new();
         if loaded.recovered_from.is_some() {
-            notices.push("Your settings file couldn't be read, so Vesper started with defaults. The old file was kept next to the new one.".to_owned());
+            notices.push("Your settings file couldn't be read, so NOCT started with defaults. The old file was kept next to the new one.".to_owned());
         }
         let mut settings = loaded.settings;
         crate::roblox::builds::forget_missing(&mut settings);
@@ -279,9 +279,9 @@ impl AppState {
             };
             Problem::new("roblox.not_installed", "Roblox isn't installed")
                 .what(if cfg!(target_os = "macos") {
-                    "Vesper couldn't find the Roblox player on this Mac."
+                    "NOCT couldn't find the Roblox player on this Mac."
                 } else {
-                    "Vesper couldn't find the Roblox player on this PC."
+                    "NOCT couldn't find the Roblox player on this PC."
                 })
                 .why(why)
                 .fix(if cfg!(target_os = "macos") {
@@ -455,7 +455,7 @@ fn after_roblox_closed(app: AppHandle) {
         }
         crate::tray::set_shown(&app, true);
         let behaviour = lock(&state.settings).general.when_roblox_closes;
-        log::info!("Roblox closed; Vesper will {behaviour:?}");
+        log::info!("Roblox closed; NOCT will {behaviour:?}");
         match behaviour {
             crate::config::WhenRobloxCloses::Show => crate::tray::show_main(&app),
             crate::config::WhenRobloxCloses::Stay => {}
@@ -475,7 +475,7 @@ fn after_roblox_closed(app: AppHandle) {
 
 pub fn spawn_roblox_watcher(app: AppHandle) {
     std::thread::Builder::new()
-        .name("vesper-roblox".into())
+        .name("noct-roblox".into())
         .spawn(move || loop {
             std::thread::sleep(Duration::from_millis(2500));
             let state = app.state::<AppState>();

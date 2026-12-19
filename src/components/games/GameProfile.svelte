@@ -36,10 +36,10 @@
 <Dialog
   bind:open
   title="Profile for this game"
-  description={`When you join ${name ?? 'this game'} from Vesper, it launches with the profile you pick here. Your active profile stays as it is.`}
+  description={`When you join ${name ?? 'this game'} from NOCT, it launches with the profile you pick here. Your active profile stays as it is.`}
 >
   <Select label="Profile" value={current} {options} onchange={choose} />
-  <p class="note">Applies to joins from Vesper: Home, Recent games, the tray menu and “Join server” links.</p>
+  <p class="note">Applies to joins from NOCT: Home, Recent games, the tray menu and “Join server” links.</p>
   {#snippet actions()}
     <Button onclick={() => (open = false)}>Done</Button>
   {/snippet}

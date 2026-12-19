@@ -127,18 +127,18 @@
 
   async function exportBackup(id: string) {
     const path = await save({
-      defaultPath: `vesper-backup-${id}.json`,
-      filters: [{ name: 'Vesper backup', extensions: ['json'] }],
+      defaultPath: `noct-backup-${id}.json`,
+      filters: [{ name: 'NOCT backup', extensions: ['json'] }],
     });
     if (path) await app.attempt(() => api.backupsExport(id, path), 'Backup exported');
   }
 
   async function importBackup() {
-    const path = await open({ multiple: false, filters: [{ name: 'Vesper backup', extensions: ['json'] }] });
+    const path = await open({ multiple: false, filters: [{ name: 'NOCT backup', extensions: ['json'] }] });
     if (typeof path !== 'string') return;
     ask(
       'Restore this backup?',
-      'Your current settings and profiles will be replaced. Vesper saves them as a backup first.',
+      'Your current settings and profiles will be replaced. NOCT saves them as a backup first.',
       'Restore',
       async () => {
         const r = await app.attempt(() => api.backupsImport(path), 'Backup restored');
@@ -166,7 +166,7 @@
       case 'connecting':
         return { tone: 'info' as const, label: 'Connecting…' };
       case 'discordNotRunning':
-        return { tone: 'neutral' as const, label: "Discord isn't running. Vesper will connect when it starts." };
+        return { tone: 'neutral' as const, label: "Discord isn't running. NOCT will connect when it starts." };
       case 'rejected':
         return { tone: 'bad' as const, label: `Discord refused the connection: ${app.presence.detail}` };
       case 'error':
@@ -211,7 +211,7 @@
     const b: string[] = [];
     if (gamePreview && s.discord.joinButton && gamePreview.joinUrl) b.push('Join server');
     if (s.discord.profileButton && app.player) b.push('Roblox profile');
-    if (b.length < 2) b.push('Get Vesper');
+    if (b.length < 2) b.push('Get NOCT');
     return b;
   });
 
@@ -245,7 +245,7 @@
 
   <div class="sections">
     <Card id="s-general" title="General">
-      <Field label={isMac ? 'Open at login' : 'Start with Windows'} hint="Vesper starts when you sign in.">
+      <Field label={isMac ? 'Open at login' : 'Start with Windows'} hint="NOCT starts when you sign in.">
         <Toggle
           label={isMac ? 'Open at login' : 'Start with Windows'}
           checked={s.general.startWithWindows}
@@ -283,7 +283,7 @@
           value={s.general.closeBehavior}
           options={[
             { value: 'tray', label: `Keep in ${trayName}` },
-            { value: 'quit', label: 'Quit Vesper' },
+            { value: 'quit', label: 'Quit NOCT' },
           ]}
           onchange={(v) => app.saveSettings({ general: { closeBehavior: v } })}
         />
@@ -292,19 +292,19 @@
         label="After launching Roblox"
         hint={s.general.afterLaunch === 'tray'
           ? isMac
-            ? 'Vesper hides its window while Roblox runs. Open it from the menu bar icon or the Dock.'
-            : 'Vesper leaves the taskbar while Roblox runs. Open it from the tray icon.'
+            ? 'NOCT hides its window while Roblox runs. Open it from the menu bar icon or the Dock.'
+            : 'NOCT leaves the taskbar while Roblox runs. Open it from the tray icon.'
           : s.general.afterLaunch === 'hidden'
             ? isMac
-              ? 'Vesper hides its window and its menu bar icon while Roblox runs. Click it in the Dock to bring it back.'
-              : 'Vesper leaves the taskbar and the tray while Roblox runs. Open Vesper again from the Start menu to bring it back.'
+              ? 'NOCT hides its window and its menu bar icon while Roblox runs. Click it in the Dock to bring it back.'
+              : 'NOCT leaves the taskbar and the tray while Roblox runs. Open NOCT again from the Start menu to bring it back.'
             : undefined}
       >
         <Select
           label="After launching Roblox"
           value={s.general.afterLaunch}
           options={[
-            { value: 'stay', label: 'Keep Vesper open' },
+            { value: 'stay', label: 'Keep NOCT open' },
             { value: 'minimize', label: isMac ? 'Minimize to the Dock' : 'Minimize to the taskbar' },
             { value: 'tray', label: `Hide in the ${trayName}` },
             { value: 'hidden', label: 'Hide completely' },
@@ -313,30 +313,30 @@
         />
       </Field>
       {#if s.general.afterLaunch !== 'stay'}
-        <Field label="When Roblox closes" hint="After Vesper minimized or hid itself to make room for Roblox.">
+        <Field label="When Roblox closes" hint="After NOCT minimized or hid itself to make room for Roblox.">
           <Select
             label="When Roblox closes"
             value={s.general.whenRobloxCloses}
             options={[
-              { value: 'show', label: 'Bring Vesper back' },
+              { value: 'show', label: 'Bring NOCT back' },
               {
                 value: 'stay',
                 label: s.general.afterLaunch === 'hidden' ? `Leave it in the ${trayName}` : 'Leave it where it is',
               },
-              { value: 'quit', label: 'Quit Vesper' },
+              { value: 'quit', label: 'Quit NOCT' },
             ]}
             onchange={(v) => app.saveSettings({ general: { whenRobloxCloses: v } })}
           />
         </Field>
       {/if}
-      <Field label="Launch Roblox when Vesper starts">
+      <Field label="Launch Roblox when NOCT starts">
         <Toggle
           label="Launch Roblox on start"
           checked={s.general.launchRobloxOnStart}
           onchange={(v) => app.saveSettings({ general: { launchRobloxOnStart: v } })}
         />
       </Field>
-      <Field label="Default profile" hint="Used when Vesper starts.">
+      <Field label="Default profile" hint="Used when NOCT starts.">
         <Select
           label="Default profile"
           value={app.profiles.default}
@@ -413,7 +413,7 @@
           onchange={(v) => app.saveSettings({ appearance: { scale: Number(v) } })}
         />
       </Field>
-      <Field label="Window background" hint="An image behind Vesper. Adjust darkening and blur on the Customize page.">
+      <Field label="Window background" hint="An image behind NOCT. Adjust darkening and blur on the Customize page.">
         <Button
           size="sm"
           icon={ImagePlus}
@@ -517,14 +517,14 @@
         </details>
       {/if}
       {#if app.detection.storeAppPresent}<p class="faint small">
-          The Microsoft Store edition is also installed. Its files are sealed, so Vesper can't launch or tune it.
+          The Microsoft Store edition is also installed. Its files are sealed, so NOCT can't launch or tune it.
         </p>{/if}
       <Field label="Fast Flags">
         <Select
           label="Fast Flag handling"
           value={s.roblox.flagMode}
           options={[
-            { value: 'applyOnLaunch', label: 'Apply when Vesper launches Roblox' },
+            { value: 'applyOnLaunch', label: 'Apply when NOCT launches Roblox' },
             { value: 'keepApplied', label: 'Also keep them applied after Roblox updates' },
             { value: 'off', label: "Don't manage Fast Flags" },
           ]}
@@ -560,7 +560,7 @@
       </Field>
       {#if app.detection.protocol}
         <p class="faint small">
-          Game links from roblox.com open in {app.detection.protocol.owner}. Vesper doesn't take over website links.
+          Game links from roblox.com open in {app.detection.protocol.owner}. NOCT doesn't take over website links.
         </p>
       {/if}
     </Card>
@@ -568,7 +568,7 @@
     <Card id="s-discord" title="Discord">
       <Field
         label="Rich Presence"
-        hint="Shows what you’re up to in Vesper and Roblox on your Discord profile. The options below choose what’s included."
+        hint="Shows what you’re up to in NOCT and Roblox on your Discord profile. The options below choose what’s included."
       >
         <Toggle
           label="Rich Presence"
@@ -579,7 +579,7 @@
       </Field>
       {#if !app.boot?.discordConfigured}
         <p class="warn small">
-          This build of Vesper wasn't given a Discord application ID, so Rich Presence can't connect.
+          This build of NOCT wasn't given a Discord application ID, so Rich Presence can't connect.
         </p>
       {/if}
       <Field label="Show the active profile">
@@ -626,7 +626,7 @@
         label="“Roblox profile” button"
         hint={app.player
           ? `Links to ${app.player.info ? '@' + app.player.info.name : 'your profile'} on roblox.com.`
-          : 'Links to your Roblox profile. Vesper learns which account it is the first time you join a game.'}
+          : 'Links to your Roblox profile. NOCT learns which account it is the first time you join a game.'}
       >
         <Toggle
           label="Roblox profile button"
@@ -649,12 +649,12 @@
               ></span>{/if}
           </span>
           <div>
-            <div class="pv-name">Vesper</div>
+            <div class="pv-name">NOCT</div>
             {#if gamePreview}
               <div class="pv-line">{gamePreview.game?.name}</div>
               <div class="pv-line faint">by {gamePreview.game?.creator}</div>
             {:else}
-              <div class="pv-line">Using Vesper</div>
+              <div class="pv-line">Using NOCT</div>
               {#if presencePreview}<div class="pv-line faint">{presencePreview}</div>{/if}
             {/if}
             {#each presenceButtons as b (b)}<div class="pv-btn">{b}</div>{/each}
@@ -664,23 +664,23 @@
           <Badge tone={presenceText.tone} dot>{s.discord.richPresence ? presenceText.label : 'Off'}</Badge>
           <p class="faint small">
             What friends see. Discord hides buttons on your own profile. Nothing else (paths, account details, server
-            addresses) is shared. If Discord is closed, Vesper connects when it opens.
+            addresses) is shared. If Discord is closed, NOCT connects when it opens.
           </p>
         </div>
       </div>
     </Card>
 
-    <Card id="s-servers" title="Servers" subtitle="For games you join from Vesper">
+    <Card id="s-servers" title="Servers" subtitle="For games you join from NOCT">
       <Field
         label="Which server to join"
-        hint="Roblox normally picks a server for you. Vesper can pick the one with the lowest ping, or one in a region you choose."
+        hint="Roblox normally picks a server for you. NOCT can pick the one with the lowest ping, or one in a region you choose."
       >
         <ServerPicker />
       </Field>
       {#if s.servers.pick === 'region'}
         <Field
           label="Region or city"
-          hint="If the game has no open server there, Vesper picks the lowest-ping one and says so."
+          hint="If the game has no open server there, NOCT picks the lowest-ping one and says so."
         >
           <Select
             label="Region or city"
@@ -729,15 +729,15 @@
         {/if}
       </div>
       <p class="faint small">
-        Server locations come from RoValra's public database (apis.rovalra.com): Vesper sends the game's place ID and
-        nothing about you. Vesper then joins a server Roblox lists as open right now. Games opened from the website use
+        Server locations come from RoValra's public database (apis.rovalra.com): NOCT sends the game's place ID and
+        nothing about you. NOCT then joins a server Roblox lists as open right now. Games opened from the website use
         Roblox's own matchmaking.
       </p>
     </Card>
 
     <Card id="s-updates" title="Updates">
       <Field
-        label="Vesper {app.boot?.version}"
+        label="NOCT {app.boot?.version}"
         hint={app.update.state === 'upToDate'
           ? `Up to date · checked ${relativeTime(app.update.checkedAt)}`
           : app.update.state === 'failed'
@@ -772,7 +772,7 @@
       {#if app.update.state === 'available' && app.update.notes}
         <pre class="notes">{app.update.notes}</pre>
       {/if}
-      <Field label="Check automatically" hint="Checks once when Vesper starts. Installing always needs your click.">
+      <Field label="Check automatically" hint="Checks once when NOCT starts. Installing always needs your click.">
         <Toggle
           label="Check automatically"
           checked={s.updates.autoCheck}
@@ -799,7 +799,7 @@
       {/snippet}
       {#if backups.length === 0}
         <p class="muted small">
-          No backups yet. Vesper also makes one automatically before anything replaces your setup.
+          No backups yet. NOCT also makes one automatically before anything replaces your setup.
         </p>
       {:else}
         <div class="backups">
@@ -816,7 +816,7 @@
                 onclick={() =>
                   ask(
                     'Restore this backup?',
-                    'Your current settings and profiles will be replaced. Vesper saves them as a backup first.',
+                    'Your current settings and profiles will be replaced. NOCT saves them as a backup first.',
                     'Restore',
                     () => restore(b.id),
                   )}
@@ -850,21 +850,21 @@
 
       <h4 class="sub">If Roblox misbehaves</h4>
       <Field
-        label="Remove Vesper's Fast Flags from Roblox"
-        hint="Roblox uses its defaults until your next launch from Vesper. Files Vesper didn't write are left alone."
+        label="Remove NOCT's Fast Flags from Roblox"
+        hint="Roblox uses its defaults until your next launch from NOCT. Files NOCT didn't write are left alone."
       >
         <Button
           size="sm"
           onclick={() =>
             ask(
-              "Remove Vesper's flags from Roblox?",
+              "Remove NOCT's flags from Roblox?",
               'Your profiles keep their flags; only the file in Roblox is removed.',
               'Remove',
               async () => {
                 const r = await app.attempt(() => api.flagsRemoveApplied(false));
                 if (r)
                   app.toast(
-                    `Removed ${r.removed} file(s)${r.keptForeign ? `, kept ${r.keptForeign} not written by Vesper` : ''}.`,
+                    `Removed ${r.removed} file(s)${r.keptForeign ? `, kept ${r.keptForeign} not written by NOCT` : ''}.`,
                     'ok',
                   );
               },
@@ -884,7 +884,7 @@
           Undo all
         </Button>
       </Field>
-      <Field label="Restore Roblox's frame-rate setting" hint="Puts back the value from before Vesper changed it.">
+      <Field label="Restore Roblox's frame-rate setting" hint="Puts back the value from before NOCT changed it.">
         <Button
           size="sm"
           disabled={app.robloxRunning}
@@ -893,13 +893,13 @@
           Restore
         </Button>
       </Field>
-      <Field label="Reset Vesper's settings" hint="Profiles return to the built-ins. A backup is made first.">
+      <Field label="Reset NOCT's settings" hint="Profiles return to the built-ins. A backup is made first.">
         <Button
           size="sm"
           variant="danger"
           onclick={() =>
             ask(
-              "Reset Vesper's settings?",
+              "Reset NOCT's settings?",
               'Settings and profiles go back to defaults. A backup is made first, so you can undo this.',
               'Reset',
               async () => {

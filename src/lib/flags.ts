@@ -105,7 +105,7 @@ export function verificationBadge(row: FlagRow): { label: string; tone: Tone; hi
     return {
       label: 'Not on allowlist',
       tone: 'warn',
-      hint: "Roblox ignores local flags that aren't on its allowlist. Vesper will confirm after a launch.",
+      hint: "Roblox ignores local flags that aren't on its allowlist. NOCT will confirm after a launch.",
     };
   }
   const obs = row.info?.observations?.[0];

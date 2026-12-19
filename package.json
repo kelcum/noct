@@ -1,7 +1,7 @@
 {
-  "name": "vesper",
+  "name": "noct",
   "private": true,
-  "version": "0.3.9",
+  "version": "0.4.0",
   "description": "A calm, honest Roblox launcher for Windows and macOS.",
   "license": "MIT",
   "type": "module",

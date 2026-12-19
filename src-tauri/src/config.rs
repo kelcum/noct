@@ -428,7 +428,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn settings_from_before_the_roblox_closes_option_bring_vesper_back() {
+    fn settings_from_before_the_roblox_closes_option_bring_noct_back() {
         let g: General = serde_json::from_str(r#"{"afterLaunch":"tray","closeBehavior":"tray"}"#).unwrap();
         assert_eq!(g.after_launch, AfterLaunch::Tray);
         assert_eq!(g.when_roblox_closes, WhenRobloxCloses::Show);

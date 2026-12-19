@@ -10,7 +10,7 @@ use std::collections::BTreeMap;
 use std::io;
 use std::path::Path;
 
-pub const EXPORT_FORMAT: &str = "vesper-profile";
+pub const EXPORT_FORMAT: &str = "noct-profile";
 pub const MAX_PROFILES: usize = 50;
 pub const MAX_NAME: usize = 40;
 
@@ -441,12 +441,12 @@ impl ProfileStore {
         let obj = value.as_object().ok_or_else(|| ProfileError::InvalidImport("Expected a JSON object.".into()))?;
 
         let mut profile = builtin(BuiltinId::Custom);
-        if obj.get("format").and_then(|f| f.as_str()) == Some(EXPORT_FORMAT) {
+        if matches!(obj.get("format").and_then(|f| f.as_str()), Some(EXPORT_FORMAT | "vesper-profile")) {
             let e: ProfileExport = serde_json::from_value(value.clone())
-                .map_err(|e| ProfileError::InvalidImport(format!("This Vesper profile is damaged ({e}).")))?;
+                .map_err(|e| ProfileError::InvalidImport(format!("This NOCT profile is damaged ({e}).")))?;
             if e.version > 1 {
                 return Err(ProfileError::InvalidImport(
-                    "This profile was made by a newer version of Vesper. Update Vesper to import it.".into(),
+                    "This profile was made by a newer version of NOCT. Update NOCT to import it.".into(),
                 ));
             }
             profile.name = clean_name(&e.name)?;
@@ -590,6 +590,15 @@ mod tests {
         assert_eq!(r.profile.flags, builtin(BuiltinId::Quality).flags);
         assert_eq!(r.profile.fps_cap, Some(FpsCap::MatchDisplay));
         assert!(r.issues.is_empty());
+    }
+
+    #[test]
+    fn accepts_previous_profile_exports() {
+        let mut store = ProfileStore::default();
+        let data = store.export("quality").unwrap().replace("noct-profile", "vesper-profile");
+        let imported = store.import(&data, "legacy", Catalog::embedded()).unwrap();
+        assert_eq!(imported.profile.fps_cap, Some(FpsCap::MatchDisplay));
+        assert_eq!(imported.profile.flags, builtin(BuiltinId::Quality).flags);
     }
 
     #[test]

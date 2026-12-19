@@ -9,9 +9,9 @@ pub const PLAYER_PROCESS: &str = "RobloxPlayer";
 #[cfg(target_os = "macos")]
 pub const INSTALLER_PROCESS: &str = "RobloxPlayerInstaller";
 #[cfg(windows)]
-pub const VESPER_PROCESS: &str = "Vesper.exe";
+pub const NOCT_PROCESS: &str = "NOCT.exe";
 #[cfg(not(windows))]
-pub const VESPER_PROCESS: &str = "Vesper";
+pub const NOCT_PROCESS: &str = "NOCT";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
 pub struct ProcessSample {

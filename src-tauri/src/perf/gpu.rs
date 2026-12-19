@@ -137,7 +137,7 @@ pub struct GpuCounters;
 impl GpuCounters {
     pub fn open() -> Result<Self, String> {
         Err(if cfg!(target_os = "macos") {
-            "Vesper can't read GPU counters on macOS".into()
+            "NOCT can't read GPU counters on macOS".into()
         } else {
             "GPU counters are only available on Windows".into()
         })

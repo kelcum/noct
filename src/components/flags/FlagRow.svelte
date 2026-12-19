@@ -185,7 +185,7 @@
       {:else}
         <p>
           This flag isn't on Roblox's allowlist. Since September 2025 the Roblox client ignores local flags like it and
-          logs “Denied local configuration”. Vesper keeps it in the profile so you can see what Roblox says after a
+          logs “Denied local configuration”. NOCT keeps it in the profile so you can see what Roblox says after a
           launch.
         </p>
       {/if}

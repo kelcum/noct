@@ -158,8 +158,8 @@
           <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
           <h3>Nothing here yet</h3>
           <p>
-            Games you play show up here with the server you were in, wherever you start them from (Vesper, the Roblox
-            app or the website).
+            Games you play show up here with the server you were in, wherever you start them from (NOCT, the Roblox app
+            or the website).
           </p>
         </div>
       </Card>
@@ -310,7 +310,7 @@
       </Field>
       <p class="note">
         Servers close when everyone leaves, so an old “Join server” link may land you in a new server instead. Joining
-        from here goes through Vesper, so your profile and customizations apply.
+        from here goes through NOCT, so your profile and customizations apply.
       </p>
     </Card>
   </aside>

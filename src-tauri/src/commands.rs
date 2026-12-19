@@ -113,7 +113,7 @@ pub fn settings_update(app: AppHandle, state: State<'_, AppState>, patch: Value)
     let mut json = serde_json::to_value(&old).map_err(|e| Problem::internal("Couldn't read settings.", e))?;
     merge(&mut json, patch);
     let mut new: Settings = serde_json::from_value(json).map_err(|e| {
-        Problem::invalid("One of the settings has an unexpected value.", "Reload Vesper and try again.").details(e)
+        Problem::invalid("One of the settings has an unexpected value.", "Reload NOCT and try again.").details(e)
     })?;
     new.sanitize();
     new.last_launch = old.last_launch.clone();
@@ -455,13 +455,13 @@ pub struct InstalledFlags {
     pub file: Option<String>,
     pub flags: Option<FlagSet>,
     pub error: Option<String>,
-    pub written_by_vesper: bool,
+    pub written_by_noct: bool,
 }
 
 #[tauri::command]
 pub fn flags_installed(state: State<'_, AppState>) -> InstalledFlags {
     let Some(install) = state.preferred_install() else {
-        return InstalledFlags { file: None, flags: None, error: None, written_by_vesper: false };
+        return InstalledFlags { file: None, flags: None, error: None, written_by_noct: false };
     };
     let path = apply::settings_file(&install.dir);
     let bytes = std::fs::read(&path).ok();
@@ -471,7 +471,7 @@ pub fn flags_installed(state: State<'_, AppState>) -> InstalledFlags {
         Some(Ok(f)) => (Some(f), None),
         Some(Err(e)) => (None, Some(e)),
     };
-    InstalledFlags { file: Some(crate::redact::display_path(&path)), flags, error, written_by_vesper: owned }
+    InstalledFlags { file: Some(crate::redact::display_path(&path)), flags, error, written_by_noct: owned }
 }
 
 #[tauri::command]
@@ -614,8 +614,8 @@ pub fn fps_cap_restore(state: State<'_, AppState>) -> Result<FpsCapStatus> {
         Ok(_) | Err(gbs::CapError::NoSettingsFile) => {}
         Err(gbs::CapError::ReadOnly) => {
             return Err(Problem::new("fps.locked", "Roblox's settings file is locked")
-                .what("Vesper couldn't put Roblox's frame-rate setting back because the file is read-only.")
-                .why("Another launcher's \"lock settings\" option usually does this. Vesper leaves that lock alone.")
+                .what("NOCT couldn't put Roblox's frame-rate setting back because the file is read-only.")
+                .why("Another launcher's \"lock settings\" option usually does this. NOCT leaves that lock alone.")
                 .fix("Turn the lock off in the launcher that set it, then try again."));
         }
         Err(gbs::CapError::Io(e)) => {
@@ -719,7 +719,7 @@ pub fn backups_import(app: AppHandle, state: State<'_, AppState>, path: PathBuf)
     let bundle = Bundle::parse(&bytes).map_err(|e| {
         Problem::new("backup.invalid", "That file can't be restored")
             .what(e)
-            .fix("Choose a .json backup created by Vesper.")
+            .fix("Choose a .json backup created by NOCT.")
     })?;
     restore_bundle(&app, &state, bundle, Reason::BeforeImport)
 }
@@ -742,7 +742,7 @@ pub fn open_folder(app: AppHandle, state: State<'_, AppState>, kind: String) -> 
             Problem::new("roblox.not_installed", "Roblox isn't installed").what("There's no Roblox folder to open.")
         })?,
         "robloxLogs" => state.env.roblox_logs(),
-        _ => return Err(Problem::invalid("Unknown folder.", "This is a bug in Vesper.")),
+        _ => return Err(Problem::invalid("Unknown folder.", "This is a bug in NOCT.")),
     };
     std::fs::create_dir_all(&path).ok();
     app.opener()
@@ -770,10 +770,10 @@ const ALLOWED_HOSTS: &[&str] = &[
 #[tauri::command]
 pub fn open_url(app: AppHandle, url: String) -> Result<()> {
     let parsed =
-        url::Url::parse(&url).map_err(|_| Problem::invalid("That link isn't valid.", "This is a bug in Vesper."))?;
+        url::Url::parse(&url).map_err(|_| Problem::invalid("That link isn't valid.", "This is a bug in NOCT."))?;
     let host = parsed.host_str().unwrap_or_default();
     if parsed.scheme() != "https" || !ALLOWED_HOSTS.contains(&host) {
-        return Err(Problem::invalid("Vesper only opens links to sites it knows.", "This is a bug in Vesper."));
+        return Err(Problem::invalid("NOCT only opens links to sites it knows.", "This is a bug in NOCT."));
     }
     app.opener()
         .open_url(parsed.as_str(), None::<&str>)
@@ -842,6 +842,7 @@ pub fn discord_status(state: State<'_, AppState>) -> DiscordInfo {
 
 fn set_update(app: &AppHandle, state: &AppState, s: UpdateState) {
     *lock(&state.update) = s.clone();
+    crate::tray::refresh_icon(app);
     let _ = app.emit(events::UPDATE, &s);
 }
 
@@ -883,6 +884,7 @@ pub async fn updates_install(app: AppHandle, state: State<'_, AppState>) -> Resu
             .what("Check for updates first.")
             .fix("Press “Check for updates”.")
     })?;
+    set_update(&app, &state, UpdateState::Downloading { downloaded: 0, total: None });
     let mut downloaded = 0u64;
     let progress_app = app.clone();
     let finish_app = app.clone();
@@ -909,9 +911,9 @@ pub async fn updates_install(app: AppHandle, state: State<'_, AppState>) -> Resu
             set_update(&app, &state, UpdateState::Failed { message: message.clone() });
             Err(Problem::new("update.failed", "The update didn't install")
                 .what(message)
-                .why("Nothing was changed; Vesper is still on the current version.")
-                .fix("Try again later, or download the installer from xan.gripe/vesper.")
-                .action(ProblemAction::OpenUrl("https://xan.gripe/vesper".into())))
+                .why("Nothing was changed; NOCT is still on the current version.")
+                .fix("Try again later, or download the installer from xan.gripe/noct.")
+                .action(ProblemAction::OpenUrl("https://xan.gripe/noct".into())))
         }
     }
 }
@@ -929,11 +931,17 @@ pub fn app_quit(app: AppHandle) {
 }
 
 #[tauri::command]
-pub fn app_ready(app: AppHandle, state: State<'_, AppState>) {
+pub fn app_loading(app: AppHandle, state: State<'_, AppState>) -> Option<crate::config::Motion> {
     let hidden_start = std::env::args().any(|a| a == "--autostart") && state.settings().general.start_minimized;
-    if !hidden_start {
-        crate::tray::show_main(&app);
+    if hidden_start {
+        return None;
     }
+    crate::tray::show_main(&app);
+    Some(state.settings().appearance.motion)
+}
+
+#[tauri::command]
+pub fn app_ready(app: AppHandle, state: State<'_, AppState>) {
     if state.settings().roblox.flag_mode == FlagMode::KeepApplied {
         state.sync_keep_applied(&app);
     }

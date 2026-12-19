@@ -181,7 +181,7 @@
       "name": "FFlagDebugGraphicsPreferD3D11",
       "title": "Prefer Direct3D 11",
       "summary": "Asks Roblox to render with Direct3D 11.",
-      "details": "Direct3D 11 is already Roblox's normal choice on Windows. On 22 October 2025, when asked why this flag exists, a Roblox staff member replied \"We are going to remove it.\" It may stop working without notice; Vesper's launch check will show if Roblox denies it.",
+      "details": "Direct3D 11 is already Roblox's normal choice on Windows. On 22 October 2025, when asked why this flag exists, a Roblox staff member replied \"We are going to remove it.\" It may stop working without notice; NOCT's launch check will show if Roblox denies it.",
       "categories": ["rendering", "engine", "debug"],
       "risk": "low",
       "behavior": "established",
@@ -198,7 +198,7 @@
       "name": "FFlagDebugSkyGray",
       "title": "Gray sky",
       "summary": "Replaces the skybox with a flat gray sky.",
-      "details": "A visual preference. Vesper makes no performance claim for it.",
+      "details": "A visual preference. NOCT makes no performance claim for it.",
       "categories": ["graphics", "debug"],
       "risk": "low",
       "behavior": "established",
@@ -315,17 +315,17 @@
   "knownIgnored": [
     {
       "name": "DFIntTaskSchedulerTargetFps",
-      "reason": "Not on Roblox's allowlist. Use Vesper's frame-rate limit instead, which sets Roblox's own frame-rate cap setting.",
+      "reason": "Not on Roblox's allowlist. Use NOCT's frame-rate limit instead, which sets Roblox's own frame-rate cap setting.",
       "replacement": "fpsCap"
     },
     {
       "name": "FFlagTaskSchedulerLimitTargetFpsTo2402",
-      "reason": "Not on Roblox's allowlist. Use Vesper's frame-rate limit instead.",
+      "reason": "Not on Roblox's allowlist. Use NOCT's frame-rate limit instead.",
       "replacement": "fpsCap"
     },
     {
       "name": "FFlagGameBasicSettingsFramerateCap5",
-      "reason": "Not on Roblox's allowlist. Use Vesper's frame-rate limit instead.",
+      "reason": "Not on Roblox's allowlist. Use NOCT's frame-rate limit instead.",
       "replacement": "fpsCap"
     },
     {

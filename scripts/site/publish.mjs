@@ -18,10 +18,10 @@ const fail = (msg) => {
 };
 
 const version = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
-const installer = `Vesper_${version}_x64-setup.exe`;
-const portable = `Vesper_${version}_x64-portable.zip`;
-const macDmg = `Vesper_${version}_universal.dmg`;
-const macUpdate = `Vesper_${version}_universal.app.tar.gz`;
+const installer = `NOCT_${version}_x64-setup.exe`;
+const portable = `NOCT_${version}_x64-portable.zip`;
+const macDmg = `NOCT_${version}_universal.dmg`;
+const macUpdate = `NOCT_${version}_universal.app.tar.gz`;
 const sha256 = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
 
 if (!existsSync(join(pages, '.git'))) fail(`${pages} isn't a git clone of the Pages repository`);
@@ -39,6 +39,7 @@ for (const [file, expected] of sums) {
   if (sha256(join(from, file)) !== expected) fail(`${file} doesn't match SHA256SUMS.txt`);
 }
 if (!sums.has(installer)) fail(`SHA256SUMS.txt doesn't cover ${installer}`);
+if (existsSync(join(from, portable)) && !sums.has(portable)) fail(`SHA256SUMS.txt doesn't cover ${portable}`);
 
 const manifest = JSON.parse(readFileSync(join(from, 'latest.json'), 'utf8'));
 const target = manifest.platforms?.['windows-x86_64'];
@@ -50,6 +51,7 @@ if (target.signature !== readFileSync(join(from, `${installer}.sig`), 'utf8').tr
 }
 const macTargets = ['darwin-aarch64', 'darwin-x86_64'].map((p) => manifest.platforms?.[p]).filter(Boolean);
 const hasMac = macTargets.length > 0;
+if (hasMac && macTargets.length !== 2) fail('latest.json needs both Mac architectures');
 if (hasMac) {
   for (const f of [macUpdate, `${macUpdate}.sig`, macDmg]) {
     if (!existsSync(join(from, f))) fail(`latest.json has Mac updates, but ${f} is missing from ${from}`);
@@ -63,8 +65,10 @@ if (hasMac) {
   }
 }
 
-const out = join(pages, 'vesper');
+const out = join(pages, 'noct');
 mkdirSync(join(out, 'updates'), { recursive: true });
+const previous = join(pages, 'vesper');
+mkdirSync(join(previous, 'updates'), { recursive: true });
 const manifestText = JSON.stringify(manifest, null, 2) + '\n';
 
 if (flags.has('--beta')) {
@@ -74,7 +78,7 @@ if (flags.has('--beta')) {
   writeFileSync(join(out, 'updates', 'beta.json'), manifestText);
   console.log(`Staged ${version} on the beta channel in ${out}.`);
 } else {
-  const site = join(root, 'website/vesper');
+  const site = join(root, 'website/noct');
   mkdirSync(join(site, 'download'), { recursive: true });
   const entry = (file) => {
     copyFileSync(join(from, file), join(site, 'download', file));
@@ -95,12 +99,16 @@ if (flags.has('--beta')) {
   writeFileSync(releasePath, JSON.stringify(release, null, 2) + '\n');
   execFileSync(process.execPath, [join(root, 'scripts/site/build.mjs')], { stdio: 'inherit' });
 
+  for (const path of ['index.html', 'privacy/index.html']) {
+    cpSync(join(root, 'website/vesper', path), join(previous, path));
+  }
   cpSync(site, out, { recursive: true, filter: (p) => !p.endsWith('release.json') });
   writeFileSync(join(out, 'updates', 'latest.json'), manifestText);
   writeFileSync(join(out, 'updates', 'beta.json'), manifestText);
-  console.log(`Staged Vesper ${version} in ${out}.`);
-  console.log('Commit website/vesper/release.json in this repository too.');
+  console.log(`Staged NOCT ${version} in ${out}.`);
+  console.log('Commit website/noct/release.json in this repository too.');
 }
-console.log(
-  `Review it, then publish: git -C "${pages}" add vesper && git -C "${pages}" commit -m "Vesper ${version}" && git -C "${pages}" push`,
-);
+for (const channel of flags.has('--beta') ? ['beta'] : ['latest', 'beta']) {
+  writeFileSync(join(previous, 'updates', channel + '.json'), manifestText);
+}
+console.log(`Review the staged files in ${out} and ${previous} before publishing.`);

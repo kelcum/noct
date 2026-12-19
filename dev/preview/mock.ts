@@ -1,7 +1,7 @@
 import catalog from '../../src-tauri/resources/flags/catalog.json';
 import sampleFont from '../../assets/fonts/Geist-SemiBold.ttf?url';
 import pkg from '../../package.json';
-import cursorRing from '../../src/assets/mods/cursor-ring.png';
+import cursorScope from '../../src/assets/mods/cursor-scope.png';
 import defaults from './defaults.json';
 import skySunset from './sky-sunset.png';
 
@@ -26,18 +26,19 @@ settings.general = { ...settings.general, afterLaunch: 'hidden' };
 settings.games = { history: true, locateServers: true, profiles: { 'universe:2100000002': 'competitive' } };
 settings.shaders = {
   enabled: true,
-  preset: 'cinematic',
+  preset: 'night-vision',
   params: {
-    exposure: 0,
+    exposure: 0.26,
     contrast: 1.12,
-    saturation: 0.92,
+    saturation: 0.28,
     vibrance: 0,
-    temperature: 0.12,
-    tint: 0.04,
-    sharpen: 0,
-    vignette: 0.35,
-    bloom: 0.15,
-    tonemap: 0.7,
+    temperature: 0,
+    tint: 0,
+    sharpen: 0.19,
+    vignette: 0.48,
+    bloom: 0.29,
+    tonemap: 0,
+    phosphor: 0.94,
   },
   hotkey: null,
 };
@@ -107,15 +108,18 @@ const verification = {
 const dusk = (layer: string) => `/src-tauri/resources/mods/wheels/dusk/${layer}.png`;
 const modsView = {
   config: {
-    cursor: { source: { kind: 'preset', id: 'ring' }, scale: 115, color: '#a596ff', shiftLock: true },
-    emoteWheel: { source: { kind: 'preset', id: 'dusk' }, accent: '#a596ff', look: { dim: 30, dividers: true } },
+    cursor: { source: { kind: 'preset', id: 'scope' }, scale: 115, color: '#a3d9b4', shiftLock: true },
+    emoteWheel: { source: { kind: 'preset', id: 'dusk' }, accent: '#a3d9b4', look: { dim: 30, dividers: true } },
     font: { name: "Fishstrap's font" },
     deathSound: null,
     sky: { source: { kind: 'preset', id: 'sunset' }, layout: 'panorama' },
     customFiles: false,
   },
   cursorPresets: [
-    { id: 'dot', label: 'Vesper dot' },
+    { id: 'scope', label: 'Scope' },
+    { id: 'focus', label: 'Focus' },
+    { id: 'dial', label: 'Dial' },
+    { id: 'dot', label: 'NOCT dot' },
     { id: 'crosshair', label: 'Crosshair' },
     { id: 'ring', label: 'Ring' },
     { id: 'plus', label: 'Plus' },
@@ -133,7 +137,7 @@ const modsView = {
     { id: 'glass', label: 'Glass' },
     { id: 'minimal', label: 'Minimal' },
   ],
-  customDir: '%APPDATA%\\Vesper\\mods\\custom',
+  customDir: '%APPDATA%\\NOCT\\mods\\custom',
   customFileCount: 0,
   cursorScale: [30, 150],
   maxWheelDim: 80,
@@ -143,7 +147,7 @@ const modsView = {
   robloxRunning: running,
   appliedNow: false,
   previews: {
-    cursor: cursorRing,
+    cursor: cursorScope,
     wheelBackground: dusk('CircleBackground'),
     wheelRing: dusk('SegmentedCircle'),
     wheelGradient: null,
@@ -336,7 +340,22 @@ const handlers: Record<string, (args: any) => unknown> = {
   bootstrap,
   first_run_finish: bootstrap,
   notices_take: () => [],
-  settings_update: ({ patch }) => merge(settings, patch),
+  settings_update: ({ patch }) => {
+    merge(settings, patch);
+    emit('settings://changed', settings);
+    return settings;
+  },
+  roblox_launch: () => {
+    emit('launch://status', { state: 'starting' });
+    setTimeout(() => {
+      emit('launch://status', { state: 'running', pid: 4242 });
+      emit('launch://iris', null);
+      setTimeout(() => {
+        emit('launch://clear', null);
+        emit('launch://status', { state: 'idle' });
+      }, 780);
+    }, 470);
+  },
   roblox_detect: () => detection,
   roblox_latest: () => bootstrap().latestRoblox,
   builds_status: () => ({ state: 'idle' }),
@@ -352,7 +371,7 @@ const handlers: Record<string, (args: any) => unknown> = {
         return;
       }
       clearInterval(timer);
-      merge(settings, { roblox: { pinnedBuild: hash, installDir: `C:\\Vesper\\${hash}` } });
+      merge(settings, { roblox: { pinnedBuild: hash, installDir: `C:\\NOCT\\${hash}` } });
       emit('settings://changed', settings);
       emit('builds://status', { state: 'idle' });
     }, 900);
@@ -411,7 +430,7 @@ const handlers: Record<string, (args: any) => unknown> = {
     file: `%LOCALAPPDATA%\\Roblox\\Versions\\${versionHash}\\ClientSettings\\ClientAppSettings.json`,
     flags: { FFlagHandleAltEnterFullscreenManually: 'False' },
     error: null,
-    writtenByVesper: true,
+    writtenByNoct: true,
   }),
   profiles_get: () => profiles,
   profiles_set_active: ({ id }) => ((profiles = { ...profiles, active: id }), profiles),
@@ -449,9 +468,24 @@ const handlers: Record<string, (args: any) => unknown> = {
     },
   ],
   discord_status: () => ({ status: { state: 'connected' }, configured: true }),
-  diagnostics_text: () => 'Vesper 0.1.0 (preview)',
+  diagnostics_text: () => 'NOCT 0.4.0 (preview)',
   updates_check: () => ({ state: 'upToDate', checkedAt: new Date().toISOString() }),
   mods_get: () => modsView,
+  mods_set_cursor: ({ preset, scale, color, shiftLock }) => {
+    const cursor = modsView.config.cursor;
+    if (preset) {
+      cursor.source.id = preset;
+      const images = import.meta.glob('../../src/assets/mods/cursor-*.png', {
+        eager: true,
+        import: 'default',
+      }) as Record<string, string>;
+      modsView.previews.cursor = images['../../src/assets/mods/cursor-' + preset + '.png'];
+    }
+    cursor.scale = scale ?? cursor.scale;
+    cursor.color = color;
+    cursor.shiftLock = shiftLock ?? cursor.shiftLock;
+    return modsView;
+  },
   playing_get: () => ({
     now: nowPlaying,
     player: {
@@ -475,6 +509,48 @@ const handlers: Record<string, (args: any) => unknown> = {
   playing_dismiss_end: () => null,
   servers_regions: () => regions,
   servers_scan: async () => (await new Promise((r) => setTimeout(r, 600)), pings),
+  shaders_preset: ({ id }) => {
+    const looks: Record<string, Record<string, number>> = {
+      vivid: { contrast: 1.08, saturation: 1.12, vibrance: 0.35, sharpen: 0.25 },
+      cinematic: {
+        contrast: 1.12,
+        saturation: 0.92,
+        temperature: 0.12,
+        tint: 0.04,
+        vignette: 0.35,
+        tonemap: 0.7,
+        bloom: 0.15,
+      },
+      crisp: { contrast: 1.05, vibrance: 0.15, sharpen: 0.6 },
+      warm: { exposure: 0.05, temperature: 0.45, saturation: 1.08, bloom: 0.25, vignette: 0.2 },
+      cool: { exposure: -0.1, temperature: -0.45, tint: 0.05, contrast: 1.06, vignette: 0.3 },
+      soft: { bloom: 0.55, contrast: 0.95, vibrance: 0.2, tonemap: 0.4 },
+      noir: { saturation: 0, contrast: 1.25, vignette: 0.45, sharpen: 0.2, tonemap: 0.3 },
+      'night-vision': {
+        exposure: 0.26,
+        contrast: 1.12,
+        saturation: 0.28,
+        phosphor: 0.94,
+        sharpen: 0.19,
+        bloom: 0.29,
+        vignette: 0.48,
+      },
+    };
+    return {
+      contrast: 1,
+      saturation: 1,
+      exposure: 0,
+      temperature: 0,
+      tint: 0,
+      vibrance: 0,
+      sharpen: 0,
+      vignette: 0,
+      bloom: 0,
+      tonemap: 0,
+      phosphor: 0,
+      ...looks[id],
+    };
+  },
   shaders_info: () => ({
     status: { state: running ? 'running' : 'waiting' },
     presets: [
@@ -485,8 +561,10 @@ const handlers: Record<string, (args: any) => unknown> = {
       { id: 'cool', label: 'Moonlight' },
       { id: 'soft', label: 'Soft glow' },
       { id: 'noir', label: 'Noir' },
+      { id: 'night-vision', label: 'Night vision' },
     ],
   }),
+  app_loading: () => (location.search.includes('boot') ? 'full' : null),
   appearance_background_data: () => null,
   'plugin:event|listen': ({ event, handler }) => {
     listeners.set(event, [...(listeners.get(event) ?? []), handler]);

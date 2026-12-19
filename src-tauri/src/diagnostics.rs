@@ -41,9 +41,9 @@ pub struct Snapshot {
 
 pub fn render(s: &Snapshot) -> String {
     let mut o = String::new();
-    let _ = writeln!(o, "Vesper diagnostics · {}", chrono::Utc::now().format("%Y-%m-%d %H:%M UTC"));
+    let _ = writeln!(o, "NOCT diagnostics · {}", chrono::Utc::now().format("%Y-%m-%d %H:%M UTC"));
     let _ = writeln!(o);
-    let _ = writeln!(o, "Client      Vesper {}{}", s.app_version, if s.portable { " (portable)" } else { "" });
+    let _ = writeln!(o, "Client      NOCT {}{}", s.app_version, if s.portable { " (portable)" } else { "" });
     let _ = writeln!(o, "System      {}", s.os);
     let _ = writeln!(o, "CPU         {} ({} logical)", s.cpu, s.logical_processors);
     let _ = writeln!(o, "RAM         {:.1} GB", s.memory_total as f64 / 1_073_741_824.0);
@@ -167,7 +167,7 @@ mod tests {
     fn includes_the_essentials() {
         let r = render(&snapshot());
         for needle in [
-            "Vesper 0.1.0",
+            "NOCT 0.1.0",
             "Windows 11 Home",
             "Test GPU",
             "0.741.0.7411058",

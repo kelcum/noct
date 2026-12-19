@@ -48,7 +48,7 @@
     const url = view?.previews.font;
     fontFamily = null;
     if (!url) return;
-    const face = new FontFace(`vesper-font-preview-${++fontLoads}`, `url(${url})`);
+    const face = new FontFace(`noct-font-preview-${++fontLoads}`, `url(${url})`);
     let current = true;
     face
       .load()
@@ -70,6 +70,7 @@
   let tryAt = $state<{ x: number; y: number } | null>(null);
 
   const COLOURS = [
+    { value: '#a3d9b4', label: 'Phosphor' },
     { value: '#a596ff', label: 'Lavender' },
     { value: '#7aa2ff', label: 'Blue' },
     { value: '#5fd3a6', label: 'Mint' },
@@ -158,6 +159,7 @@
     { key: 'sharpen', label: 'Sharpen', min: 0, max: 100, scale: 100, unit: '%' },
     { key: 'bloom', label: 'Glow', min: 0, max: 100, scale: 100, unit: '%' },
     { key: 'tonemap', label: 'Film tone', min: 0, max: 100, scale: 100, unit: '%' },
+    { key: 'phosphor', label: 'Phosphor', min: 0, max: 100, scale: 100, unit: '%' },
     { key: 'vignette', label: 'Vignette', min: 0, max: 100, scale: 100, unit: '%' },
   ];
   let sliderValues = $state<Record<string, number>>({});
@@ -190,6 +192,14 @@
         return { tone: 'info' as const, label: app.nowPlaying ? 'Starting…' : 'Waiting for a game' };
     }
   });
+  function ramp(linear: number, quadratic: number) {
+    const mix = shaders.params.phosphor;
+    return Array.from({ length: 17 }, (_, i) => {
+      const t = i / 16;
+      return t * (1 - mix + mix * (linear + t * quadratic));
+    }).join(' ');
+  }
+
   const previewFilter = $derived.by(() => {
     const p = shaders.params;
     const warm = Math.max(p.temperature, 0);
@@ -198,6 +208,7 @@
       `brightness(${Math.pow(2, p.exposure).toFixed(3)})`,
       `contrast(${p.contrast.toFixed(3)})`,
       `saturate(${(p.saturation * (1 + p.vibrance * 0.4)).toFixed(3)})`,
+      p.phosphor ? 'url(#phosphor-grade)' : '',
       warm ? `sepia(${(warm * 0.35).toFixed(3)})` : '',
       cool ? `hue-rotate(${(-cool * 14).toFixed(1)}deg)` : '',
     ].join(' ');
@@ -229,7 +240,7 @@
         app.toast(`${r.missing.length} file(s) aren't in this Roblox version, so they were skipped.`, 'warn');
       else if (r?.skippedForeign.length)
         app.toast(
-          `${r.skippedForeign.length} file(s) were changed by another program, so Vesper left them alone.`,
+          `${r.skippedForeign.length} file(s) were changed by another program, so NOCT left them alone.`,
           'warn',
         );
       else {
@@ -340,7 +351,7 @@
   <div>
     <h1>Customize</h1>
     <p class="muted lede">
-      Swap Roblox's cursor, emote wheel, font and death sound. Vesper backs up every original file and puts it back when
+      Swap Roblox's cursor, emote wheel, font and death sound. NOCT backs up every original file and puts it back when
       you switch something off. Changes take effect the next time Roblox starts.
       {#if isMac}Before applying, files another tool changed are put back to Roblox's own.{/if}
     </p>
@@ -555,7 +566,7 @@
       {:else}
         Choose “Upload…” to put a picture behind your emotes.
       {/if}
-      Point at the preview to see a slot highlighted. Vesper makes every size Roblox uses (small screens, PC, TV).
+      Point at the preview to see a slot highlighted. NOCT makes every size Roblox uses (small screens, PC, TV).
     </p>
   </Card>
 
@@ -722,7 +733,7 @@
     <p class="faint xs">.ogg works best. Games with their own death sounds keep them.</p>
   </Card>
 
-  <Card title="Vesper background" subtitle="An image behind Vesper's window" icon={ImageIcon}>
+  <Card title="NOCT background" subtitle="An image behind NOCT's window" icon={ImageIcon}>
     {#snippet actions()}
       {#if app.settings.appearance.background}
         <Button
@@ -771,7 +782,7 @@
       </div>
     {/if}
     <p class="faint xs">
-      Stored as a resized copy in Vesper's settings folder, so large photos don't slow the window down.
+      Stored as a resized copy in NOCT's settings folder, so large photos don't slow the window down.
     </p>
   </Card>
 
@@ -831,6 +842,16 @@
     </div>
     <div class="sh-body">
       <div class="sh-preview">
+        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
+          <filter id="phosphor-grade" color-interpolation-filters="sRGB">
+            <feColorMatrix type="saturate" values={String(1 - shaders.params.phosphor)} />
+            <feComponentTransfer>
+              <feFuncR type="table" tableValues={ramp(0.35, 0.39)} />
+              <feFuncG type="table" tableValues={ramp(1.06, 0.04)} />
+              <feFuncB type="table" tableValues={ramp(0.56, 0.24)} />
+            </feComponentTransfer>
+          </filter>
+        </svg>
         <div class="sh-scene" style:filter={previewFilter}>
           <RobloxScene height={190}>
             <div class="sh-parts" aria-hidden="true">
@@ -870,16 +891,16 @@
       </div>
     </div>
     <p class="muted small">
-      Vesper never loads anything into Roblox; its anti-cheat blocks tools that do (ReShade included). Instead it works
-      like a screen recorder: Windows hands over each frame Roblox draws, your graphics card grades it, and Vesper shows
+      NOCT never loads anything into Roblox; its anti-cheat blocks tools that do (ReShade included). Instead it works
+      like a screen recorder: Windows hands over each frame Roblox draws, your graphics card grades it, and NOCT shows
       the result in a click-through layer exactly over Roblox's window. That adds about one frame of delay. It runs
       while you're in a game (Roblox's home screen and menus stay as they are) and stays on when you click another
       window; windows you put in front of Roblox stay in front. Turn it on or off from the tray icon too.
     </p>
     <p class="muted small">
       Windows Security can mistake this for something harmful, because capturing another app's window is also what
-      spyware does, and remove Vesper. If it does, open Windows Security → Virus &amp; threat protection → Protection
-      history, choose Vesper and restore it, then tell Microsoft it was a mistake.
+      spyware does, and remove NOCT. If it does, open Windows Security → Virus &amp; threat protection → Protection
+      history, choose NOCT and restore it, then tell Microsoft it was a mistake.
     </p>
     <div class="row-buttons">
       <Button

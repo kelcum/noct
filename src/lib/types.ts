@@ -22,6 +22,7 @@ export interface ShaderParams {
   vignette: number;
   bloom: number;
   tonemap: number;
+  phosphor: number;
 }
 export type ShaderStatus =
   { state: 'off' } | { state: 'waiting' } | { state: 'running' } | { state: 'failed'; detail: string };
@@ -186,7 +187,7 @@ export interface InstalledFlags {
   file: string | null;
   flags: FlagSet | null;
   error: string | null;
-  writtenByVesper: boolean;
+  writtenByNoct: boolean;
 }
 
 export type InstallSource = 'official' | 'allUsers' | 'fishstrap' | 'bloxstrap' | 'custom';

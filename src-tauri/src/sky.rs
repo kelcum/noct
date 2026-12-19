@@ -319,7 +319,7 @@ fn load_image(path: &Path) -> Result<DynamicImage, String> {
         .and_then(|r| r.with_guessed_format())
         .map_err(|e| format!("Couldn't read that file: {e}"))?
         .decode()
-        .map_err(|_| "That file isn't a picture Vesper can read (PNG, JPEG or WebP).".to_string())
+        .map_err(|_| "That file isn't a picture NOCT can read (PNG, JPEG or WebP).".to_string())
 }
 
 pub fn faces_from_panorama(path: &Path) -> Result<Vec<(&'static str, RgbaImage)>, String> {
@@ -370,7 +370,7 @@ pub fn faces_from_files(paths: &[std::path::PathBuf]) -> Result<Vec<(&'static st
         let name = p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default();
         let face = face_of_name(&name).ok_or_else(|| {
             format!(
-                "Vesper can't tell which side “{name}” is. Name the six pictures Back, Down, Front, Left, Right and Up (Bk, Dn, Ft, Lf, Rt, Up also work)."
+                "NOCT can't tell which side “{name}” is. Name the six pictures Back, Down, Front, Left, Right and Up (Bk, Dn, Ft, Lf, Rt, Up also work)."
             )
         })?;
         if out.iter().any(|(f, _)| *f == face) {

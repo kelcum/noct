@@ -38,7 +38,7 @@ pub fn run_cli() -> i32 {
     let mut ledger = Ownership::load(&paths.ownership_file());
     let summary = remove_all_flags(&mut ledger, false, &paths.roblox_backups());
     let _ = ledger.save(&paths.ownership_file());
-    log::info!("Removed {} flags file(s), left {} not written by Vesper", summary.removed, summary.kept_foreign);
+    log::info!("Removed {} flags file(s), left {} not written by NOCT", summary.removed, summary.kept_foreign);
 
     let mod_paths = crate::mods::ModPaths::new(&paths.config, &paths.cache);
     let mut mod_ledger = crate::mods::ModLedger::load(&mod_paths.ledger);
@@ -49,7 +49,7 @@ pub fn run_cli() -> i32 {
     let older_versions = paths.cache.join("roblox-versions");
     if older_versions.is_dir() {
         match std::fs::remove_dir_all(&older_versions) {
-            Ok(()) => log::info!("Removed the older Roblox versions Vesper kept"),
+            Ok(()) => log::info!("Removed the older Roblox versions NOCT kept"),
             Err(e) => log::warn!("Couldn't remove the older Roblox versions: {e}"),
         }
     }

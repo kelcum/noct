@@ -2,8 +2,8 @@ use crate::config::UpdateChannel;
 use chrono::{DateTime, Utc};
 use serde::Serialize;
 
-pub const STABLE_URL: &str = "https://xan.gripe/vesper/updates/latest.json";
-pub const BETA_URL: &str = "https://xan.gripe/vesper/updates/beta.json";
+pub const STABLE_URL: &str = "https://xan.gripe/noct/updates/latest.json";
+pub const BETA_URL: &str = "https://xan.gripe/noct/updates/beta.json";
 
 pub fn endpoint(channel: UpdateChannel) -> &'static str {
     match channel {
@@ -58,13 +58,13 @@ impl UpdateState {
 pub fn friendly_error(raw: &str) -> String {
     let r = raw.to_lowercase();
     if r.contains("signature") || r.contains("minisign") {
-        "The downloaded update's signature didn't match Vesper's key, so it was not installed.".into()
+        "The downloaded update's signature didn't match NOCT's key, so it was not installed.".into()
     } else if r.contains("dns") || r.contains("connect") || r.contains("timed out") || r.contains("network") {
         "Couldn't reach the update server. Check your internet connection.".into()
     } else if r.contains("404") || r.contains("not found") || r.contains("valid release json") {
         "No update information is published for this channel yet.".into()
     } else {
-        "The update server sent something Vesper couldn't use.".into()
+        "The update server sent something NOCT couldn't use.".into()
     }
 }
 
@@ -74,8 +74,8 @@ mod tests {
 
     #[test]
     fn channels_map_to_site_manifests() {
-        assert_eq!(endpoint(UpdateChannel::Stable), "https://xan.gripe/vesper/updates/latest.json");
-        assert_eq!(endpoint(UpdateChannel::Beta), "https://xan.gripe/vesper/updates/beta.json");
+        assert_eq!(endpoint(UpdateChannel::Stable), "https://xan.gripe/noct/updates/latest.json");
+        assert_eq!(endpoint(UpdateChannel::Beta), "https://xan.gripe/noct/updates/beta.json");
     }
 
     #[test]

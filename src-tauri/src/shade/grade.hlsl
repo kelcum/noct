@@ -1,11 +1,12 @@
 Texture2D src : register(t0);
 SamplerState samp : register(s0);
 cbuffer Params : register(b0) {
-    float4 rect;      // xy: offset, zw: scale of the client area within the capture (uv)
-    float2 texel;     // one pixel of the capture, in uv
+    float4 rect;
+    float2 texel;
     float exposure, contrast;
     float saturation, vibrance, temperature, tint;
     float sharpen, vignette, bloom, tonemap;
+    float phosphor;
 };
 
 struct VsOut { float4 pos : SV_Position; float2 uv : TEXCOORD0; };
@@ -47,6 +48,11 @@ float4 ps(VsOut i) : SV_Target {
     c = lerp(l.xxx, c, saturation);
     float s = max(c.r, max(c.g, c.b)) - min(c.r, min(c.g, c.b));
     c = lerp(l.xxx, c, 1 + vibrance * (1 - saturate(s)));
+    if (phosphor > 0) {
+        float y = saturate(l);
+        float3 green = y * float3(0.35, 1.06, 0.56) + y * y * float3(0.39, 0.04, 0.24);
+        c = lerp(c, green, phosphor);
+    }
     float2 d = i.uv - 0.5;
     c *= 1 - vignette * saturate(dot(d, d) * 2.2);
     return float4(saturate(c), 1);

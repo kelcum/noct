@@ -7,7 +7,7 @@
   import { computer, osName } from '../lib/platform';
   import { app } from '../lib/store.svelte';
 
-  const SITE = 'https://xan.gripe/vesper';
+  const SITE = 'https://xan.gripe/noct';
   const CONTACT = 'https://xan.gripe/k3/#contact';
 
   const credits = [
@@ -30,9 +30,9 @@
 </script>
 
 <section class="hero glass">
-  <img src={iconUrl} alt="Vesper logo" width="96" height="96" />
+  <img src={iconUrl} alt="NOCT logo" width="96" height="96" />
   <div>
-    <h1>Vesper</h1>
+    <h1>NOCT</h1>
     <p class="tag">Roblox, tuned and verified.</p>
     <p class="muted">Version {app.boot?.version}{app.boot?.portable ? ' · portable' : ''}</p>
   </div>
@@ -43,14 +43,14 @@
 </section>
 
 <div class="grid">
-  <Card title="What Vesper is">
+  <Card title="What NOCT is">
     <p class="muted">
       A launcher for Roblox on Windows and macOS. It applies the Fast Flags Roblox still accepts, sets Roblox's own
       frame-rate limit, lets you customize the cursor, emote wheel, font and sounds, and shows real performance numbers.
       After each launch it reads Roblox's log to confirm what Roblox actually accepted.
     </p>
     <p class="muted">
-      Vesper starts the official Roblox client. It doesn't modify Roblox's code, inject anything into the game, or touch
+      NOCT starts the official Roblox client. It doesn't modify Roblox's code, inject anything into the game, or touch
       its anti-cheat.
     </p>
   </Card>
@@ -90,9 +90,9 @@
   </Card>
 
   <Card title="License">
-    <p class="muted">Vesper is released under the MIT License. Copyright © 2026 The Vesper Authors.</p>
+    <p class="muted">NOCT is released under the MIT License. Copyright © 2026 The NOCT Authors.</p>
     <p class="faint small">
-      Vesper isn't affiliated with, endorsed by, or connected to Roblox Corporation. Roblox is a trademark of Roblox
+      NOCT isn't affiliated with, endorsed by, or connected to Roblox Corporation. Roblox is a trademark of Roblox
       Corporation.
     </p>
   </Card>
@@ -106,11 +106,11 @@
     padding: var(--space-6);
     margin-top: var(--space-4);
     border-radius: var(--radius-xl);
-    background: radial-gradient(120% 140% at 0% 0%, rgba(149, 132, 255, 0.18), transparent 55%), var(--surface);
+    background: radial-gradient(120% 140% at 0% 0%, rgba(163, 217, 180, 0.18), transparent 55%), var(--surface);
   }
   .hero img {
     border-radius: 22px;
-    box-shadow: 0 16px 40px -16px rgba(123, 105, 240, 0.8);
+    box-shadow: 0 16px 40px -16px rgba(88, 158, 111, 0.8);
   }
   h1 {
     font-size: 40px;

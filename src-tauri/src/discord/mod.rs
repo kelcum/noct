@@ -4,7 +4,7 @@ pub mod presence;
 const APPLICATION_ID: &str = "1558555027126100138";
 
 pub fn client_id() -> Option<String> {
-    let id = option_env!("VESPER_DISCORD_CLIENT_ID").map(str::trim).filter(|s| !s.is_empty()).unwrap_or(APPLICATION_ID);
+    let id = option_env!("NOCT_DISCORD_CLIENT_ID").map(str::trim).filter(|s| !s.is_empty()).unwrap_or(APPLICATION_ID);
     id.chars().all(|c| c.is_ascii_digit()).then(|| id.to_owned())
 }
 

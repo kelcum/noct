@@ -163,7 +163,7 @@ fn count_files(dir: &Path) -> usize {
 fn problem(what: impl Into<String>) -> Problem {
     Problem::new("mods", "That customization can't be used")
         .what(what)
-        .why("The file didn't pass Vesper's checks.")
+        .why("The file didn't pass NOCT's checks.")
         .fix("Choose another file and try again.")
 }
 
@@ -325,12 +325,12 @@ pub fn import_font_cli(arg: Option<&str>) -> i32 {
     };
     let Ok(paths) = crate::paths::AppPaths::resolve() else { return 1 };
     crate::logging::init(&paths.logs, log::LevelFilter::Info);
-    let Some(arg) = arg else { return fail("Usage: Vesper --import-font <font file | Fishstrap | Bloxstrap>") };
+    let Some(arg) = arg else { return fail("Usage: NOCT --import-font <font file | Fishstrap | Bloxstrap>") };
     let running = crate::roblox::process::snapshot()
-        .map(|all| crate::roblox::process::named(&all, crate::roblox::process::VESPER_PROCESS).count())
+        .map(|all| crate::roblox::process::named(&all, crate::roblox::process::NOCT_PROCESS).count())
         .unwrap_or(0);
     if running > 1 {
-        return fail("Close Vesper first, then try again.");
+        return fail("Close NOCT first, then try again.");
     }
     let local = crate::roblox::detect::DetectEnv::system().map(|e| e.local_appdata).unwrap_or_default();
     let (file, name) = match mods::launcher_font(&local, arg) {
@@ -345,7 +345,7 @@ pub fn import_font_cli(arg: Option<&str>) -> i32 {
     if let Err(e) = cfg.save(&mod_paths) {
         return fail(&e.to_string());
     }
-    log::info!("Font set to {name}; it's applied the next time Vesper starts Roblox");
+    log::info!("Font set to {name}; it's applied the next time NOCT starts Roblox");
     log::logger().flush();
     0
 }
@@ -424,7 +424,7 @@ pub async fn mods_clear(app: AppHandle, kind: String) -> Result<ModsView> {
                 "sky" => m.sky = None,
                 "customFiles" => m.custom_files = false,
                 "all" => *m = ModsConfig::default(),
-                _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in Vesper.")),
+                _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in NOCT.")),
             }
         }
         if kind == "all" {
@@ -462,7 +462,7 @@ pub fn mods_reveal(app: AppHandle, state: State<'_, AppState>, kind: String) -> 
         "font" => mods::FONT_FILE.to_owned(),
         "deathSound" => mods::DEATH_SOUNDS[1].to_owned(),
         "sky" => crate::sky::face_rel("ft"),
-        _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in Vesper.")),
+        _ => return Err(Problem::invalid("Unknown customization.", "This is a bug in NOCT.")),
     };
     let root = install.content_root();
     let mut path = root.join(mods::rel_path(&rel));
@@ -494,7 +494,7 @@ pub async fn appearance_set_background(app: AppHandle, path: PathBuf) -> Result<
             .and_then(|r| r.with_guessed_format())
             .map_err(|e| Problem::io("Couldn't read that image.", &e))?
             .decode()
-            .map_err(|_| problem("That isn't a PNG, JPEG or WebP image Vesper can read."))?;
+            .map_err(|_| problem("That isn't a PNG, JPEG or WebP image NOCT can read."))?;
         let img = if img.width() > BACKGROUND_MAX_SIDE || img.height() > BACKGROUND_MAX_SIDE {
             img.resize(BACKGROUND_MAX_SIDE, BACKGROUND_MAX_SIDE, image::imageops::FilterType::Lanczos3)
         } else {

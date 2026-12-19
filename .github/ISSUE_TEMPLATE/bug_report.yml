@@ -1,16 +1,16 @@
 name: Bug report
-description: Something in Vesper doesn't work as it should.
+description: Something in NOCT doesn't work as it should.
 labels: [bug]
 body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting. **Never paste passwords, Roblox cookies, Discord tokens or other secrets**, here or anywhere else. Vesper never needs them.
+        Thanks for reporting. **Never paste passwords, Roblox cookies, Discord tokens or other secrets**, here or anywhere else. NOCT never needs them.
         Security problems go through private reporting instead: see SECURITY.md.
   - type: input
-    id: vesper
+    id: noct
     attributes:
-      label: Vesper version
+      label: NOCT version
       description: About page, or Settings → Updates.
       placeholder: '0.1.0'
     validations:

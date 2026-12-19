@@ -17,10 +17,10 @@ const doc = (body) =>
 const badges = {
   playing: `
     <defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4fe0a8"/><stop offset="1" stop-color="#22a879"/></linearGradient></defs>
+      <stop offset="0" stop-color="#82c697"/><stop offset="1" stop-color="#286943"/></linearGradient></defs>
     <rect width="1024" height="1024" fill="url(#g)"/>
     <path d="M412 300 Q380 282 380 318 V706 Q380 742 412 724 L734 536 Q764 512 734 488 Z"
-      fill="#ffffff" stroke="#ffffff" stroke-width="44" stroke-linejoin="round"/>`,
+      fill="#101512" stroke="#ffffff" stroke-width="44" stroke-linejoin="round"/>`,
   idle: `
     <defs>
       <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
@@ -34,6 +34,6 @@ const badges = {
 };
 
 writeFileSync(out('app-icon.png'), png(markSvg({ detail: 'full', container: 'square' })));
-writeFileSync(out('vesper.png'), png(markSvg({ detail: 'medium', container: 'square' })));
+writeFileSync(out('noct.png'), png(markSvg({ detail: 'medium', container: 'square' })));
 for (const [name, body] of Object.entries(badges)) writeFileSync(out(`${name}.png`), png(doc(body)));
 console.log('Discord art rendered.');

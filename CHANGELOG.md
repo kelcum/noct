@@ -1,10 +1,28 @@
 # Changelog
 
-All notable changes to Vesper are documented here. The format follows
-[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and Vesper uses
+All notable changes to NOCT are documented here. The format follows
+[Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and NOCT uses
 [semantic versioning](https://semver.org).
 
 ## [Unreleased]
+
+## [0.4.0] - 2026-12-19
+
+### Changed
+
+- Vesper is now NOCT. Your settings, profiles, backups and customizations stay in place.
+- The new lens mark, green palette and startup sequence carry through to the installer and tray.
+- The tray icon lights up while Roblox runs and shows a dot when an update is available.
+
+### Added
+
+- An iris closes when the launcher hides or minimizes after a successful launch. Reduced motion skips it.
+- Try Night vision in Shaders on Windows, or choose one of three reticle cursors in Customize.
+
+### Fixed
+
+- Menus in Recent and Profiles now open above the next row.
+
 
 ## [0.3.9] - 2026-12-13
 

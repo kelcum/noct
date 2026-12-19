@@ -15,6 +15,7 @@ pub struct ShaderParams {
     pub vignette: f32,
     pub bloom: f32,
     pub tonemap: f32,
+    pub phosphor: f32,
 }
 
 impl Default for ShaderParams {
@@ -30,6 +31,7 @@ impl Default for ShaderParams {
             vignette: 0.0,
             bloom: 0.0,
             tonemap: 0.0,
+            phosphor: 0.0,
         }
     }
 }
@@ -47,6 +49,7 @@ impl ShaderParams {
         self.vignette = c(self.vignette, 0.0, 1.0);
         self.bloom = c(self.bloom, 0.0, 1.0);
         self.tonemap = c(self.tonemap, 0.0, 1.0);
+        self.phosphor = c(self.phosphor, 0.0, 1.0);
         self
     }
 }
@@ -59,6 +62,7 @@ pub const PRESETS: &[(&str, &str)] = &[
     ("cool", "Moonlight"),
     ("soft", "Soft glow"),
     ("noir", "Noir"),
+    ("night-vision", "Night vision"),
 ];
 
 pub fn preset(id: &str) -> Option<ShaderParams> {
@@ -79,6 +83,16 @@ pub fn preset(id: &str) -> Option<ShaderParams> {
         "warm" => ShaderParams { exposure: 0.05, temperature: 0.45, saturation: 1.08, bloom: 0.25, vignette: 0.2, ..d },
         "cool" => ShaderParams { exposure: -0.1, temperature: -0.45, tint: 0.05, contrast: 1.06, vignette: 0.3, ..d },
         "soft" => ShaderParams { bloom: 0.55, contrast: 0.95, vibrance: 0.2, tonemap: 0.4, ..d },
+        "night-vision" => ShaderParams {
+            exposure: 0.26,
+            contrast: 1.12,
+            saturation: 0.28,
+            phosphor: 0.94,
+            sharpen: 0.19,
+            bloom: 0.29,
+            vignette: 0.48,
+            ..d
+        },
         "noir" => ShaderParams { saturation: 0.0, contrast: 1.25, vignette: 0.45, sharpen: 0.2, tonemap: 0.3, ..d },
         _ => return None,
     })
@@ -113,7 +127,7 @@ impl Overlay {
         let stop = Arc::new(AtomicBool::new(false));
         let shared = Arc::new(Mutex::new(params.clamped()));
         let (flag, p) = (stop.clone(), shared.clone());
-        let spawned = std::thread::Builder::new().name("vesper-shaders".into()).spawn(move || {
+        let spawned = std::thread::Builder::new().name("noct-shaders".into()).spawn(move || {
             let on_status = Arc::new(on_status);
             while !flag.load(Ordering::Relaxed) {
                 let Some(hwnd) = find_target() else {
@@ -189,6 +203,8 @@ struct Constants {
     vignette: f32,
     bloom: f32,
     tonemap: f32,
+    phosphor: f32,
+    padding: [f32; 3],
 }
 
 #[cfg(windows)]
@@ -380,6 +396,8 @@ mod imp {
                 vignette: p.vignette,
                 bloom: p.bloom,
                 tonemap: p.tonemap,
+                phosphor: p.phosphor,
+                padding: [0.0; 3],
             };
             unsafe {
                 let ctx = &self.context;
@@ -421,7 +439,7 @@ mod imp {
     fn create_window() -> Result<HWND, String> {
         unsafe {
             let instance = GetModuleHandleW(None).map_err(|e| err("module", e))?;
-            let class = w!("VesperShaderOverlay");
+            let class = w!("NOCTShaderOverlay");
             let wc = WNDCLASSW {
                 lpfnWndProc: Some(wndproc),
                 hInstance: instance.into(),
@@ -433,7 +451,7 @@ mod imp {
             let hwnd = CreateWindowExW(
                 WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW | WS_EX_NOREDIRECTIONBITMAP,
                 class,
-                w!("Vesper shaders"),
+                w!("NOCT shaders"),
                 WS_POPUP,
                 0,
                 0,
@@ -709,6 +727,13 @@ mod tests {
     }
 
     #[test]
+    fn old_grades_remain_neutral() {
+        let old: ShaderParams = serde_json::from_str(r#"{"saturation":0.92}"#).unwrap();
+        assert_eq!(old.phosphor, 0.0);
+        assert!(preset("night-vision").unwrap().phosphor > 0.9);
+    }
+
+    #[test]
     fn odd_values_are_clamped() {
         let p = ShaderParams { exposure: 9.0, contrast: f32::NAN, saturation: -3.0, ..Default::default() }.clamped();
         assert_eq!(p.exposure, 1.0);
@@ -758,6 +783,6 @@ mod tests {
     #[cfg(windows)]
     #[test]
     fn constants_match_the_shader_layout() {
-        assert_eq!(std::mem::size_of::<Constants>(), 64);
+        assert_eq!(std::mem::size_of::<Constants>(), 80);
     }
 }

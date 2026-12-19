@@ -5,8 +5,8 @@ use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
 
-pub const PAGE_URL: &str = "https://xan.gripe/vesper";
-pub const LARGE_IMAGE: &str = "vesper";
+pub const PAGE_URL: &str = "https://xan.gripe/noct";
+pub const LARGE_IMAGE: &str = "noct";
 pub const SMALL_PLAYING: &str = "playing";
 pub const SMALL_IDLE: &str = "idle";
 const MAX_BACKOFF: Duration = Duration::from_secs(60);
@@ -61,7 +61,7 @@ fn buttons(state: &PresenceState) -> Value {
         b.push(json!({ "label": "Roblox profile", "url": url }));
     }
     if b.len() < 2 {
-        b.push(json!({ "label": "Get Vesper", "url": PAGE_URL }));
+        b.push(json!({ "label": "Get NOCT", "url": PAGE_URL }));
     }
     Value::Array(b)
 }
@@ -75,7 +75,7 @@ pub fn activity(state: &PresenceState, started_unix: i64) -> Value {
                 "large_image": g.icon_url.as_deref().unwrap_or(LARGE_IMAGE),
                 "large_text": text(&g.name, 128),
                 "small_image": LARGE_IMAGE,
-                "small_text": "Playing with Vesper",
+                "small_text": "Playing with NOCT",
             },
             "buttons": buttons(state),
             "instance": false,
@@ -93,11 +93,11 @@ pub fn activity(state: &PresenceState, started_unix: i64) -> Value {
         (false, None) => None,
     };
     let mut a = json!({
-        "details": "Using Vesper",
+        "details": "Using NOCT",
         "timestamps": { "start": started_unix },
         "assets": {
             "large_image": LARGE_IMAGE,
-            "large_text": "Vesper · Roblox, tuned and verified",
+            "large_text": "NOCT · Roblox, tuned and verified",
         },
         "buttons": buttons(state),
         "instance": false,
@@ -134,7 +134,7 @@ impl Presence {
         let status = Arc::new(Mutex::new(PresenceStatus::Disabled));
         let shared = status.clone();
         let thread = std::thread::Builder::new()
-            .name("vesper-discord".into())
+            .name("noct-discord".into())
             .spawn(move || Worker::new(pipe_base, shared, Box::new(on_status)).run(rx))
             .expect("spawn discord thread");
         Self { tx, status, thread: Some(thread) }
@@ -342,7 +342,7 @@ mod tests {
         assert_eq!(a["state"], "by Wild Roleplay");
         assert_eq!(a["timestamps"]["start"], 1_800_000_000);
         assert_eq!(a["assets"]["large_image"], "https://tr.rbxcdn.com/x/512/512/Image/Png/noFilter");
-        assert_eq!(a["buttons"].as_array().unwrap().len(), 1, "only Get Vesper without opt-in buttons");
+        assert_eq!(a["buttons"].as_array().unwrap().len(), 1, "only Get NOCT without opt-in buttons");
 
         s.join_url = Some("https://www.roblox.com/games/start?placeId=1&gameInstanceId=x".into());
         s.profile_url = Some("https://www.roblox.com/users/1/profile".into());
@@ -360,11 +360,11 @@ mod tests {
     #[test]
     fn activity_has_brand_button_and_no_private_data() {
         let a = activity(&state(true, Some("Competitive")), 1_700_000_000);
-        assert_eq!(a["details"], "Using Vesper");
+        assert_eq!(a["details"], "Using NOCT");
         assert_eq!(a["state"], "Playing Roblox · Competitive profile");
-        assert_eq!(a["buttons"][0]["label"], "Get Vesper");
-        assert_eq!(a["buttons"][0]["url"], "https://xan.gripe/vesper");
-        assert_eq!(a["assets"]["large_image"], "vesper");
+        assert_eq!(a["buttons"][0]["label"], "Get NOCT");
+        assert_eq!(a["buttons"][0]["url"], "https://xan.gripe/noct");
+        assert_eq!(a["assets"]["large_image"], "noct");
         assert_eq!(a["assets"]["small_image"], "playing");
         assert_eq!(activity(&state(false, None), 0)["assets"]["small_image"], "idle");
         let hidden = PresenceState { show_roblox_status: false, ..state(true, None) };

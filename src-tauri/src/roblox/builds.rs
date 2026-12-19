@@ -147,7 +147,7 @@ pub fn valid_hash(s: &str) -> bool {
 pub fn parse_manifest(text: &str) -> std::result::Result<Vec<Package>, String> {
     let mut lines = text.lines().map(str::trim).filter(|l| !l.is_empty());
     if lines.next() != Some("v0") {
-        return Err("it isn't in the format Vesper knows".into());
+        return Err("it isn't in the format NOCT knows".into());
     }
     let rest: Vec<&str> = lines.collect();
     if rest.is_empty() || !rest.len().is_multiple_of(4) {
@@ -161,7 +161,7 @@ pub fn parse_manifest(text: &str) -> std::result::Result<Vec<Package>, String> {
             let valid_md5 = c[1].len() == 32 && c[1].bytes().all(|b| b.is_ascii_hexdigit());
             let packed = c[2].parse::<u64>().ok();
             if !safe_name || !valid_md5 || packed.is_none() || c[3].parse::<u64>().is_err() {
-                return Err(format!("it has an entry Vesper can't read: {}", c[0]));
+                return Err(format!("it has an entry NOCT can't read: {}", c[0]));
             }
             Ok(Package { name: c[0].to_owned(), md5: c[1].to_ascii_lowercase(), packed: packed.unwrap_or(0) })
         })
@@ -341,7 +341,7 @@ fn set_status(app: &AppHandle, status: BuildStatus) {
 
 fn download_client() -> reqwest::Client {
     reqwest::Client::builder()
-        .user_agent(concat!("Vesper/", env!("CARGO_PKG_VERSION"), " (+https://xan.gripe/vesper)"))
+        .user_agent(concat!("NOCT/", env!("CARGO_PKG_VERSION"), " (+https://xan.gripe/noct)"))
         .connect_timeout(Duration::from_secs(10))
         .read_timeout(Duration::from_secs(30))
         .build()
@@ -350,7 +350,7 @@ fn download_client() -> reqwest::Client {
 
 fn download_problem(detail: impl std::fmt::Display) -> Problem {
     Problem::new("builds.download", "Roblox's download didn't finish")
-        .what("Vesper couldn't download this Roblox version.")
+        .what("NOCT couldn't download this Roblox version.")
         .why("The connection dropped, or Roblox's download server didn't answer.")
         .fix("Check your connection and try again.")
         .details(detail)
@@ -402,7 +402,7 @@ fn fetch_verified(
             Ok(_) => last = "the download didn't match Roblox's checksum".into(),
             Err(FetchError::Cancelled) => return Err(Stop::Cancelled),
             Err(FetchError::Disk(e)) => {
-                return Err(Stop::Failed(Problem::io("Vesper couldn't save Roblox's download.", &e)))
+                return Err(Stop::Failed(Problem::io("NOCT couldn't save Roblox's download.", &e)))
             }
             Err(FetchError::Network(e)) => last = e,
         }
@@ -412,7 +412,7 @@ fn fetch_verified(
 }
 
 pub fn extract(archive: &Path, dest: &Path, cancel: &AtomicBool) -> std::result::Result<(), Stop> {
-    let disk = |e: io::Error| Stop::Failed(Problem::io("Vesper couldn't unpack Roblox's download.", &e));
+    let disk = |e: io::Error| Stop::Failed(Problem::io("NOCT couldn't unpack Roblox's download.", &e));
     let corrupt = |e: zip::result::ZipError| Stop::Failed(download_problem(e));
     let file = std::fs::File::open(archive).map_err(disk)?;
     let mut zip = zip::ZipArchive::new(file).map_err(corrupt)?;
@@ -449,7 +449,7 @@ pub fn download_build(
     cancel: &AtomicBool,
     mut progress: impl FnMut(u64, u64),
 ) -> std::result::Result<(), Stop> {
-    let disk = |e: io::Error| Stop::Failed(Problem::io("Vesper couldn't save Roblox's download.", &e));
+    let disk = |e: io::Error| Stop::Failed(Problem::io("NOCT couldn't save Roblox's download.", &e));
     std::fs::create_dir_all(dir).map_err(disk)?;
     let url = probe_url(hash);
     let total = tauri::async_runtime::block_on(async { http.head(&url).send().await?.error_for_status() })
@@ -521,7 +521,7 @@ pub fn download_build(
     cancel: &AtomicBool,
     mut progress: impl FnMut(u64, u64),
 ) -> std::result::Result<(), Stop> {
-    let disk = |e: io::Error| Stop::Failed(Problem::io("Vesper couldn't save Roblox's download.", &e));
+    let disk = |e: io::Error| Stop::Failed(Problem::io("NOCT couldn't save Roblox's download.", &e));
     std::fs::create_dir_all(dir).map_err(disk)?;
     let manifest_url = format!("{CDN}/{hash}-rbxPkgManifest.txt");
     let manifest = tauri::async_runtime::block_on(async {
@@ -536,7 +536,7 @@ pub fn download_build(
     if let Some(unknown) = packages.iter().find(|p| package_folder(&p.name).is_none()) {
         return Err(Stop::Failed(
             Problem::new("builds.unknown_package", "This Roblox version can't be installed")
-                .what("It contains a file Vesper doesn't know where to put.")
+                .what("It contains a file NOCT doesn't know where to put.")
                 .why("Roblox may have changed how it packages its files.")
                 .fix("Pick a different version.")
                 .details(&unknown.name),
@@ -620,7 +620,7 @@ fn install(app: &AppHandle, hash: &str, version: RobloxVersion, cancel: &AtomicB
     }
     let _ = std::fs::remove_dir_all(&dest);
     rename_with_retries(&staging, &dest)
-        .map_err(|e| Stop::Failed(Problem::io("Vesper couldn't finish installing this Roblox version.", &e)))?;
+        .map_err(|e| Stop::Failed(Problem::io("NOCT couldn't finish installing this Roblox version.", &e)))?;
     activate(app, hash, dest)?;
     Ok(())
 }
@@ -735,7 +735,7 @@ pub fn builds_install(app: AppHandle, state: State<'_, AppState>, hash: String, 
         let mut status = lock(&state.builds.status);
         if matches!(*status, BuildStatus::Working { .. }) {
             return Err(Problem::new("builds.busy", "Already downloading a Roblox version")
-                .what("Vesper downloads one version at a time.")
+                .what("NOCT downloads one version at a time.")
                 .why("A download is still running.")
                 .fix("Wait for it to finish, or cancel it."));
         }
@@ -746,12 +746,12 @@ pub fn builds_install(app: AppHandle, state: State<'_, AppState>, hash: String, 
     let cancel = state.builds.cancel.clone();
     let worker = app.clone();
     std::thread::Builder::new()
-        .name("vesper-builds".into())
+        .name("noct-builds".into())
         .spawn(move || {
             let outcome = install(&worker, &hash, parsed, &cancel);
             let status = match outcome {
                 Ok(()) => {
-                    log::info!("Now using Roblox {parsed} from Vesper's own folder");
+                    log::info!("Now using Roblox {parsed} from NOCT's own folder");
                     BuildStatus::Idle
                 }
                 Err(Stop::Cancelled) => BuildStatus::Idle,
@@ -783,7 +783,7 @@ pub fn builds_dismiss(app: AppHandle, state: State<'_, AppState>) {
 pub fn builds_use_latest(app: AppHandle, state: State<'_, AppState>) -> Result<Settings> {
     if matches!(*lock(&state.builds.status), BuildStatus::Working { .. }) {
         return Err(Problem::new("builds.busy", "A Roblox version is still downloading")
-            .what("Vesper can't switch while it's downloading.")
+            .what("NOCT can't switch while it's downloading.")
             .why("The download would replace your choice when it finishes.")
             .fix("Wait for it to finish, or cancel it."));
     }
@@ -998,8 +998,8 @@ mod tests {
     #[test]
     #[ignore = "downloads a real Roblox build"]
     fn downloads_a_real_build() {
-        let dir = PathBuf::from(std::env::var("VESPER_BUILD_TEST_DIR").unwrap());
-        let hash = std::env::var("VESPER_BUILD_TEST_HASH").unwrap();
+        let dir = PathBuf::from(std::env::var("NOCT_BUILD_TEST_DIR").unwrap());
+        let hash = std::env::var("NOCT_BUILD_TEST_HASH").unwrap();
         let cancel = AtomicBool::new(false);
         let mut last = (0, 0);
         download_build(&download_client(), &hash, &dir, &cancel, |d, t| last = (d, t)).unwrap();

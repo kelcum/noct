@@ -47,7 +47,7 @@ impl VersionsWatcher {
         watcher.watch(versions_dir, RecursiveMode::NonRecursive)?;
 
         let thread = std::thread::Builder::new()
-            .name("vesper-versions".into())
+            .name("noct-versions".into())
             .spawn(move || {
                 while let Ok(dir) = rx.recv() {
                     log::info!("New Roblox version folder: {}", crate::redact::display_path(&dir));
@@ -91,7 +91,7 @@ impl VersionsWatcher {
         watcher.watch(&parent, RecursiveMode::Recursive)?;
 
         let thread = std::thread::Builder::new()
-            .name("vesper-app-watch".into())
+            .name("noct-app-watch".into())
             .spawn(move || {
                 let exe = dir.join(super::detect::PLAYER_EXE);
                 while rx.recv().is_ok() {

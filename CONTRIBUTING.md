@@ -1,6 +1,6 @@
-# Contributing to Vesper
+# Contributing to NOCT
 
-Thanks for helping. Vesper's promise is that it never fakes anything: no
+Thanks for helping. NOCT's promise is that it never fakes anything: no
 invented Fast Flags, no performance claims nobody measured, no buttons that
 don't work. Contributions are judged against that first.
 
@@ -24,7 +24,7 @@ The repository path can get long on Windows. If Rust builds fail with path
 errors, point Cargo at a short target folder:
 
 ```bash
-set CARGO_TARGET_DIR=C:\vesper-target
+set CARGO_TARGET_DIR=C:\noct-target
 ```
 
 ## Project structure
@@ -46,8 +46,8 @@ src-tauri/
     session.rs       one launch, end to end
     commands.rs customize.rs   commands the interface calls
   resources/flags/catalog.json  the Fast Flag catalog
-  examples/probe.rs  prints what Vesper detects on your PC
-website/vesper/      the xan.gripe/vesper page
+  examples/probe.rs  prints what NOCT detects on your PC
+website/noct/      the xan.gripe/noct page
 scripts/             brand assets, release helpers, site build
 tests/               interface unit tests (Vitest)
 ```
@@ -122,7 +122,7 @@ problems go through [SECURITY.md](SECURITY.md), not public issues.
 ## Previewing the interface
 
 `npm run dev`, then open <http://localhost:1420/dev/preview/> in a browser. It
-runs the real interface on sample data from `dev/preview/`, with no Vesper
+runs the real interface on sample data from `dev/preview/`, with no NOCT
 backend, so nothing can touch Roblox. Add `?running` to the address to show
 Roblox as running, and `?platform=macos` for the macOS interface. Use it for
 reviewing screens and taking screenshots instead of a second copy of the app.
@@ -146,4 +146,4 @@ reviewing screens and taking screenshots instead of a second copy of the app.
    This checks every file against `SHA256SUMS.txt` and the update signature,
    then copies the page, downloads and update manifests into the Pages clone.
    It never commits or pushes: review the clone and push it yourself, then
-   commit `website/vesper/release.json` here and publish the draft release.
+   commit `website/noct/release.json` here and publish the draft release.

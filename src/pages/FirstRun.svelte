@@ -85,12 +85,12 @@
       <section class="panel glass" in:fly={{ x: 24 * dir, duration: 240 }}>
         {#if step === 0}
           <img class="logo" src={iconUrl} alt="" width="84" height="84" />
-          <h1>Welcome to Vesper</h1>
+          <h1>Welcome to NOCT</h1>
           <p class="lead">
             A calm launcher for Roblox: the Fast Flags Roblox still accepts, a frame-rate limit, customization and
             honest performance numbers.
           </p>
-          <p class="muted small">No accounts, no telemetry. Vesper never touches your Roblox login.</p>
+          <p class="muted small">No accounts, no telemetry. NOCT never touches your Roblox login.</p>
         {:else if step === 1}
           <h2>Finding Roblox</h2>
           {#if install}
@@ -102,7 +102,7 @@
               </div>
             </div>
             {#if app.detection.installs.length > 1}<p class="muted small">
-                {app.detection.installs.length - 1} other copies were found; Vesper uses the one {isMac
+                {app.detection.installs.length - 1} other copies were found; NOCT uses the one {isMac
                   ? 'updated most recently'
                   : 'Roblox registered'}.
               </p>{/if}
@@ -129,7 +129,7 @@
             <Button size="sm" variant="ghost" icon={FolderOpen} onclick={chooseFolder}>It's somewhere else…</Button>
           </div>
         {:else if step === 2}
-          <h2>How should Vesper look?</h2>
+          <h2>How should NOCT look?</h2>
           <div class="opts">
             <span class="ol">Theme</span>
             <Segmented
@@ -189,7 +189,7 @@
         {:else if step === 4}
           <h2>Discord Rich Presence</h2>
           <p class="lead">
-            Show friends that you're using Vesper, with a button to get it. Nothing else about you or your games is
+            Show friends that you're using NOCT, with a button to get it. Nothing else about you or your games is
             shared.
           </p>
           <div class="row toggle-row">
@@ -208,7 +208,7 @@
           <img class="logo" src={iconUrl} alt="" width="72" height="72" />
           <h2>You're set</h2>
           <p class="lead">
-            Vesper will apply the {app.profiles.profiles.find((p) => p.id === profile)?.name} profile each time it launches
+            NOCT will apply the {app.profiles.profiles.find((p) => p.id === profile)?.name} profile each time it launches
             Roblox, then check Roblox's log to confirm what it accepted.
           </p>
           <div class="row">
@@ -222,7 +222,7 @@
             >
               Launch Roblox
             </Button>
-            <Button size="lg" loading={finishing} onclick={() => finish(false)}>Open Vesper</Button>
+            <Button size="lg" loading={finishing} onclick={() => finish(false)}>Open NOCT</Button>
           </div>
         {/if}
       </section>
@@ -290,7 +290,7 @@
   }
   .logo {
     border-radius: 20px;
-    box-shadow: 0 16px 40px -16px rgba(123, 105, 240, 0.8);
+    box-shadow: 0 16px 40px -16px rgba(88, 158, 111, 0.8);
   }
   h1 {
     font-size: var(--text-3xl);

@@ -67,7 +67,7 @@
 <Dialog
   bind:open
   title="Roblox version"
-  description="Use an older Roblox from Vesper. Your normal Roblox install isn't changed, so you can go back any time."
+  description="Use an older Roblox from NOCT. Your normal Roblox install isn't changed, so you can go back any time."
   width={560}
 >
   <p class="warning">
@@ -125,13 +125,13 @@
         {/each}
       </ul>
       <p class="faint small">
-        Downloads 160 to 230 MB from Roblox, and only applies when you launch from Vesper. Game links on the website
-        keep opening your normal Roblox. Switching versions throws away Roblox's texture cache, so the first games after
-        a switch load more slowly.
+        Downloads 160 to 230 MB from Roblox, and only applies when you launch from NOCT. Game links on the website keep
+        opening your normal Roblox. Switching versions throws away Roblox's texture cache, so the first games after a
+        switch load more slowly.
       </p>
     {:else}
       <p class="faint center">
-        {list.partial ? "Vesper couldn't reach the list of older versions." : 'No older versions found right now.'}
+        {list.partial ? "NOCT couldn't reach the list of older versions." : 'No older versions found right now.'}
       </p>
     {/if}
     {#if list.partial}

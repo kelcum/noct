@@ -1,4 +1,6 @@
 <script lang="ts">
+  import Boot from './components/shell/Boot.svelte';
+  import { emit } from '@tauri-apps/api/event';
   import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
   import Sidebar from './components/shell/Sidebar.svelte';
@@ -66,7 +68,9 @@
 <div class="backdrop" aria-hidden="true"></div>
 
 {#if !app.ready}
-  <div class="splash" aria-busy="true" aria-label="Loading Vesper"></div>
+  {#if app.splash}
+    <Boot reduced={app.splash === 'reduced'} />
+  {/if}
 {:else if app.bootError}
   <div class="fatal">
     <TitleBar />
@@ -95,6 +99,10 @@
 
 <Toasts />
 
+{#if app.closingIris}
+  <div class="iris" aria-hidden="true" onanimationend={() => emit('launch://closed')}></div>
+{/if}
+
 <Dialog bind:open={problemOpen} title="Something went wrong" width={520} onclose={() => (app.problem = null)}>
   {#if app.problem}
     <ProblemView problem={app.problem} />
@@ -106,10 +114,10 @@
 
 <Dialog
   bind:open={app.closePrompt}
-  title="Vesper keeps running in the {trayName}"
+  title="NOCT keeps running in the {trayName}"
   description={isMac
-    ? 'Closing the window keeps Vesper in the menu bar, so Discord Rich Presence and kept-applied flags keep working. Quit from the menu bar icon or with ⌘Q.'
-    : 'Closing the window keeps Vesper in the notification area, so Discord Rich Presence and kept-applied flags keep working. Right-click the tray icon to quit.'}
+    ? 'Closing the window keeps NOCT in the menu bar, so Discord Rich Presence and kept-applied flags keep working. Quit from the menu bar icon or with ⌘Q.'
+    : 'Closing the window keeps NOCT in the notification area, so Discord Rich Presence and kept-applied flags keep working. Right-click the tray icon to quit.'}
 >
   <label class="remember">
     <input type="checkbox" bind:checked={rememberTray} />
@@ -130,8 +138,8 @@
   }
   :global(:root[data-transparency='full']) .backdrop {
     background:
-      radial-gradient(120% 90% at 85% -10%, rgba(123, 105, 240, 0.2), transparent 55%),
-      radial-gradient(90% 70% at -10% 110%, rgba(93, 125, 255, 0.12), transparent 60%),
+      radial-gradient(120% 90% at 85% -10%, rgba(88, 158, 111, 0.2), transparent 55%),
+      radial-gradient(90% 70% at -10% 110%, rgba(64, 135, 112, 0.12), transparent 60%),
       color-mix(in srgb, var(--bg) 82%, transparent);
   }
   :global(:root[data-custom-bg='on']) .backdrop {
@@ -145,8 +153,58 @@
     inset: 0;
     background: color-mix(in srgb, var(--bg) calc(var(--bg-dim) * 100%), transparent);
   }
-  .splash {
-    height: 100%;
+  .iris {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    width: 160vmax;
+    height: 160vmax;
+    pointer-events: none;
+    z-index: 9999;
+    background: repeating-conic-gradient(from 22.5deg, #446552 0deg, #1d2922 0.25deg, #101512 44deg, #080f0b 45deg);
+    animation: close-iris 440ms cubic-bezier(0.58, 0.04, 0.32, 1) both;
+  }
+  @keyframes close-iris {
+    from {
+      transform: translate(-50%, -50%) rotate(-38deg);
+      clip-path: polygon(
+        evenodd,
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        100% 50%,
+        85.355% 85.355%,
+        50% 100%,
+        14.645% 85.355%,
+        0% 50%,
+        14.645% 14.645%,
+        50% 0%,
+        85.355% 14.645%,
+        100% 50%
+      );
+    }
+    to {
+      transform: translate(-50%, -50%) rotate(0deg);
+      clip-path: polygon(
+        evenodd,
+        0 0,
+        100% 0,
+        100% 100%,
+        0 100%,
+        0 0,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%,
+        50% 50%
+      );
+    }
   }
   .shell {
     display: flex;

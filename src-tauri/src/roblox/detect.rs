@@ -234,8 +234,8 @@ fn same_path(a: &Path, b: &Path) -> bool {
 
 fn classify_handler(command: &str) -> &'static str {
     let c = command.to_lowercase();
-    if c.contains("vesper.exe") {
-        "Vesper"
+    if c.contains("noct.exe") || c.contains("vesper.exe") {
+        "NOCT"
     } else if c.contains("fishstrap.exe") {
         "Fishstrap"
     } else if c.contains("bloxstrap.exe") {
@@ -483,7 +483,7 @@ mod tests {
         assert_eq!(p.owner, "Fishstrap");
         assert!(!p.command.contains("someone"), "command is redacted");
         assert_eq!(classify_handler(r"C:\x\RobloxPlayerInstaller.exe %1"), "Roblox");
-        assert_eq!(classify_handler(r"C:\x\Vesper.exe --protocol %1"), "Vesper");
+        assert_eq!(classify_handler(r"C:\x\NOCT.exe --protocol %1"), "NOCT");
     }
 
     #[test]

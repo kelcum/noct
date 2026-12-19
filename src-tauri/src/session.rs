@@ -15,7 +15,7 @@ use crate::roblox::{gbs, logs};
 use crate::state::{events, lock, AppState, LaunchStatus};
 use std::sync::atomic::Ordering;
 use std::time::{Duration, Instant, SystemTime};
-use tauri::{AppHandle, Emitter, Manager};
+use tauri::{AppHandle, Emitter, Listener, Manager};
 
 const START_TIMEOUT: Duration = Duration::from_secs(60);
 const UPDATE_TIMEOUT: Duration = Duration::from_secs(300);
@@ -37,14 +37,14 @@ fn start(app: AppHandle, target: LaunchTarget, restart: bool) -> Result<(), Prob
         if current.busy() {
             return Err(Problem::new("launch.busy", "Roblox is already launching")
                 .what("A launch is still in progress.")
-                .why("Vesper launches one Roblox window at a time.")
+                .why("NOCT launches one Roblox window at a time.")
                 .fix("Wait a moment for the current launch to finish."));
         }
     }
     let first = if restart { "Quitting Roblox" } else { "Checking Roblox" };
     state.set_launch(&app, LaunchStatus::Preparing { step: first.into() });
     std::thread::Builder::new()
-        .name("vesper-launch".into())
+        .name("noct-launch".into())
         .spawn(move || {
             let state = app.state::<AppState>();
             let result =
@@ -70,11 +70,11 @@ fn close_roblox(app: &AppHandle) -> Result<(), Problem> {
     if let Err(e) = quit {
         state.closing_roblox.store(false, Ordering::Relaxed);
         return Err(Problem::new("roblox.wont_close", "Roblox didn't close")
-            .what("Vesper force-quit Roblox so it could start again, but it's still running.")
+            .what("NOCT force-quit Roblox so it could start again, but it's still running.")
             .why(if cfg!(target_os = "macos") {
-                "macOS didn't let Vesper end it."
+                "macOS didn't let NOCT end it."
             } else {
-                "Windows didn't let Vesper end it."
+                "Windows didn't let NOCT end it."
             })
             .fix(if cfg!(target_os = "macos") {
                 "Force-quit Roblox from the Apple menu (Option-Command-Esc), then launch again."
@@ -156,7 +156,7 @@ fn choose_server(app: &AppHandle, target: &LaunchTarget) -> LaunchTarget {
             let ping = p.ms.map(|ms| format!(" (about {ms} ms)")).unwrap_or_default();
             log::info!("Picked a server in {}{ping}, {}/{} players", p.city, p.playing, p.max_players);
             lock(&state.notices).push(if p.fallback {
-                format!("No servers in {label} right now, so Vesper picked the lowest-ping one: {}{ping}.", p.city)
+                format!("No servers in {label} right now, so NOCT picked the lowest-ping one: {}{ping}.", p.city)
             } else {
                 format!("Joining a server in {}{ping}.", p.city)
             });
@@ -169,7 +169,7 @@ fn choose_server(app: &AppHandle, target: &LaunchTarget) -> LaunchTarget {
         }
         Err(e) => {
             log::info!("Server picking skipped: {e}");
-            lock(&state.notices).push(format!("Vesper couldn't pick a server ({e}), so Roblox chose one as usual."));
+            lock(&state.notices).push(format!("NOCT couldn't pick a server ({e}), so Roblox chose one as usual."));
             target.clone()
         }
     }
@@ -212,9 +212,9 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
                 "Roblox keeps a single window open."
             })
             .fix(if cfg!(target_os = "macos") {
-                "Use “Restart Roblox” on Home: Vesper quits Roblox and launches it again, into the same server if you like. Or quit Roblox with Command-Q first."
+                "Use “Restart Roblox” on Home: NOCT quits Roblox and launches it again, into the same server if you like. Or quit Roblox with Command-Q first."
             } else {
-                "Use “Restart Roblox” on Home: Vesper closes Roblox and launches it again, into the same server if you like."
+                "Use “Restart Roblox” on Home: NOCT closes Roblox and launches it again, into the same server if you like."
             }));
     }
     let idle = process::end_idle_players();
@@ -248,11 +248,11 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
         match outcome {
             Ok(o) => {
                 if o.action == apply::ApplyAction::LeftForeignFile {
-                    log::info!("Left a ClientAppSettings.json Vesper didn't write in place");
+                    log::info!("Left a ClientAppSettings.json NOCT didn't write in place");
                 }
                 if let Some(b) = o.backup {
                     lock(&state.notices).push(format!(
-                        "Roblox already had a Fast Flags file. Vesper kept a copy at {b} before replacing it."
+                        "Roblox already had a Fast Flags file. NOCT kept a copy at {b} before replacing it."
                     ));
                 }
                 expected = profile.flags.clone();
@@ -261,7 +261,7 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
                 return Err(mac_app_blocked(&e));
             }
             Err(e) => {
-                return Err(Problem::io("Vesper couldn't write Fast Flags into the Roblox folder.", &e)
+                return Err(Problem::io("NOCT couldn't write Fast Flags into the Roblox folder.", &e)
                     .fix("Close Roblox if it's open and try again. Security software can also block writes to the Roblox folder.")
                     .action(ProblemAction::Retry));
             }
@@ -302,8 +302,8 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
                         log::warn!("Couldn't set the frame-rate limit: {}", gbs::CapError::ReadOnly);
                         lock(&state.notices).push(
                             "The frame-rate limit wasn't applied: Roblox's settings file is locked read-only, usually by \
-                             another launcher's \"lock settings\" option. Vesper leaves that lock alone; turn it off there to \
-                             let Vesper set the limit."
+                             another launcher's \"lock settings\" option. NOCT leaves that lock alone; turn it off there to \
+                             let NOCT set the limit."
                                 .into(),
                         );
                     }
@@ -371,10 +371,10 @@ fn run(app: &AppHandle, target: &LaunchTarget) -> Result<(), Problem> {
 }
 
 fn mac_app_blocked(e: &std::io::Error) -> Problem {
-    Problem::new("roblox.mac_app_management", "macOS blocked Vesper from changing Roblox")
-        .what("Vesper couldn't write Fast Flags into Roblox.app.")
+    Problem::new("roblox.mac_app_management", "macOS blocked NOCT from changing Roblox")
+        .what("NOCT couldn't write Fast Flags into Roblox.app.")
         .why("macOS only lets apps change other apps when you allow it under App Management.")
-        .fix("Open System Settings → Privacy & Security → App Management, turn on Vesper, then launch again. If Roblox.app belongs to another user, reinstall it from roblox.com while signed in as yourself.")
+        .fix("Open System Settings → Privacy & Security → App Management, turn on NOCT, then launch again. If Roblox.app belongs to another user, reinstall it from roblox.com while signed in as yourself.")
         .details(e)
         .action(ProblemAction::Retry)
 }
@@ -388,7 +388,7 @@ fn spawn_problem(install: &RobloxInstall, e: &std::io::Error) -> Problem {
             } else {
                 format!("{} wasn't found in {}.", crate::roblox::detect::PLAYER_EXE, install.location)
             })
-            .why("Roblox may have been updated or uninstalled since Vesper last looked.")
+            .why("Roblox may have been updated or uninstalled since NOCT last looked.")
             .fix(if mac {
                 "Open Roblox once from your Applications folder so it can repair itself, then try again."
             } else {
@@ -514,6 +514,18 @@ fn wait_for_player(app: &AppHandle, spawned: u32) -> Result<u32, Problem> {
 fn after_launch(app: &AppHandle, behaviour: AfterLaunch) {
     if let Some(w) = app.get_webview_window("main") {
         let state = app.state::<AppState>();
+        let animate =
+            behaviour != AfterLaunch::Stay && w.is_visible().unwrap_or(false) && !w.is_minimized().unwrap_or(true);
+        if animate {
+            let (done, wait) = std::sync::mpsc::channel();
+            let id = app.once("launch://closed", move |_| {
+                let _ = done.send(());
+            });
+            if app.emit("launch://iris", ()).is_ok() {
+                let _ = wait.recv_timeout(Duration::from_millis(650));
+            }
+            app.unlisten(id);
+        }
         let hidden = match behaviour {
             AfterLaunch::Stay => false,
             AfterLaunch::Minimize => {
@@ -529,6 +541,9 @@ fn after_launch(app: &AppHandle, behaviour: AfterLaunch) {
                 hidden
             }
         };
+        if animate {
+            let _ = app.emit("launch://clear", ());
+        }
         if hidden {
             state.hidden_for_roblox.store(true, Ordering::Relaxed);
         }

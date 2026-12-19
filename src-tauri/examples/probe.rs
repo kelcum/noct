@@ -1,6 +1,6 @@
+use noct_lib::perf::{monitor::Monitor, system};
+use noct_lib::roblox::{detect, gbs, logs};
 use std::time::Duration;
-use vesper_lib::perf::{monitor::Monitor, system};
-use vesper_lib::roblox::{detect, gbs, logs};
 
 fn main() {
     println!("== System");

@@ -58,8 +58,8 @@
 
   async function exportProfile(p: Profile) {
     const path = await save({
-      defaultPath: `${p.name}.vesper-profile.json`,
-      filters: [{ name: 'Vesper profile', extensions: ['json'] }],
+      defaultPath: `${p.name}.noct-profile.json`,
+      filters: [{ name: 'NOCT profile', extensions: ['json'] }],
     });
     if (path) await app.attempt(() => api.profilesExport(p.id, path), `Exported “${p.name}”`);
   }
@@ -125,7 +125,7 @@
   <div>
     <h1>Profiles</h1>
     <p class="muted lede">
-      A profile bundles Fast Flags, a frame-rate limit and process options. The active one is applied each time Vesper
+      A profile bundles Fast Flags, a frame-rate limit and process options. The active one is applied each time NOCT
       launches Roblox.
     </p>
   </div>
@@ -144,7 +144,7 @@
       <div class="top">
         <h3>{p.name}</h3>
         <span class="spacer"></span>
-        {#if isDefault}<Badge title="Used when Vesper starts">Default</Badge>{/if}
+        {#if isDefault}<Badge title="Used when NOCT starts">Default</Badge>{/if}
         {#if active}<Badge tone="accent" dot>Active</Badge>{:else if p.builtin}<Badge>Built-in</Badge>{/if}
       </div>
       <p class="desc">{p.description || 'No description.'}</p>
@@ -179,7 +179,7 @@
               ? []
               : [
                   {
-                    label: 'Use when Vesper starts',
+                    label: 'Use when NOCT starts',
                     icon: Star,
                     onselect: () => app.attempt(() => api.profilesSetDefault(p.id)).then((s) => app.setProfiles(s)),
                   },
@@ -263,7 +263,7 @@
       {:else}
         <Field
           label="Process priority"
-          hint="How Windows schedules Roblox against other programs. Applies when Vesper starts Roblox."
+          hint="How Windows schedules Roblox against other programs. Applies when NOCT starts Roblox."
           warning={editing.priority === 'high'
             ? 'High priority can make other apps, voice chat and streaming stutter.'
             : undefined}
@@ -287,8 +287,7 @@
         <summary>Advanced: processor affinity</summary>
         <p class="faint small">
           Restricts Roblox to the processors you pick. This usually makes performance worse; only change it if you know
-          why you need it. Windows or Roblox's anti-cheat may refuse the change, and Vesper will tell you if that
-          happens.
+          why you need it. Windows or Roblox's anti-cheat may refuse the change, and NOCT will tell you if that happens.
         </p>
         <div class="cores">
           {#each Array.from({ length: Math.min(cpuCount, 64) }, (_, i) => i) as i (i)}

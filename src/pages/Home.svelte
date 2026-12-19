@@ -146,7 +146,7 @@
     <h1>Home</h1>
   </div>
   {#if app.update.state === 'available'}
-    <Button icon={Download} onclick={() => app.go('settings', 'updates')}>Vesper {app.update.version} is ready</Button>
+    <Button icon={Download} onclick={() => app.go('settings', 'updates')}>NOCT {app.update.version} is ready</Button>
   {/if}
 </header>
 
@@ -176,7 +176,7 @@
         />
         <p id="target-hint" class="hint" class:bad={!!parseError}>{targetHint}</p>
       </div>
-      <div class="server" title="For games you join from Vesper">
+      <div class="server" title="For games you join from NOCT">
         <ServerPicker />
       </div>
     </div>
@@ -252,7 +252,7 @@
 <div class="grid">
   <Card
     title="Roblox"
-    subtitle={pinned ? 'Older version, kept by Vesper' : install ? sourceLabel(install.source) : 'Not detected'}
+    subtitle={pinned ? 'Older version, kept by NOCT' : install ? sourceLabel(install.source) : 'Not detected'}
   >
     {#snippet actions()}
       {#if install}<Button size="sm" variant="ghost" icon={History} onclick={() => (versionsOpen = true)}>
@@ -277,7 +277,7 @@
         <span>Version</span><span class="mono">{install.version ?? 'unknown'}</span>
         <span>Status</span>
         <span>
-          {#if pinned}<Badge tone="warn" title="Vesper launches this version until you go back to latest.">
+          {#if pinned}<Badge tone="warn" title="NOCT launches this version until you go back to latest.">
               Older version
             </Badge>
           {:else if !latest}<span class="faint">Not checked</span>
@@ -303,9 +303,9 @@
           </button>
         </p>
       {/if}
-      {#if app.detection.protocol && app.detection.protocol.owner !== 'Roblox' && app.detection.protocol.owner !== 'Vesper'}
+      {#if app.detection.protocol && app.detection.protocol.owner !== 'Roblox' && app.detection.protocol.owner !== 'NOCT'}
         <p class="note">
-          Game links from the website open in {app.detection.protocol.owner}. Launch from Vesper to use your profile.
+          Game links from the website open in {app.detection.protocol.owner}. Launch from NOCT to use your profile.
         </p>
       {/if}
     {:else}
@@ -336,7 +336,7 @@
       </button>
     {:else}
       <p class="muted">
-        Launch Roblox with flags set and Vesper will read Roblox's own log to confirm which ones it accepted.
+        Launch Roblox with flags set and NOCT will read Roblox's own log to confirm which ones it accepted.
       </p>
     {/if}
   </Card>
@@ -381,7 +381,7 @@
   <div class="q">
     <div>
       <div class="ql">Discord Rich Presence</div>
-      <div class="qh">Show “Using Vesper” on your profile</div>
+      <div class="qh">Show “Using NOCT” on your profile</div>
     </div>
     <Toggle
       label="Discord Rich Presence"
@@ -431,7 +431,7 @@
     gap: var(--space-6);
     padding: var(--space-6);
     border-radius: var(--radius-xl);
-    background: radial-gradient(120% 140% at 0% 0%, rgba(149, 132, 255, 0.16), transparent 50%), var(--surface);
+    background: radial-gradient(120% 140% at 0% 0%, rgba(163, 217, 180, 0.16), transparent 50%), var(--surface);
   }
   .server {
     flex: none;

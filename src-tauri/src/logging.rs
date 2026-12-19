@@ -88,7 +88,7 @@ pub fn parse_level(s: &str) -> LevelFilter {
 }
 
 fn area(target: &str) -> String {
-    target.trim_start_matches("vesper_lib::").trim_start_matches("vesper::").replace("::", ".")
+    target.trim_start_matches("noct_lib::").trim_start_matches("noct::").replace("::", ".")
 }
 
 fn level_name(l: Level) -> &'static str {
@@ -103,7 +103,7 @@ fn level_name(l: Level) -> &'static str {
 
 impl Logger {
     fn accepts(&self, metadata: &Metadata) -> bool {
-        let ours = metadata.target().starts_with("vesper");
+        let ours = metadata.target().starts_with("noct");
         let limit = if ours { usize_to_level(self.level.load(Ordering::Relaxed)) } else { LevelFilter::Warn };
         metadata.level() <= limit
     }
@@ -134,7 +134,7 @@ impl Log for Logger {
             let mut sink = self.sink.lock().unwrap_or_else(|e| e.into_inner());
             let day = now.format("%Y-%m-%d").to_string();
             if sink.day != day || sink.file.is_none() {
-                let path = sink.dir.join(format!("vesper-{day}.log"));
+                let path = sink.dir.join(format!("noct-{day}.log"));
                 let _ = std::fs::create_dir_all(&sink.dir);
                 sink.file = OpenOptions::new().create(true).append(true).open(path).ok();
                 sink.day = day;
@@ -166,10 +166,14 @@ pub fn prune(dir: &Path, keep: usize) {
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| {
-            p.file_name().and_then(|n| n.to_str()).is_some_and(|n| n.starts_with("vesper-") && n.ends_with(".log"))
+            p.file_name()
+                .and_then(|n| n.to_str())
+                .is_some_and(|n| (n.starts_with("noct-") || n.starts_with("vesper-")) && n.ends_with(".log"))
         })
         .collect();
-    files.sort();
+    files.sort_by_cached_key(|p| {
+        p.file_name().and_then(|n| n.to_str()).and_then(|n| n.split_once('-')).map(|(_, date)| date.to_owned())
+    });
     if files.len() > keep {
         for old in &files[..files.len() - keep] {
             let _ = std::fs::remove_file(old);
@@ -183,7 +187,7 @@ mod tests {
 
     #[test]
     fn area_strips_crate_prefix() {
-        assert_eq!(area("vesper_lib::roblox::launch"), "roblox.launch");
+        assert_eq!(area("noct_lib::roblox::launch"), "roblox.launch");
         assert_eq!(area("tao::platform"), "tao.platform");
     }
 
@@ -191,16 +195,17 @@ mod tests {
     fn prune_keeps_newest_files() {
         let dir = tempfile::tempdir().unwrap();
         for d in ["2026-01-01", "2026-01-02", "2026-01-03", "2026-01-04"] {
-            std::fs::write(dir.path().join(format!("vesper-{d}.log")), "x").unwrap();
+            std::fs::write(dir.path().join(format!("noct-{d}.log")), "x").unwrap();
         }
         std::fs::write(dir.path().join("unrelated.txt"), "keep me").unwrap();
+        std::fs::write(dir.path().join("vesper-2025-12-31.log"), "x").unwrap();
         prune(dir.path(), 2);
         let mut left: Vec<String> = std::fs::read_dir(dir.path())
             .unwrap()
             .map(|e| e.unwrap().file_name().to_string_lossy().into_owned())
             .collect();
         left.sort();
-        assert_eq!(left, vec!["unrelated.txt", "vesper-2026-01-03.log", "vesper-2026-01-04.log"]);
+        assert_eq!(left, vec!["noct-2026-01-03.log", "noct-2026-01-04.log", "unrelated.txt"]);
     }
 
     #[test]

@@ -2,151 +2,15 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <script>
-      (() => {
-        const s = (e) => {
-          e.preventDefault();
-          e.stopImmediatePropagation();
-        };
-        addEventListener('contextmenu', s, true);
-        addEventListener(
-          'keydown',
-          (e) => {
-            const c = e.code,
-              m = e.ctrlKey || e.metaKey;
-            if (
-              e.key === 'F12' ||
-              c === 'F12' ||
-              (m && e.shiftKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyK'].includes(c)) ||
-              (e.metaKey && e.altKey && ['KeyI', 'KeyJ', 'KeyC', 'KeyU'].includes(c)) ||
-              (m && c === 'KeyU')
-            )
-              s(e);
-          },
-          true,
-        );
-        setInterval(() => {
-          const t = performance.now();
-          debugger;
-          if (performance.now() - t > 200) {
-            document.documentElement.innerHTML = '';
-            location.replace('about:blank');
-          }
-        }, 1000);
-      })();
-    </script>
+    <title>NOCT</title>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>Privacy · Vesper</title>
-    <meta name="description" content="What Vesper does and doesn't do with your data." />
-    <meta name="theme-color" content="#07060d" />
-    <link rel="icon" href="../assets/brand/favicon.svg" type="image/svg+xml" />
-    <link rel="stylesheet" href="../assets/site.css" />
+    <link rel="canonical" href="https://xan.gripe/noct/privacy/" />
+    <script>
+      location.replace('/noct/privacy/' + location.search + location.hash);
+    </script>
+    <noscript><meta http-equiv="refresh" content="0;url=/noct/privacy/" /></noscript>
   </head>
-  <body>
-    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="grain" aria-hidden="true"></div>
-    <header class="nav glass">
-      <a class="brand" href="../"><img src="../assets/brand/icon.svg" alt="" width="28" height="28" />Vesper</a>
-      <a class="btn btn-ghost" href="../" style="margin-left: auto">Back to Vesper</a>
-    </header>
-
-    <main class="legal">
-      <p class="eyebrow">Privacy</p>
-      <h1><span class="accent-text">Vesper doesn't collect your data.</span></h1>
-      <p class="updated">
-        Last updated 17 October 2026. This covers the Vesper app for Windows and macOS and this website.
-      </p>
-
-      <div class="glass">
-        <h2>What Vesper sends</h2>
-        <ul>
-          <li>
-            <strong>Roblox's public client settings service</strong> (<code>clientsettingscdn.roblox.com</code>): to see
-            the latest Roblox version and the Fast Flag values Roblox publishes. No account, cookie or identifier is
-            sent.
-          </li>
-          <li>
-            <strong>xan.gripe</strong>: to check for Vesper updates, if you leave automatic checks on, and to download
-            an update when you choose to install it. Like any web request, this reveals your IP address to the host,
-            GitHub Pages.
-          </li>
-          <li>
-            <strong>Discord, on your computer</strong>: only if you turn on Rich Presence. Vesper talks to the Discord
-            app running locally, which shows “Using Vesper”, a button to this site and, unless you turn them off in
-            Settings → Discord, whether Roblox is running, your profile's name and the game you're playing (its name,
-            creator, icon and your time in it). A “Join server” button (public servers only) and a “Roblox profile”
-            button appear only if you turn them on.
-          </li>
-          <li>
-            <strong>Roblox's public game APIs</strong> (<code>games.roblox.com</code>,
-            <code>thumbnails.roblox.com</code>, <code>users.roblox.com</code>, <code>apis.roblox.com</code>): while you
-            play, to show the game's name and icon and, for the profile button, your user name. Only the game's or
-            user's public ID is sent.
-          </li>
-          <li>
-            <strong>The version picker</strong>, only when you open it on Home: Vesper reads the list of past Roblox
-            versions from a public GitHub project (<code>api.github.com</code> and
-            <code>raw.githubusercontent.com</code>) and checks them on <code>setup.rbxcdn.com</code>. A version you pick
-            is downloaded from <code>setup.rbxcdn.com</code>. No account, cookie or identifier is sent.
-          </li>
-          <li>
-            <strong>Roblox's public download</strong> (<code>setup.rbxcdn.com</code>), on a Mac only, when you use
-            Customize: if one of the Roblox files Vesper customizes isn't Roblox's own (another tool changed it), Vesper
-            reads Roblox's own copy of just that file from Roblox's download of the Mac app. No account, cookie or
-            identifier is sent.
-          </li>
-          <li>
-            <strong>RoValra's public server database</strong> (<code>apis.rovalra.com</code>), only for features you
-            turn on. With server picking (Settings → Servers), the game's place ID, to find its servers by city. With
-            server locations (Recent games), the address of the Roblox server you're in, to find its city. Nothing about
-            you is sent, but like any web request it reveals your IP address to RoValra.
-          </li>
-          <li>
-            <strong>Amazon Web Services</strong>, only when you test your ping or use server picking: Vesper opens and
-            immediately closes a connection to a public endpoint in each of 27 cities
-            (<code>dynamodb.*.amazonaws.com</code>) to time the round trip. No data is sent over these connections.
-          </li>
-        </ul>
-
-        <h2>What Vesper never does</h2>
-        <ul>
-          <li>Collect telemetry, analytics or crash reports.</li>
-          <li>Read Roblox cookies, authentication tickets, passwords or tokens.</li>
-          <li>Read your friends, chat, avatar or inventory.</li>
-          <li>Inject code into Roblox or interfere with its anti-cheat.</li>
-          <li>Install anything else or run hidden processes.</li>
-        </ul>
-
-        <h2>What stays on your computer</h2>
-        <p>
-          Settings, profiles, backups and logs are stored in <code>%APPDATA%\Vesper</code> and
-          <code>%LOCALAPPDATA%\gripe.xan.vesper</code> on Windows (or next to Vesper.exe in portable mode), and in
-          <code>~/Library/Application Support/Vesper</code>, <code>~/Library/Logs/Vesper</code> and
-          <code>~/Library/Caches/gripe.xan.vesper</code> on macOS. Pictures you pick for the emote wheel or cursor are
-          copied there too, and only into Roblox's own files on your computer. Logs and the diagnostics you can copy
-          remove your Windows or macOS user name and anything that looks like a secret. The Recent games list (games,
-          servers, their cities and times) stays in the same folder; turn it off or clear it on its page. Uninstalling
-          on Windows with “Delete the application data” ticked removes these folders; on a Mac, delete them yourself.
-        </p>
-
-        <h2>This website</h2>
-        <p>This page uses no cookies, analytics or third-party scripts. Fonts and images are served from this site.</p>
-
-        <h2>Changes and contact</h2>
-        <p>
-          If this changes, for example if an optional feature ever needs to send data, it will be off by default,
-          explained in the app, and listed here first. Questions or concerns: use the contact link on
-          <a href="https://xan.gripe/k3/#contact">xan.gripe/k3</a>.
-        </p>
-      </div>
-    </main>
-
-    <footer>
-      <div class="wrap">
-        <a class="brand" href="../"><img src="../assets/brand/icon.svg" alt="" width="24" height="24" />Vesper</a>
-        <span>A free Roblox launcher for Windows and macOS.</span>
-        <p class="disclaimer">Not affiliated with Roblox Corporation. Roblox is a trademark of Roblox Corporation.</p>
-      </div>
-    </footer>
+  <body style="background: #101512; color: #d8e5d9">
+    <a style="color: inherit" href="/noct/privacy/">Continue to NOCT</a>
   </body>
 </html>

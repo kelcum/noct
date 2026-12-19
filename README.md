@@ -1,32 +1,31 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/branding/wordmark.svg">
-    <img src="assets/branding/wordmark-dark.svg" alt="Vesper" height="72">
-  </picture>
-</p>
+<p align="center"><img src="assets/branding/social-preview.png" width="100%" alt="NOCT · Roblox, tuned and verified"></p>
 
 <p align="center"><strong>Roblox, tuned and verified.</strong><br>
 A fast, private Roblox launcher for Windows and macOS.</p>
 
 <p align="center">
-  <a href="https://xan.gripe/vesper">Website</a> ·
-  <a href="https://xan.gripe/vesper#download">Download</a> ·
+  <a href="https://xan.gripe/noct">Website</a> ·
+  <a href="https://xan.gripe/noct#download">Download</a> ·
   <a href="CHANGELOG.md">Changelog</a> ·
   <a href="SECURITY.md">Security</a>
 </p>
 
-<p align="center"><img src="docs/screenshots/home.png" alt="Vesper's home screen while playing: Restart and rejoin, the lowest-ping server choice and a Now playing card" width="860"></p>
+<p align="center"><img src="docs/screenshots/home.png" alt="NOCT's home screen while playing: Restart and rejoin, the lowest-ping server choice and a Now playing card" width="860"></p>
 
 ---
 
-## Why Vesper
+## What changed in 0.4.0
+
+NOCT is the new name for Vesper. Update in place to keep your profiles, settings, backups and customizations. The tray icon lights up while Roblox runs and shows a dot when an update is ready. Customize adds three reticle cursors and a Night vision shader for Windows.
+
+## Why NOCT
 
 In September 2025 Roblox started ignoring every local Fast Flag that isn't on
 its [published allowlist](https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569).
 Most "FPS boost" flag lists stopped doing anything overnight, and launchers
 kept showing them anyway.
 
-Vesper only offers what Roblox still accepts, and then **checks**: after every
+NOCT only offers what Roblox still accepts, and then **checks**: after every
 launch it reads Roblox's own log, which records each flag it loaded and each
 one it denied, and shows you the result per flag and per Roblox version.
 
@@ -36,16 +35,16 @@ can't measure something.
 ## Features
 
 - **Launch** the Roblox app, or join a game from a place ID, game link,
-  private-server link or `roblox://` link. Vesper follows Roblox through its
+  private-server link or `roblox://` link. NOCT follows Roblox through its
   own self-updates and tells you, in plain language, if Roblox closes or never
   opens. Already playing? *Restart and rejoin* force-quits Roblox and puts
-  you back in the same server. While Roblox runs, Vesper can stay, minimize, hide in the tray or
+  you back in the same server. While Roblox runs, NOCT can stay, minimize, hide in the tray or
   leave the taskbar and tray completely.
 - **Older Roblox versions**: pick a version from one to several releases back
   on Home. It's downloaded from Roblox (on a Mac, checked against Apple's
-  signature), kept in Vesper's own folder and launched from Vesper, so your
+  signature), kept in NOCT's own folder and launched from NOCT, so your
   normal Roblox install isn't changed and you can go back any time. Roblox only
-  lets recent versions join games, so Vesper tells you when one is too old
+  lets recent versions join games, so NOCT tells you when one is too old
   (error 280 or a blank window) and marks it and older ones as too old.
 - **Now playing and Recent games**: the game and server you're in (with the
   server's city, if you turn that on), and a list of earlier games and servers
@@ -54,7 +53,7 @@ can't measure something.
   you're in a game without leaving it first, Home says so and offers to
   rejoin. The tray menu lists your recent games too.
 - **A profile per game**: pick a profile for a game from Recent or Now playing,
-  and Vesper launches that game with it while your active profile stays put.
+  and NOCT launches that game with it while your active profile stays put.
 - **Server picking**: join the lowest-ping server, or one in a region or city
   you choose, using RoValra's public server list and your measured ping.
 - **Fast Flags** for all 18 allowlisted flags, explained in plain language,
@@ -76,13 +75,13 @@ can't measure something.
   Roblox's folder. On a Mac, other tools' leftovers are put back to Roblox's
   own first. Games that bring their own fonts or sky keep them.
 - **Shaders** (Windows): color grading laid over your game while you play,
-  with seven looks and sliders, and a hotkey to switch them while Roblox has
-  the focus. Nothing is loaded into Roblox: Vesper grades a capture of Roblox's
+  with eight looks including Night vision and sliders, and a hotkey to switch them while Roblox has
+  the focus. Nothing is loaded into Roblox: NOCT grades a capture of Roblox's
   window, as screen recorders do.
 - **Performance**: Roblox's and your PC's CPU, memory and GPU use, plus frame
   rate and frame timing from Direct3D present events where Windows allows it.
 - **Discord Rich Presence**, built in and off until you turn it on: "Using
-  Vesper", or the game you're in with your play time, and optional *Join
+  NOCT", or the game you're in with your play time, and optional *Join
   server* and *Roblox profile* buttons.
 - **Backups and recovery**, diagnostics you can paste into a bug report, a
   system tray icon, start with Windows, and signed updates.
@@ -93,7 +92,7 @@ can't measure something.
     <td><img src="docs/screenshots/profiles.png" alt="Profiles page with the five built-in profiles"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/customize.png" alt="Customize page with the Vesper dot cursor and Dusk emote wheel"></td>
+    <td><img src="docs/screenshots/customize.png" alt="Customize page with the Scope reticle cursor and Dusk emote wheel"></td>
     <td><img src="docs/screenshots/performance.png" alt="Performance page with live Roblox CPU, memory and GPU use"></td>
   </tr>
   <tr>
@@ -108,10 +107,10 @@ can't measure something.
 
 ## Installation
 
-1. Download the installer from **[xan.gripe/vesper](https://xan.gripe/vesper#download)**.
-2. Run `Vesper_x.y.z_x64-setup.exe`. It installs for your Windows account
+1. Download the installer from **[xan.gripe/noct](https://xan.gripe/noct#download)**.
+2. Run `NOCT_x.y.z_x64-setup.exe`. It installs for your Windows account
    only (no administrator rights) and adds Start menu and desktop shortcuts.
-3. Vesper finds Roblox automatically. If Roblox isn't installed, install it
+3. NOCT finds Roblox automatically. If Roblox isn't installed, install it
    from [roblox.com](https://www.roblox.com/download) and open it once.
 
 Requirements: Windows 10 or 11 (64-bit) with Microsoft Edge WebView2, which
@@ -119,33 +118,33 @@ Windows 11 includes and the installer adds on Windows 10 if needed.
 
 ### macOS
 
-1. Download `Vesper_x.y.z_universal.dmg`, open it and drag Vesper to
+1. Download `NOCT_x.y.z_universal.dmg`, open it and drag NOCT to
    Applications. It runs on macOS 11 or later, on Apple silicon and Intel.
-2. Open Vesper. The first time, macOS says it can't check Vesper for
-   malicious software (Vesper isn't notarized by Apple yet). Open **System
+2. Open NOCT. The first time, macOS says it can't check NOCT for
+   malicious software (NOCT isn't notarized by Apple yet). Open **System
    Settings → Privacy & Security** (**System Preferences → Security &
    Privacy** on macOS 11 and 12) and choose **Open Anyway**.
-3. Vesper finds `Roblox.app` in Applications. If macOS says it blocked Vesper
-   from changing Roblox, turn Vesper on under **App Management** in Privacy &
+3. NOCT finds `Roblox.app` in Applications. If macOS says it blocked NOCT
+   from changing Roblox, turn NOCT on under **App Management** in Privacy &
    Security, so it can write Fast Flags into Roblox.app. macOS asks again
-   after Vesper updates itself.
+   after NOCT updates itself.
 
-On macOS, Vesper lives in the menu bar while its window is closed. macOS
+On macOS, NOCT lives in the menu bar while its window is closed. macOS
 doesn't let other apps count Roblox's frames, read per-app GPU use, or
 change Roblox's priority or processors, so those show a dash or "Set by
-macOS". To undo Vesper's changes before removing it, use **Settings → Backups &
+macOS". To undo NOCT's changes before removing it, use **Settings → Backups &
 recovery** ("Remove flags" and "Undo all") and
-"Restore original" on the Performance page; deleting Vesper.app on its own
+"Restore original" on the Performance page; deleting NOCT.app on its own
 leaves them in place until Roblox next updates.
 
 **Portable:** extract the portable build anywhere. A file named `portable`
-next to `Vesper.exe` keeps all settings in a `data` folder beside it.
+next to `NOCT.exe` keeps all settings in a `data` folder beside it.
 
 **Uninstalling** from Windows' "Installed apps" removes the flags and
-customizations Vesper applied to Roblox and restores its original frame-rate
-setting. Tick "Delete the application data" to remove Vesper's settings too.
+customizations NOCT applied to Roblox and restores its original frame-rate
+setting. Tick "Delete the application data" to remove NOCT's settings too.
 
-## Using Vesper
+## Using NOCT
 
 Pick a profile on **Home** and press **Launch Roblox**. Paste a game link first
 to join that game. After Roblox starts, the **Last check** card shows what
@@ -162,10 +161,10 @@ values with the controls next to each flag. Each flag shows:
 - **Accepted / Denied**: what Roblox said at its last launch on your PC.
 - **Allowlisted · not verified**: on Roblox's list, not yet confirmed on your PC.
 - **Effect not documented**: the flag is allowed, but Roblox hasn't said what
-  it does exactly. Vesper says so instead of guessing.
+  it does exactly. NOCT says so instead of guessing.
 
 You can add any flag by name. Flags outside the allowlist are kept and shown,
-but Roblox ignores them, and Vesper's check will say so.
+but Roblox ignores them, and NOCT's check will say so.
 
 ### Profiles
 
@@ -178,26 +177,26 @@ but Roblox ignores them, and Vesper's check will say so.
 | Custom | Nothing until you change it |
 
 Built-in profiles only use flags whose effect is consistent across independent
-sources. Vesper doesn't claim any of them makes Roblox faster on your PC.
+sources. NOCT doesn't claim any of them makes Roblox faster on your PC.
 
 ### Performance
 
 The Performance page samples only while it, or the Home summary, is on screen.
-Vesper reads process numbers through Windows APIs (and on macOS, `libproc`)
+NOCT reads process numbers through Windows APIs (and on macOS, `libproc`)
 that don't open a handle to Roblox, which matters because Roblox's anti-cheat
 reacts to tools that do.
 
 The frame-rate counter needs extra Windows permission: administrators and
 members of the *Performance Log Users* group can read Direct3D present
-events. Vesper explains how to enable it but never changes it for you.
+events. NOCT explains how to enable it but never changes it for you.
 
 ### Discord Rich Presence
 
-Settings → Discord → Rich Presence shows "Using Vesper" on your profile with a
-*Get Vesper* button linking to xan.gripe/vesper. Only Vesper's name, its
+Settings → Discord → Rich Presence shows "Using NOCT" on your profile with a
+*Get NOCT* button linking to xan.gripe/noct. Only NOCT's name, its
 artwork and, unless you turn them off, whether Roblox is running and your
 profile's name are shared. Discord hides the button on your own profile, so ask a friend to check.
-If Discord is closed, Vesper waits quietly and connects when Discord opens.
+If Discord is closed, NOCT waits quietly and connects when Discord opens.
 
 ## Code signing policy
 
@@ -210,13 +209,13 @@ until then, releases are unsigned.
 ## Privacy
 
 - No telemetry, analytics, accounts or ads.
-- Vesper never reads Roblox cookies, auth tickets, passwords or tokens.
+- NOCT never reads Roblox cookies, auth tickets, passwords or tokens.
 - It contacts `clientsettingscdn.roblox.com` (Roblox's public version and flag
   values) and `xan.gripe` (update checks). Both requests are anonymous.
-- On a Mac, when a customized Roblox file isn't Roblox's own, Vesper reads
+- On a Mac, when a customized Roblox file isn't Roblox's own, NOCT reads
   Roblox's own copy of that file from Roblox's public download
   (`setup.rbxcdn.com`), also anonymously.
-- When you open the version picker on Home, Vesper reads the list of past Roblox
+- When you open the version picker on Home, NOCT reads the list of past Roblox
   versions from a public GitHub project (`api.github.com` and
   `raw.githubusercontent.com`) and checks them on `setup.rbxcdn.com`. If you pick
   one, it's downloaded from `setup.rbxcdn.com`. All of this is anonymous.
@@ -226,7 +225,7 @@ until then, releases are unsigned.
 
 ## Security
 
-Vesper doesn't inject into Roblox, doesn't keep handles to its process, and
+NOCT doesn't inject into Roblox, doesn't keep handles to its process, and
 doesn't touch its anti-cheat. It only removes or replaces Roblox files it wrote
 itself, and backs up anything else first. Updates are signed and only install
 after you confirm.
@@ -240,27 +239,27 @@ npm ci
 npm run app:dev        # Vite + Tauri with hot reload
 npm run check && npm test
 cd src-tauri && cargo test && cargo clippy --all-targets -- -D warnings
-cargo run --example probe   # print what Vesper detects, change nothing
+cargo run --example probe   # print what NOCT detects, change nothing
 ```
 
-Vesper is built with [Tauri 2](https://tauri.app) (Rust) and
+NOCT is built with [Tauri 2](https://tauri.app) (Rust) and
 [Svelte 5](https://svelte.dev). See [CONTRIBUTING.md](CONTRIBUTING.md) for the
 project layout, coding standards and how the Fast Flag catalog is maintained.
 
 ## Bug reports
 
-Use the [issue templates](https://github.com/kelcum/vesper/issues/new/choose).
+Use the [issue templates](https://github.com/kelcum/noct/issues/new/choose).
 Include diagnostics from Settings → Advanced → Copy diagnostics; they contain
 no secrets and no Windows user name. Never post cookies, tokens or passwords.
 
 ## License and credits
 
-Vesper is released under the [MIT License](LICENSE). The Geist typefaces are
+NOCT is released under the [MIT License](LICENSE). The Geist typefaces are
 licensed under the SIL Open Font License 1.1.
 
 Built with Tauri, Svelte, Lucide icons and Geist. Flag descriptions cite
 Roblox's announcement and the public presets of Bloxstrap and Fishstrap; no
 code from either project is included.
 
-Vesper isn't affiliated with, endorsed by, or connected to Roblox Corporation.
+NOCT isn't affiliated with, endorsed by, or connected to Roblox Corporation.
 Roblox is a trademark of Roblox Corporation.

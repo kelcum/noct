@@ -1,150 +1,65 @@
-export const palette = {
-  skyTop: '#0c0b1a',
-  skyHorizon: '#221d47',
-  ground: '#1a1638',
-  groundDeep: '#0b0a18',
-  limbCore: '#f1edff',
-  limbMid: '#a596ff',
-  limbEdge: '#5d7dff',
-  star: '#f7f5ff',
-  halo: '#c9bdff',
-};
+import { readFileSync } from 'node:fs';
 
-const S = 1024;
-const CX = 512;
+const asset = (name) => readFileSync(new URL('./source/' + name + '.svg', import.meta.url), 'utf8').trim();
+const icon = asset('icon');
+const mark = asset('mark');
+const wordmark = asset('wordmark');
+const body = (svg) => svg.slice(svg.indexOf('>') + 1, svg.lastIndexOf('</svg>'));
+export const palette = { skyTop: '#101512', skyHorizon: '#1D2922', halo: '#A3D9B4', star: '#D8E5D9' };
+export const detailFor = (size) => (size < 48 ? 'small' : 'full');
 
-function solveCut(cy, r, top, edge) {
-  const half = S / 2;
-  const edgeY = cy - Math.sqrt(r * r - half * half);
-  let lo = 0;
-  let hi = 20000;
-  for (let i = 0; i < 200; i++) {
-    const e = (lo + hi) / 2;
-    const y = cy + top + e - Math.sqrt((r + e) ** 2 - half * half);
-    if (y > edgeY + edge) lo = e;
-    else hi = e;
-  }
-  const e = (lo + hi) / 2;
-  return { cy: cy + top + e, r: r + e };
+export function wordmarkSvg(dark = false) {
+  return dark ? wordmark.replaceAll('#D8E5D9', '#101512').replaceAll('#A3D9B4', '#286943') : wordmark;
 }
 
-const OPTICAL = {
-  full: { planetCy: 1680, top: 104, edge: 30, star: { x: 680, y: 312, r: 46 } },
-  medium: { planetCy: 1650, top: 132, edge: 46, star: { x: 690, y: 304, r: 68 } },
-  small: { planetCy: 1600, top: 176, edge: 72, star: { x: 704, y: 292, r: 104 } },
-};
-
-function geometry(detail) {
-  const o = OPTICAL[detail] ?? OPTICAL.full;
-  const planetR = 1060;
-  return {
-    planetCy: o.planetCy,
-    planetR,
-    cut: solveCut(o.planetCy, planetR, o.top, o.edge),
-    star: o.star,
-  };
+export function markBody({ container = 'squircle', detail = 'full', id = 'noct' } = {}) {
+  if (container === 'none') return '<g transform="scale(8)">' + body(mark) + '</g>';
+  const radius = container === 'circle' ? 512 : container === 'square' ? 0 : 230;
+  if (detail === 'small')
+    return (
+      '<rect width="1024" height="1024" rx="' +
+      radius +
+      '" fill="#101512"/><g transform="translate(128 128) scale(6)">' +
+      body(mark) +
+      '</g>'
+    );
+  const art = body(icon)
+    .replace(/id="/g, 'id="' + id + '-')
+    .replaceAll('url(#', 'url(#' + id + '-');
+  if (container === 'square') return art.replace(/rx="[0-9]+"/g, 'rx="0"');
+  if (container === 'circle')
+    return (
+      '<clipPath id="' +
+      id +
+      '-round"><circle cx="512" cy="512" r="512"/></clipPath><g clip-path="url(#' +
+      id +
+      '-round)">' +
+      art +
+      '</g>'
+    );
+  return art;
 }
 
-export function detailFor(px) {
-  if (px <= 32) return 'small';
-  if (px <= 96) return 'medium';
-  return 'full';
+export function markSvg(options = {}) {
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">' +
+    markBody(options) +
+    '</svg>'
+  );
 }
 
-function clipShape(container) {
-  if (container === 'squircle') return `<rect width="${S}" height="${S}" rx="232" ry="232"/>`;
-  if (container === 'circle') return `<circle cx="${CX}" cy="${CX}" r="${CX}"/>`;
-  return null;
-}
-
-export function markBody({ detail = 'full', container = 'squircle', id = 'v' } = {}) {
-  const g = geometry(detail);
-  const horizonY = g.planetCy - g.planetR;
-  const clip = clipShape(container);
-  const full = detail === 'full';
-  const soft = detail !== 'small';
-  const withSky = container !== 'none';
-
-  const defs = `
-    <linearGradient id="${id}-sky" x1="0" y1="0" x2="0" y2="${horizonY + 40}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${palette.skyTop}"/>
-      <stop offset="1" stop-color="${palette.skyHorizon}"/>
-    </linearGradient>
-    <linearGradient id="${id}-ground" x1="0" y1="${(g.cut.cy - g.cut.r).toFixed(1)}" x2="0" y2="${S}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${palette.ground}"/>
-      <stop offset="1" stop-color="${palette.groundDeep}"/>
-    </linearGradient>
-    <radialGradient id="${id}-limb" cx="${CX}" cy="${horizonY}" r="${full ? 600 : 700}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${palette.limbCore}"/>
-      <stop offset="0.38" stop-color="${palette.limbMid}"/>
-      <stop offset="0.82" stop-color="${palette.limbEdge}" stop-opacity="${withSky ? 0.55 : 0.8}"/>
-      <stop offset="1" stop-color="${palette.limbEdge}" stop-opacity="${withSky ? 0.25 : 0.6}"/>
-    </radialGradient>
-    <radialGradient id="${id}-atmo" cx="${CX}" cy="${horizonY + 10}" r="520" gradientUnits="userSpaceOnUse"
-      gradientTransform="translate(0 ${horizonY + 10}) scale(1 0.42) translate(0 ${-(horizonY + 10)})">
-      <stop offset="0" stop-color="#8f7dff" stop-opacity="0.42"/>
-      <stop offset="0.55" stop-color="#6b72ff" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#6b72ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="${id}-halo" cx="${g.star.x}" cy="${g.star.y}" r="${g.star.r * 5}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="${palette.halo}" stop-opacity="0.62"/>
-      <stop offset="0.22" stop-color="${palette.halo}" stop-opacity="0.2"/>
-      <stop offset="0.6" stop-color="${palette.halo}" stop-opacity="0.05"/>
-      <stop offset="1" stop-color="${palette.halo}" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="${id}-edge" x1="0" y1="0" x2="0" y2="${S}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff" stop-opacity="0.22"/>
-      <stop offset="0.28" stop-color="#ffffff" stop-opacity="0.04"/>
-      <stop offset="1" stop-color="#ffffff" stop-opacity="0.02"/>
-    </linearGradient>
-    ${clip ? `<clipPath id="${id}-clip">${clip}</clipPath>` : ''}
-    <mask id="${id}-limbmask" maskUnits="userSpaceOnUse" x="0" y="0" width="${S}" height="${S}">
-      <circle cx="${CX}" cy="${g.planetCy}" r="${g.planetR}" fill="#fff"/>
-      <circle cx="${CX}" cy="${g.cut.cy.toFixed(2)}" r="${g.cut.r.toFixed(2)}" fill="#000"/>
-    </mask>`;
-
-  const scene = [
-    withSky ? `<rect width="${S}" height="${S}" fill="url(#${id}-sky)"/>` : '',
-    withSky && soft ? `<rect width="${S}" height="${S}" fill="url(#${id}-atmo)"/>` : '',
-    withSky ? `<circle cx="${CX}" cy="${g.planetCy}" r="${g.planetR}" fill="url(#${id}-ground)"/>` : '',
-    `<rect width="${S}" height="${S}" fill="url(#${id}-limb)" mask="url(#${id}-limbmask)"/>`,
-    soft ? `<circle cx="${g.star.x}" cy="${g.star.y}" r="${g.star.r * 5}" fill="url(#${id}-halo)"/>` : '',
-    `<circle cx="${g.star.x}" cy="${g.star.y}" r="${g.star.r}" fill="${withSky ? palette.star : palette.limbMid}"/>`,
-  ].join('\n    ');
-
-  const edge =
-    clip && full
-      ? container === 'squircle'
-        ? `<rect x="3" y="3" width="${S - 6}" height="${S - 6}" rx="229" fill="none" stroke="url(#${id}-edge)" stroke-width="6"/>`
-        : `<circle cx="${CX}" cy="${CX}" r="${CX - 3}" fill="none" stroke="url(#${id}-edge)" stroke-width="6"/>`
-      : '';
-
-  return `<defs>${defs}
-  </defs>
-  <g${clip ? ` clip-path="url(#${id}-clip)"` : ''}>
-    ${scene}
-  </g>
-  ${edge}`;
-}
-
-export function markSvg(opts = {}) {
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${S} ${S}" width="${S}" height="${S}">
-  ${markBody(opts)}
-</svg>
-`;
-}
-
-export function trayTemplateSvg() {
-  const g = geometry('small');
-  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="112 170 800 560" width="800" height="560">
-  <defs>
-    <mask id="t-limbmask" maskUnits="userSpaceOnUse" x="0" y="0" width="${S}" height="${S}">
-      <circle cx="${CX}" cy="${g.planetCy}" r="${g.planetR}" fill="#fff"/>
-      <circle cx="${CX}" cy="${g.cut.cy.toFixed(2)}" r="${g.cut.r.toFixed(2)}" fill="#000"/>
-    </mask>
-  </defs>
-  <rect width="${S}" height="${S}" fill="#000" mask="url(#t-limbmask)"/>
-  <circle cx="${g.star.x}" cy="${g.star.y}" r="${g.star.r}" fill="#000"/>
-</svg>
-`;
+export function trayTemplateSvg(running = false, update = false, template = false) {
+  const shape = body(mark).replace('#A3D9B4', template ? '#000000' : running ? '#B8FACD' : '#829D8C');
+  const halo = running && !template ? '<g filter="url(#halo)" opacity=".8">' + shape + '</g>' : '';
+  const dot = update ? '<circle cx="108" cy="20" r="16" fill="' + (template ? '#000000' : '#D8E5D9') + '"/>' : '';
+  return (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128"><defs><filter id="halo"><feGaussianBlur stdDeviation="5"/></filter><mask id="cut"><rect width="128" height="128" fill="white"/><circle cx="108" cy="20" r="23" fill="black"/></mask></defs><g ' +
+    (update ? 'mask="url(#cut)"' : '') +
+    '>' +
+    halo +
+    shape +
+    '</g>' +
+    dot +
+    '</svg>'
+  );
 }

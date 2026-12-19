@@ -30,7 +30,7 @@ fn main() {
 
     let hwnd = unsafe {
         let inst = GetModuleHandleW(None).unwrap();
-        let class = w!("VesperShadeTest");
+        let class = w!("NOCTShadeTest");
         RegisterClassW(&WNDCLASSW {
             lpfnWndProc: Some(proc_),
             hInstance: inst.into(),
@@ -40,7 +40,7 @@ fn main() {
         CreateWindowExW(
             WS_EX_TOPMOST,
             class,
-            w!("Vesper shader self-test"),
+            w!("NOCT shader self-test"),
             WS_OVERLAPPEDWINDOW | WS_VISIBLE,
             120,
             120,
@@ -96,7 +96,7 @@ fn main() {
         if before.is_none() && t > Duration::from_millis(500) {
             before = Some(sample(hwnd));
             worker = Some(std::thread::spawn(move || {
-                vesper_lib::shade::run_for(target, vesper_lib::shade::preset("noir").unwrap(), 3.5)
+                noct_lib::shade::run_for(target, noct_lib::shade::preset("noir").unwrap(), 3.5)
             }));
         }
         if during.is_none() && t > Duration::from_millis(3000) {

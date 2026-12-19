@@ -6,7 +6,7 @@ import * as prettier from 'prettier';
 import { sectionFor } from '../release/notes.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
-const site = join(root, 'website/vesper');
+const site = join(root, 'website/noct');
 const read = (p) => readFileSync(join(root, p), 'utf8');
 const ensure = (p) => mkdirSync(p, { recursive: true });
 
@@ -14,7 +14,7 @@ const esc = (s) =>
   String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function replaceBlock(html, name, content) {
-  const re = new RegExp(`(<!-- build:${name} -->)[\\s\\S]*?(<!-- /build:${name} -->)`);
+  const re = new RegExp(`(<noct-slot data-build="${name}">)[\\s\\S]*?(</noct-slot>)`);
   if (!re.test(html)) throw new Error(`index.html has no build:${name} block`);
   return html.replace(re, `$1\n${content}\n$2`);
 }
@@ -51,6 +51,7 @@ for (const f of ['Geist-Variable.woff2', 'GeistMono-Variable.woff2', 'OFL.txt'])
   copyFileSync(join(root, 'src/assets/fonts', f), join(site, 'assets/fonts', f));
 }
 
+copyFileSync(join(root, 'assets/branding/wordmark.svg'), join(site, 'assets/brand/wordmark.svg'));
 ensure(join(site, 'shots'));
 const pngs = readdirSync(join(root, 'docs/screenshots')).filter((f) => f.endsWith('.png'));
 execFileSync(
@@ -139,7 +140,7 @@ if (release.status === 'released' && release.installer) {
       : `<p class="cta-meta reveal">Version ${esc(release.version)} · ${sizeLabel(inst.size)} · Windows 10 &amp; 11 (64-bit) · updates itself</p>`,
   );
   const portable = release.portable
-    ? `<li><b>Portable:</b> <a href="download/${encodeURIComponent(release.portable.file)}" download>${esc(release.portable.file)}</a> (${sizeLabel(release.portable.size)}), keeps everything in a folder next to Vesper.exe</li>`
+    ? `<li><b>Portable:</b> <a href="download/${encodeURIComponent(release.portable.file)}" download>${esc(release.portable.file)}</a> (${sizeLabel(release.portable.size)}), keeps everything in a folder next to NOCT.exe</li>`
     : '';
   const mac = release.mac
     ? `<li><b>macOS:</b> <a href="download/${encodeURIComponent(release.mac.file)}" download>${esc(release.mac.file)}</a> (${sizeLabel(release.mac.size)}), macOS 11 or later, Apple silicon and Intel. SHA-256 <code>${esc(release.mac.sha256)}</code></li>`
@@ -148,34 +149,44 @@ if (release.status === 'released' && release.installer) {
   html = replaceBlock(
     html,
     'download',
-    `<div class="cta"><a class="btn btn-primary" href="${href}" download>${downloadIcon} ${macHref ? 'Download for Windows' : `Download Vesper ${esc(release.version)}`}</a>${macButton}</div>
+    `<div class="cta"><a class="btn btn-primary" href="${href}" download>${downloadIcon} ${macHref ? 'Download for Windows' : `Download NOCT ${esc(release.version)}`}</a>${macButton}</div>
 <ul class="facts">
 <li><b>${sizeLabel(inst.size)}</b> installer, released ${esc(release.date)}, no administrator rights needed</li>
-<li><b>Updates itself:</b> new versions show up inside Vesper, signed so only real ones install. Your settings stay.</li>
+<li><b>Updates itself:</b> new versions show up inside NOCT, signed so only real ones install. Your settings stay.</li>
 ${portable}
 <li><b>SHA-256</b> <code>${esc(inst.sha256)}</code></li>
 ${mac}
 </ul>
 ${notes ? `<details><summary>What's new in ${esc(release.version)}</summary>${changelogHtml(notes)}</details>` : ''}
-<p class="note">Vesper is new and its installer isn't code-signed yet, so Windows may show <b>“Windows protected your PC”</b>. Choose <b>More info</b>, then <b>Run anyway</b>.</p>${
+<p class="note">NOCT is new and its installer isn't code-signed yet, so Windows may show <b>“Windows protected your PC”</b>. Choose <b>More info</b>, then <b>Run anyway</b>.</p>${
       release.mac
-        ? `\n<p class="note">On a Mac, open the disk image, drag Vesper to Applications and open it. The first time, macOS says it can't check Vesper: open <b>System Settings → Privacy &amp; Security</b> (<b>System Preferences → Security &amp; Privacy</b> on macOS 11 and 12) and choose <b>Open Anyway</b>.</p>`
+        ? `\n<p class="note">On a Mac, open the disk image, drag NOCT to Applications and open it. The first time, macOS says it can't check NOCT: open <b>System Settings → Privacy &amp; Security</b> (<b>System Preferences → Security &amp; Privacy</b> on macOS 11 and 12) and choose <b>Open Anyway</b>.</p>`
         : ''
     }`,
   );
 } else {
-  html = replaceBlock(html, 'nav-cta', '<a class="btn btn-primary" href="#download">Coming soon</a>');
-  html = replaceBlock(html, 'hero-cta', '<span class="btn soon" aria-disabled="true">Coming soon</span>');
-  html = replaceBlock(html, 'hero-meta', '<p class="cta-meta reveal">Windows 10 &amp; 11 · 64-bit · free</p>');
+  html = replaceBlock(html, 'nav-cta', '<a class="btn btn-primary" href="#download">Download</a>');
+  html = replaceBlock(
+    html,
+    'hero-cta',
+    '<a class="btn btn-primary" href="#download">Download for Windows</a><a class="btn btn-primary" href="#download">Download for Mac</a>',
+  );
+  html = replaceBlock(
+    html,
+    'hero-meta',
+    '<p class="cta-meta reveal">Version ' +
+      esc(release.version) +
+      ' · Windows 10 &amp; 11 (64-bit) and macOS 11 or later</p>',
+  );
   html = replaceBlock(
     html,
     'download',
     `<div class="cta"><span class="btn soon" aria-disabled="true">Coming soon</span></div>
-<p class="note">Vesper ${esc(release.version)} is in private testing. The installer will appear here, with its checksum, when it's published.</p>`,
+<p class="note">NOCT ${esc(release.version)} downloads and checksums will appear here after the signed release.</p>`,
   );
 }
 
 const indexPath = join(site, 'index.html');
 const options = await prettier.resolveConfig(indexPath);
 writeFileSync(indexPath, await prettier.format(html, { ...options, filepath: indexPath }));
-console.log(`Built website/vesper (${release.status}, ${catalog.flags.length} flags, ${pngs.length} screenshots).`);
+console.log(`Built website/noct (${release.status}, ${catalog.flags.length} flags, ${pngs.length} screenshots).`);

@@ -6,7 +6,7 @@ use tauri::menu::{CheckMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu};
 use tauri::tray::{MouseButton, MouseButtonState, TrayIconBuilder, TrayIconEvent};
 use tauri::{AppHandle, Emitter, Manager, Wry};
 
-pub const TRAY_ID: &str = "vesper";
+pub const TRAY_ID: &str = "noct";
 
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let state = app.state::<AppState>();
@@ -14,7 +14,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let store = lock(&state.profiles).clone();
 
     let status = MenuItem::with_id(app, "status", status_line(running, &store.active().name), false, None::<&str>)?;
-    let show = MenuItem::with_id(app, "show", "Open Vesper", true, None::<&str>)?;
+    let show = MenuItem::with_id(app, "show", "Open NOCT", true, None::<&str>)?;
     let launch = if running {
         MenuItem::with_id(app, "rejoin", "Restart Roblox and rejoin", true, None::<&str>)?
     } else {
@@ -46,7 +46,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     }
     drop(visits);
     let settings = MenuItem::with_id(app, "settings", "Settings…", true, None::<&str>)?;
-    let quit = MenuItem::with_id(app, "quit", "Quit Vesper", true, None::<&str>)?;
+    let quit = MenuItem::with_id(app, "quit", "Quit NOCT", true, None::<&str>)?;
     Menu::with_items(
         app,
         &[
@@ -77,17 +77,52 @@ fn tooltip(app: &AppHandle) -> String {
     let state = app.state::<AppState>();
     let running = state.roblox_running.load(Ordering::Relaxed);
     let profile = lock(&state.profiles).active().name.clone();
-    format!("Vesper\n{}", status_line(running, &profile))
+    let available = matches!(*lock(&state.update), crate::updates::UpdateState::Available { .. });
+    let suffix = if available { " · Update available" } else { "" };
+    format!("NOCT\n{}{suffix}", status_line(running, &profile))
+}
+
+fn tray_image(running: bool, update: bool, template: bool) -> tauri::Result<Image<'static>> {
+    let bytes: &[u8] = match (running, update, template) {
+        (false, false, true) => include_bytes!("../icons/tray-template.png"),
+        (false, true, true) => include_bytes!("../icons/tray-template-update.png"),
+        (false, false, false) => include_bytes!("../icons/tray.png"),
+        (false, true, false) => include_bytes!("../icons/tray-update.png"),
+        (true, false, _) => include_bytes!("../icons/tray-running.png"),
+        (true, true, _) => include_bytes!("../icons/tray-running-update.png"),
+    };
+    Image::from_bytes(bytes)
+}
+
+fn current_image(app: &AppHandle) -> tauri::Result<(Image<'static>, bool)> {
+    let state = app.state::<AppState>();
+    let running = state.roblox_running.load(Ordering::Relaxed);
+    let update = matches!(*lock(&state.update), crate::updates::UpdateState::Available { .. });
+    let template = cfg!(target_os = "macos") && !running;
+    Ok((tray_image(running, update, template)?, template))
+}
+
+pub fn refresh_icon(app: &AppHandle) {
+    if let Some(tray) = app.tray_by_id(TRAY_ID) {
+        let result = current_image(app).and_then(|(image, template)| {
+            if template {
+                tray.set_icon_templated(Some(image))
+            } else {
+                tray.set_icon(Some(image))
+            }
+        });
+        if let Err(e) = result {
+            log::warn!("Couldn't update the tray icon: {e}");
+        }
+        let _ = tray.set_tooltip(Some(tooltip(app)));
+    }
 }
 
 pub fn create(app: &AppHandle) -> tauri::Result<()> {
     let mac = cfg!(target_os = "macos");
-    let builder = if mac {
-        TrayIconBuilder::with_id(TRAY_ID)
-            .icon_templated(Image::from_bytes(include_bytes!("../icons/tray-template.png"))?)
-    } else {
-        TrayIconBuilder::with_id(TRAY_ID).icon(Image::from_bytes(include_bytes!("../icons/tray.png"))?)
-    };
+    let (image, template) = current_image(app)?;
+    let builder = TrayIconBuilder::with_id(TRAY_ID);
+    let builder = if template { builder.icon_templated(image) } else { builder.icon(image) };
     builder
         .tooltip(tooltip(app))
         .menu(&build_menu(app)?)
@@ -112,7 +147,7 @@ pub fn refresh(app: &AppHandle) {
             }
             Err(e) => log::warn!("Couldn't rebuild the tray menu: {e}"),
         }
-        let _ = tray.set_tooltip(Some(tooltip(app)));
+        refresh_icon(app);
     }
 }
 
@@ -138,7 +173,7 @@ pub fn quit(app: &AppHandle) {
     if let Some(p) = lock(&state.presence).take() {
         p.shutdown();
     }
-    log::info!("Vesper is quitting");
+    log::info!("NOCT is quitting");
     log::logger().flush();
     app.exit(0);
 }
@@ -207,6 +242,25 @@ fn on_menu(app: &AppHandle, id: &str) {
                     state.refresh_presence();
                 }
                 refresh(app);
+            }
+        }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn tray_states_are_distinct() {
+        for template in [false, true] {
+            let mut images = std::collections::HashSet::new();
+            for running in [false, true] {
+                for update in [false, true] {
+                    let image = tray_image(running, update, template).unwrap();
+                    assert_eq!((image.width(), image.height()), (64, 64));
+                    assert!(images.insert(image.rgba().to_vec()));
+                }
             }
         }
     }

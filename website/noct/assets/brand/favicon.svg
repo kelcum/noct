@@ -1,0 +1,101 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="noct-edge" gradientUnits="userSpaceOnUse" x1="115" y1="0" x2="295" y2="1018">
+      <stop offset="0" stop-color="#71917F"/>
+      <stop offset=".16" stop-color="#3B5146"/>
+      <stop offset=".47" stop-color="#203128"/>
+      <stop offset=".76" stop-color="#101A16"/>
+      <stop offset=".97" stop-color="#293A30"/>
+      <stop offset="1" stop-color="#42564A"/>
+    </linearGradient>
+    <linearGradient id="noct-shell" gradientUnits="userSpaceOnUse" x1="120" y1="0" x2="421" y2="1015">
+      <stop offset="0" stop-color="#374B40"/>
+      <stop offset=".2" stop-color="#24322A"/>
+      <stop offset=".55" stop-color="#151F19"/>
+      <stop offset="1" stop-color="#0B100E"/>
+    </linearGradient>
+    <radialGradient id="noct-falloff" gradientUnits="userSpaceOnUse" cx="512" cy="486" r="510">
+      <stop offset="0" stop-color="#020804"/>
+      <stop offset=".77" stop-color="#040906"/>
+      <stop offset=".87" stop-color="#050906"/>
+      <stop offset=".95" stop-color="#040A06" stop-opacity=".42"/>
+      <stop offset="1" stop-color="#0A100D" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="noct-rim" gradientUnits="userSpaceOnUse" x1="468" y1="81" x2="575" y2="943">
+      <stop offset="0" stop-color="#96B6A1"/>
+      <stop offset=".08" stop-color="#506C5B"/>
+      <stop offset=".35" stop-color="#25392E"/>
+      <stop offset=".66" stop-color="#111B16"/>
+      <stop offset=".93" stop-color="#354D40"/>
+      <stop offset="1" stop-color="#597462"/>
+    </linearGradient>
+    <linearGradient id="noct-barrel" gradientUnits="userSpaceOnUse" x1="415" y1="86" x2="571" y2="958">
+      <stop offset="0" stop-color="#394D42"/>
+      <stop offset=".15" stop-color="#293A31"/>
+      <stop offset=".45" stop-color="#17251E"/>
+      <stop offset=".85" stop-color="#101813"/>
+      <stop offset="1" stop-color="#1F2F27"/>
+    </linearGradient>
+    <radialGradient id="noct-glass" gradientUnits="userSpaceOnUse" cx="512" cy="505" r="391">
+      <stop offset="0" stop-color="#213F2D"/>
+      <stop offset=".45" stop-color="#193624"/>
+      <stop offset=".68" stop-color="#12271C"/>
+      <stop offset=".85" stop-color="#0E1E16"/>
+      <stop offset=".946" stop-color="#09140F"/>
+      <stop offset="1" stop-color="#050B08"/>
+    </radialGradient>
+    <radialGradient id="noct-flare" gradientUnits="userSpaceOnUse" cx="297" cy="63" r="516">
+      <stop offset="0" stop-color="#B4FFD0" stop-opacity=".24"/>
+      <stop offset=".48" stop-color="#8FDCAE" stop-opacity=".07"/>
+      <stop offset="1" stop-color="#93C5A2" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="noct-refract" gradientUnits="userSpaceOnUse" cx="606" cy="997" r="335">
+      <stop offset="0" stop-color="#73E09C" stop-opacity=".25"/>
+      <stop offset=".62" stop-color="#70BE90" stop-opacity=".04"/>
+      <stop offset="1" stop-color="#97D6AA" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="noct-iris" gradientUnits="userSpaceOnUse" x1="370" y1="118" x2="528" y2="894">
+      <stop offset="0" stop-color="#B4E7C8" stop-opacity=".62"/>
+      <stop offset=".28" stop-color="#80BC96" stop-opacity=".22"/>
+      <stop offset=".55" stop-color="#5D9977" stop-opacity=".1"/>
+      <stop offset=".82" stop-color="#78AF84" stop-opacity=".21"/>
+      <stop offset="1" stop-color="#94D2A9" stop-opacity=".54"/>
+    </linearGradient>
+    <linearGradient id="noct-phosphor" x1="0.3" x2="0.65" y1="0" y2="1">
+      <stop offset="0" stop-color="#D1F5D9"/>
+      <stop offset=".38" stop-color="#B6EBC6"/>
+      <stop offset=".68" stop-color="#A3D9B4"/>
+      <stop offset="1" stop-color="#86CB9F"/>
+    </linearGradient>
+    <filter id="noct-aura" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="5.8"/>
+    </filter>
+    <filter id="noct-halo" x="-60%" y="-60%" width="220%" height="220%" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation="1.25"/>
+    </filter>
+  </defs>
+  <rect x="0" y="0" width="1024" height="1024" rx="230" fill="url(#noct-edge)"/>
+  <rect x="4" y="4" width="1016" height="1016" rx="226" fill="url(#noct-shell)"/>
+  <rect x="8" y="8" width="1008" height="1008" rx="222" fill="url(#noct-falloff)"/>
+  <circle cx="512" cy="512" r="440" fill="#080F0B"/>
+  <circle cx="512" cy="512" r="440" fill="none" stroke="url(#noct-rim)" stroke-width="3" opacity="0.58"/>
+  <circle cx="512" cy="512" r="430" fill="url(#noct-rim)"/>
+  <circle cx="512" cy="512" r="426" fill="url(#noct-barrel)"/>
+  <circle cx="512" cy="512" r="418" fill="none" stroke="#99B7A1" stroke-width="1.5" opacity="0.15"/>
+  <circle cx="512" cy="512" r="399" fill="none" stroke="#050B08" stroke-width="12" opacity="1"/>
+  <circle cx="512" cy="512" r="405" fill="none" stroke="#496155" stroke-width="1.5" opacity="0.75"/>
+  <circle cx="512" cy="512" r="393" fill="url(#noct-glass)"/>
+  <circle cx="512" cy="512" r="393" fill="url(#noct-flare)"/>
+  <circle cx="512" cy="512" r="393" fill="url(#noct-refract)"/>
+  <circle cx="512" cy="512" r="392" fill="none" stroke="url(#noct-iris)" stroke-width="3" opacity="1"/>
+  <circle cx="512" cy="512" r="375" fill="none" stroke="#98DBAD" stroke-width="1.6" opacity="0.18"/>
+  <circle cx="512" cy="512" r="332" fill="none" stroke="#8EE2A9" stroke-width="1.5" opacity="0.2"/>
+  <path fill="none" d="M531.15 146.5L530.58 157.49M550.26 148L549.11 158.94M569.26 150.51L567.53 161.37M588.1 154L585.81 164.76M625.1 163.91L621.7 174.37M643.16 170.31L639.22 180.58M660.87 177.64L656.39 187.69M678.16 185.89L673.17 195.69M711.34 205.05L705.35 214.27M727.13 215.9L720.66 224.8M742.33 227.56L735.41 236.11M756.9 240.01L749.54 248.18M783.99 267.1L775.82 274.46M796.44 281.67L787.89 288.59M808.1 296.87L799.2 303.34M818.95 312.66L809.73 318.65M838.11 345.84L828.31 350.83M846.36 363.13L836.31 367.61M853.69 380.84L843.42 384.78M860.09 398.9L849.63 402.3M870 435.9L859.24 438.19M873.49 454.74L862.63 456.47M876 473.74L865.06 474.89M877.5 492.85L866.51 493.42M877.5 531.15L866.51 530.58M876 550.26L865.06 549.11M873.49 569.26L862.63 567.53M870 588.1L859.24 585.81M860.09 625.1L849.63 621.7M853.69 643.16L843.42 639.22M846.36 660.87L836.31 656.39M838.11 678.16L828.31 673.17M818.95 711.34L809.73 705.35M808.1 727.13L799.2 720.66M796.44 742.33L787.89 735.41M783.99 756.9L775.82 749.54M756.9 783.99L749.54 775.82M742.33 796.44L735.41 787.89M727.13 808.1L720.66 799.2M711.34 818.95L705.35 809.73M678.16 838.11L673.17 828.31M660.87 846.36L656.39 836.31M643.16 853.69L639.22 843.42M625.1 860.09L621.7 849.63M588.1 870L585.81 859.24M569.26 873.49L567.53 862.63M550.26 876L549.11 865.06M531.15 877.5L530.58 866.51M492.85 877.5L493.42 866.51M473.74 876L474.89 865.06M454.74 873.49L456.47 862.63M435.9 870L438.19 859.24M398.9 860.09L402.3 849.63M380.84 853.69L384.78 843.42M363.13 846.36L367.61 836.31M345.84 838.11L350.83 828.31M312.66 818.95L318.65 809.73M296.87 808.1L303.34 799.2M281.67 796.44L288.59 787.89M267.1 783.99L274.46 775.82M240.01 756.9L248.18 749.54M227.56 742.33L236.11 735.41M215.9 727.13L224.8 720.66M205.05 711.34L214.27 705.35M185.89 678.16L195.69 673.17M177.64 660.87L187.69 656.39M170.31 643.16L180.58 639.22M163.91 625.1L174.37 621.7M154 588.1L164.76 585.81M150.51 569.26L161.37 567.53M148 550.26L158.94 549.11M146.5 531.15L157.49 530.58M146.5 492.85L157.49 493.42M148 473.74L158.94 474.89M150.51 454.74L161.37 456.47M154 435.9L164.76 438.19M163.91 398.9L174.37 402.3M170.31 380.84L180.58 384.78M177.64 363.13L187.69 367.61M185.89 345.84L195.69 350.83M205.05 312.66L214.27 318.65M215.9 296.87L224.8 303.34M227.56 281.67L236.11 288.59M240.01 267.1L248.18 274.46M267.1 240.01L274.46 248.18M281.67 227.56L288.59 236.11M296.87 215.9L303.34 224.8M312.66 205.05L318.65 214.27M345.84 185.89L350.83 195.69M363.13 177.64L367.61 187.69M380.84 170.31L384.78 180.58M398.9 163.91L402.3 174.37M435.9 154L438.19 164.76M454.74 150.51L456.47 161.37M473.74 148L474.89 158.94M492.85 146.5L493.42 157.49" stroke="#A3D9B4" stroke-width="2" opacity="0.43"/>
+  <path fill="none" d="M606.73 158.47L600.77 180.69M695 195.03L683.5 214.95M770.8 253.2L754.54 269.46M828.97 329L809.05 340.5M865.53 417.27L843.31 423.23M865.53 606.73L843.31 600.77M828.97 695L809.05 683.5M770.8 770.8L754.54 754.54M695 828.97L683.5 809.05M606.73 865.53L600.77 843.31M417.27 865.53L423.23 843.31M329 828.97L340.5 809.05M253.2 770.8L269.46 754.54M195.03 695L214.95 683.5M158.47 606.73L180.69 600.77M158.47 417.27L180.69 423.23M195.03 329L214.95 340.5M253.2 253.2L269.46 269.46M329 195.03L340.5 214.95M417.27 158.47L423.23 180.69" stroke="#B7EAC5" stroke-width="3.8" opacity="0.7"/>
+  <path fill="none" d="M512 136L512 195M888 512L829 512M512 888L512 829M136 512L195 512" stroke="#B7EAC5" stroke-width="9" opacity="0.96"/>
+  <path fill="#7EFE9E" d="M20.12 104.92A60 60 0 0 1 36 10.93L96.8 83.19A38 38 0 0 0 91.79 38.08L107.88 23.08A60 60 0 0 1 92 117.07L31.2 44.81A38 38 0 0 0 36.21 89.92Z" transform="translate(211.2 211.2) scale(4.7)" filter="url(#noct-aura)" opacity=".37"/>
+  <path fill="#79F6A2" d="M20.12 104.92A60 60 0 0 1 36 10.93L96.8 83.19A38 38 0 0 0 91.79 38.08L107.88 23.08A60 60 0 0 1 92 117.07L31.2 44.81A38 38 0 0 0 36.21 89.92Z" transform="translate(211.2 211.2) scale(4.7)" filter="url(#noct-halo)" opacity=".26"/>
+  <path fill="#588769" d="M20.12 104.92A60 60 0 0 1 36 10.93L96.8 83.19A38 38 0 0 0 91.79 38.08L107.88 23.08A60 60 0 0 1 92 117.07L31.2 44.81A38 38 0 0 0 36.21 89.92Z" transform="translate(211.2 215.2) scale(4.7)"/>
+  <path fill="url(#noct-phosphor)" d="M20.12 104.92A60 60 0 0 1 36 10.93L96.8 83.19A38 38 0 0 0 91.79 38.08L107.88 23.08A60 60 0 0 1 92 117.07L31.2 44.81A38 38 0 0 0 36.21 89.92Z" transform="translate(211.2 211.2) scale(4.7)"/>
+  <path fill="none" d="M20.12 104.92A60 60 0 0 1 36 10.93L96.8 83.19A38 38 0 0 0 91.79 38.08L107.88 23.08A60 60 0 0 1 92 117.07L31.2 44.81A38 38 0 0 0 36.21 89.92Z" transform="translate(211.2 211.2) scale(4.7)" stroke="#E0FFE6" stroke-width=".42" opacity=".58"/>
+</svg>

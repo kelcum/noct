@@ -1,9 +1,8 @@
 import { Resvg } from '@resvg/resvg-js';
-import { execFileSync } from 'node:child_process';
-import { mkdirSync, readFileSync, writeFileSync, existsSync, rmSync } from 'node:fs';
+import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { markBody, markSvg, detailFor, trayTemplateSvg } from './mark.mjs';
+import { markBody, markSvg, detailFor, trayTemplateSvg, wordmarkSvg } from './mark.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fontsDir = join(root, 'assets/fonts');
@@ -21,7 +20,7 @@ const out = (p) => {
   return full;
 };
 
-const ink = { light: '#f2f0fa', dark: '#15131f', muted: '#b8b4cc' };
+const ink = { light: '#D8E5D9', muted: '#A3D9B4' };
 
 function png(svg, width, height) {
   const r = new Resvg(svg, {
@@ -90,154 +89,32 @@ function bmp24({ w, h, px }, bg = [255, 255, 255]) {
   return Buffer.concat([file, data]);
 }
 
-function hasUsvg() {
-  try {
-    execFileSync('usvg', ['--version'], { stdio: 'ignore' });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function outline(svg) {
-  const tmpIn = out('.brand-tmp/in.svg');
-  const tmpOut = out('.brand-tmp/out.svg');
-  writeFileSync(tmpIn, svg);
-  execFileSync('usvg', [
-    '--skip-system-fonts',
-    '--use-fonts-dir',
-    fontsDir,
-    '--text-rendering',
-    'geometricPrecision',
-    tmpIn,
-    tmpOut,
-  ]);
-  const result = readFileSync(tmpOut, 'utf8');
-  rmSync(join(root, '.brand-tmp'), { recursive: true, force: true });
-  return result;
-}
-
-const WM = {
-  fontSize: 200,
-  baseline: 196,
-  tracking: -7,
-  markR: 92,
-  gap: 30,
-};
-
-function wordmarkSource(color) {
-  const markCx = WM.markR + 8;
-  const xHeight = 0.53 * WM.fontSize;
-  const markCy = WM.baseline - xHeight / 2;
-  const scale = (WM.markR * 2) / 1024;
-  const textX = markCx + WM.markR + WM.gap;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="980" height="300" viewBox="0 0 980 300">
-  <g transform="translate(${markCx - WM.markR} ${markCy - WM.markR}) scale(${scale})">
-    ${markBody({ detail: 'medium', container: 'circle', id: 'wm' })}
-  </g>
-  <text x="${textX}" y="${WM.baseline}" font-family="Geist" font-weight="600"
-    font-size="${WM.fontSize}" letter-spacing="${WM.tracking}" fill="${color}">vesper</text>
-</svg>`;
-}
-
-function cropToContent(svg, pad = 6) {
-  const img = new Resvg(svg, { font: { fontFiles, loadSystemFonts: false } }).render();
-  const { width: w, height: h, pixels } = img;
-  let x0 = w;
-  let y0 = h;
-  let x1 = -1;
-  let y1 = -1;
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (pixels[(y * w + x) * 4 + 3] > 2) {
-        if (x < x0) x0 = x;
-        if (x > x1) x1 = x;
-        if (y < y0) y0 = y;
-        if (y > y1) y1 = y;
-      }
-    }
-  }
-  if (x1 < 0) return svg;
-  const vx = x0 - pad;
-  const vy = y0 - pad;
-  const vw = x1 - x0 + 1 + pad * 2;
-  const vh = y1 - y0 + 1 + pad * 2;
-  return svg.replace(
-    /<svg[^>]*>/,
-    `<svg xmlns="http://www.w3.org/2000/svg" width="${vw}" height="${vh}" viewBox="${vx} ${vy} ${vw} ${vh}">`,
-  );
-}
-
 function socialPreview() {
-  const W = 1280;
-  const H = 640;
-  const planetCy = 1980;
-  const planetR = 1500;
-  const horizon = planetCy - planetR;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="${horizon}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0a0915"/>
-      <stop offset="1" stop-color="#1f1a42"/>
-    </linearGradient>
-    <radialGradient id="limb" cx="${W * 0.62}" cy="${horizon}" r="900" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#f1edff"/>
-      <stop offset="0.35" stop-color="#a596ff"/>
-      <stop offset="0.85" stop-color="#5d7dff" stop-opacity="0.35"/>
-      <stop offset="1" stop-color="#5d7dff" stop-opacity="0.1"/>
-    </radialGradient>
-    <radialGradient id="atmo" cx="${W * 0.62}" cy="${horizon}" r="760" gradientUnits="userSpaceOnUse"
-      gradientTransform="translate(0 ${horizon}) scale(1 0.34) translate(0 ${-horizon})">
-      <stop offset="0" stop-color="#8f7dff" stop-opacity="0.45"/>
-      <stop offset="1" stop-color="#6b72ff" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="halo" cx="1032" cy="168" r="120" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#c9bdff" stop-opacity="0.6"/>
-      <stop offset="0.25" stop-color="#c9bdff" stop-opacity="0.16"/>
-      <stop offset="1" stop-color="#c9bdff" stop-opacity="0"/>
-    </radialGradient>
-    <mask id="band" maskUnits="userSpaceOnUse" x="0" y="0" width="${W}" height="${H}">
-      <circle cx="${W * 0.62}" cy="${planetCy}" r="${planetR}" fill="#fff"/>
-      <circle cx="${W * 0.62}" cy="${planetCy + 520}" r="${planetR + 470}" fill="#000"/>
-    </mask>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#sky)"/>
-  <rect width="${W}" height="${H}" fill="url(#atmo)"/>
-  <circle cx="${W * 0.62}" cy="${planetCy}" r="${planetR}" fill="#08070f"/>
-  <rect width="${W}" height="${H}" fill="url(#limb)" mask="url(#band)"/>
-  <circle cx="1032" cy="168" r="120" fill="url(#halo)"/>
-  <circle cx="1032" cy="168" r="12" fill="#f7f5ff"/>
-
-  <g transform="translate(96 104) scale(${72 / 1024})">
-    ${markBody({ detail: 'medium', container: 'squircle', id: 'sp' })}
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="640" viewBox="0 0 1280 640">
+  <defs><radialGradient id="field"><stop stop-color="#285039"/><stop offset="1" stop-color="#101512"/></radialGradient></defs>
+  <rect width="1280" height="640" fill="#101512"/>
+  <circle cx="1020" cy="320" r="560" fill="url(#field)"/>
+  <g fill="none" stroke="#A3D9B4" opacity=".35">
+    <circle cx="1020" cy="320" r="270" stroke-dasharray="2 7.425" stroke-width="14"/>
+    <circle cx="1020" cy="320" r="298"/>
+    <circle cx="1020" cy="320" r="350" stroke-dasharray="2 12.66"/>
   </g>
-  <text x="188" y="152" font-family="Geist" font-weight="600" font-size="46" letter-spacing="-1.4" fill="${ink.light}">vesper</text>
-
-  <text x="96" y="296" font-family="Geist" font-weight="600" font-size="76" letter-spacing="-2.6" fill="${ink.light}">Roblox, tuned</text>
-  <text x="96" y="382" font-family="Geist" font-weight="600" font-size="76" letter-spacing="-2.6" fill="${ink.light}">and verified.</text>
-  <text x="98" y="444" font-family="Geist" font-weight="400" font-size="27" letter-spacing="-0.2" fill="${ink.muted}">A fast, private Roblox launcher for Windows and macOS.</text>
-  <text x="98" y="560" font-family="Geist Mono" font-weight="500" font-size="22" fill="#a596ff">xan.gripe/vesper</text>
-</svg>`;
+  <g transform="translate(812 112) scale(.40625)">${markBody({ container: 'none' })}</g>
+  <g transform="translate(76 114) scale(.79)">${wordmarkSvg().replace(/<svg[^>]*>|<\/svg>/g, '')}</g>
+  <g font-family="Geist" fill="${ink.light}" font-size="67" font-weight="600" letter-spacing="-2">
+    <text x="78" y="338">Roblox, tuned</text><text x="78" y="414">and verified.</text>
+  </g>
+  <text x="81" y="530" font-family="Geist Mono" font-size="23" fill="${ink.muted}">xan.gripe/noct</text>
+  </svg>`;
 }
 
 function installerSidebar() {
-  const W = 164;
-  const H = 314;
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
-  <defs>
-    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="${H}" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#0b0a17"/>
-      <stop offset="0.72" stop-color="#211c45"/>
-      <stop offset="1" stop-color="#0b0a17"/>
-    </linearGradient>
-  </defs>
-  <rect width="${W}" height="${H}" fill="url(#sky)"/>
-  <g transform="translate(34 64) scale(${96 / 1024})">
-    ${markBody({ detail: 'medium', container: 'squircle', id: 'sb' })}
-  </g>
-  <text x="34" y="200" font-family="Geist" font-weight="600" font-size="30" letter-spacing="-0.9" fill="${ink.light}">vesper</text>
-  <text x="35" y="224" font-family="Geist" font-weight="400" font-size="11.5" fill="${ink.muted}">Roblox, tuned and verified.</text>
-</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="164" height="314" viewBox="0 0 164 314">
+    <rect width="164" height="314" fill="#101512"/>
+    <circle cx="82" cy="127" r="74" stroke="#A3D9B4" stroke-dasharray="1 5.46" stroke-width="5" opacity=".45"/>
+    <g transform="translate(26 71) scale(.109375)">${markBody()}</g>
+    <svg x="26" y="216" width="112" height="26" viewBox="0 0 572 128">${wordmarkSvg().replace(/<svg[^>]*>|<\/svg>/g, '')}</svg>
+  </svg>`;
 }
 
 function installerHeader() {
@@ -275,8 +152,16 @@ function main() {
   writeFileSync(out('src-tauri/icons/128x128.png'), png(markSvg({ detail: 'full', container: 'squircle' }), 128));
   writeFileSync(out('src-tauri/icons/128x128@2x.png'), png(markSvg({ detail: 'full', container: 'squircle' }), 256));
   writeFileSync(out('src-tauri/icons/icon.png'), png(markSvg({ detail: 'full', container: 'squircle' }), 512));
-  writeFileSync(out('src-tauri/icons/tray.png'), png(markSvg({ detail: 'small', container: 'squircle' }), 32));
-  writeFileSync(out('src-tauri/icons/tray-template.png'), png(trayTemplateSvg(), null, 64));
+  for (const [suffix, running, update, template] of [
+    ['', false, false, false],
+    ['-running', true, false, false],
+    ['-update', false, true, false],
+    ['-running-update', true, true, false],
+    ['-template', false, false, true],
+    ['-template-update', false, true, true],
+  ]) {
+    writeFileSync(out('src-tauri/icons/tray' + suffix + '.png'), png(trayTemplateSvg(running, update, template), 64));
+  }
 
   writeFileSync(out('src-tauri/installer/sidebar.bmp'), bmp24(rgba(installerSidebar(), 164), [11, 10, 23]));
   writeFileSync(out('src-tauri/installer/header.bmp'), bmp24(rgba(installerHeader(), 150)));
@@ -284,22 +169,11 @@ function main() {
   const social = png(socialPreview(), 1280);
   writeFileSync(out(`${brand}/social-preview.png`), social);
 
-  if (hasUsvg()) {
-    for (const [name, color] of [
-      ['wordmark.svg', ink.light],
-      ['wordmark-dark.svg', ink.dark],
-    ]) {
-      const outlined = cropToContent(outline(wordmarkSource(color)));
-      writeFileSync(out(`${brand}/${name}`), outlined);
-    }
-    writeFileSync(out(`${brand}/wordmark.png`), png(readFileSync(out(`${brand}/wordmark.svg`), 'utf8'), 1200));
-  } else if (!existsSync(out(`${brand}/wordmark.svg`))) {
-    throw new Error('usvg not found: install it with `cargo install usvg` to build the wordmark.');
-  } else {
-    console.warn('usvg not found – keeping existing wordmark files.');
-  }
+  writeFileSync(out(brand + '/wordmark.svg'), wordmarkSvg());
+  writeFileSync(out(brand + '/wordmark-dark.svg'), wordmarkSvg(true));
+  writeFileSync(out(brand + '/wordmark.png'), png(wordmarkSvg(), 1200));
 
-  const site = 'website/vesper/assets/brand';
+  const site = 'website/noct/assets/brand';
   writeFileSync(out(`${site}/favicon.svg`), markSvg({ detail: 'medium', container: 'squircle' }));
   writeFileSync(out(`${site}/favicon-32.png`), png(markSvg({ detail: 'small', container: 'squircle' }), 32));
   writeFileSync(out(`${site}/apple-touch-icon.png`), png(markSvg({ detail: 'full', container: 'square' }), 180));

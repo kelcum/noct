@@ -1,11 +1,11 @@
 name: Fast Flag issue
-description: A flag behaves differently from what Vesper says, or the allowlist changed.
+description: A flag behaves differently from what NOCT says, or the allowlist changed.
 labels: [fast-flags]
 body:
   - type: markdown
     attributes:
       value: |
-        Vesper only lists flags on Roblox's allowlist and cites a source for every claim. Reports with evidence (Roblox staff posts, release notes, your Roblox log) help most.
+        NOCT only lists flags on Roblox's allowlist and cites a source for every claim. Reports with evidence (Roblox staff posts, release notes, your Roblox log) help most.
   - type: input
     id: flag
     attributes:
@@ -24,7 +24,7 @@ body:
     id: behavior
     attributes:
       label: Behaviour you saw
-      description: Include what Vesper's "Last check" reported (accepted, denied or not read).
+      description: Include what NOCT's "Last check" reported (accepted, denied or not read).
     validations:
       required: true
   - type: textarea

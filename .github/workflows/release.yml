@@ -12,7 +12,7 @@ permissions:
 env:
   TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
   TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
-  VESPER_DISCORD_CLIENT_ID: ${{ vars.VESPER_DISCORD_CLIENT_ID }}
+  NOCT_DISCORD_CLIENT_ID: ${{ vars.NOCT_DISCORD_CLIENT_ID || vars.VESPER_DISCORD_CLIENT_ID }}
 
 jobs:
   version:
@@ -75,8 +75,8 @@ jobs:
         run: |
           $v = "${{ needs.version.outputs.version }}"
           New-Item -ItemType Directory -Force unsigned | Out-Null
-          Copy-Item "src-tauri/target/release/bundle/nsis/Vesper_${v}_x64-setup.exe" unsigned/
-          Copy-Item src-tauri/target/release/Vesper.exe unsigned/
+          Copy-Item "src-tauri/target/release/bundle/nsis/NOCT_${v}_x64-setup.exe" unsigned/
+          Copy-Item src-tauri/target/release/NOCT.exe unsigned/
 
       - uses: actions/upload-artifact@v7
         id: unsigned
@@ -100,18 +100,18 @@ jobs:
         shell: pwsh
         run: |
           $v = "${{ needs.version.outputs.version }}"
-          $source = if (Test-Path "signed/Vesper_${v}_x64-setup.exe") { "signed" } else { "unsigned" }
+          $source = if (Test-Path "signed/NOCT_${v}_x64-setup.exe") { "signed" } else { "unsigned" }
           New-Item -ItemType Directory -Force release, portable | Out-Null
-          Copy-Item "$source/Vesper_${v}_x64-setup.exe" release/
+          Copy-Item "$source/NOCT_${v}_x64-setup.exe" release/
           if ($source -eq "signed") {
-            npx tauri signer sign -k "$env:TAURI_SIGNING_PRIVATE_KEY" -p "$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD" "release/Vesper_${v}_x64-setup.exe"
+            npx tauri signer sign -k "$env:TAURI_SIGNING_PRIVATE_KEY" -p "$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD" "release/NOCT_${v}_x64-setup.exe"
           } else {
-            Copy-Item "src-tauri/target/release/bundle/nsis/Vesper_${v}_x64-setup.exe.sig" release/
+            Copy-Item "src-tauri/target/release/bundle/nsis/NOCT_${v}_x64-setup.exe.sig" release/
           }
-          Copy-Item "$source/Vesper.exe" portable/
+          Copy-Item "$source/NOCT.exe" portable/
           Copy-Item LICENSE portable/LICENSE.txt
           New-Item -ItemType File portable/portable | Out-Null
-          Compress-Archive -Path portable/* -DestinationPath "release/Vesper_${v}_x64-portable.zip"
+          Compress-Archive -Path portable/* -DestinationPath "release/NOCT_${v}_x64-portable.zip"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -150,9 +150,9 @@ jobs:
           v="${{ needs.version.outputs.version }}"
           bundle=src-tauri/target/universal-apple-darwin/release/bundle
           mkdir -p release
-          cp "$bundle/dmg/Vesper_${v}_universal.dmg" release/
-          cp "$bundle/macos/Vesper.app.tar.gz" "release/Vesper_${v}_universal.app.tar.gz"
-          cp "$bundle/macos/Vesper.app.tar.gz.sig" "release/Vesper_${v}_universal.app.tar.gz.sig"
+          cp "$bundle/dmg/NOCT_${v}_universal.dmg" release/
+          cp "$bundle/macos/NOCT.app.tar.gz" "release/NOCT_${v}_universal.app.tar.gz"
+          cp "$bundle/macos/NOCT.app.tar.gz.sig" "release/NOCT_${v}_universal.app.tar.gz.sig"
 
       - uses: actions/upload-artifact@v7
         with:
@@ -181,8 +181,8 @@ jobs:
       - name: Write manifest, checksums and notes
         run: |
           v="${{ needs.version.outputs.version }}"
-          node scripts/release/manifest.mjs "$v" "release/Vesper_${v}_x64-setup.exe" release/latest.json \
-            --mac "release/Vesper_${v}_universal.app.tar.gz"
+          node scripts/release/manifest.mjs "$v" "release/NOCT_${v}_x64-setup.exe" release/latest.json \
+            --mac "release/NOCT_${v}_universal.app.tar.gz"
           node scripts/release/checksums.mjs release
           node scripts/release/notes.mjs "$v" > release-notes.md
 
@@ -191,9 +191,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           v="${{ needs.version.outputs.version }}"
-          gh release create "v$v" --draft --title "Vesper $v" --notes-file release-notes.md release/*
+          gh release create "v$v" --draft --title "NOCT $v" --notes-file release-notes.md release/*
 
       - uses: actions/upload-artifact@v7
         with:
-          name: vesper-${{ needs.version.outputs.version }}
+          name: noct-${{ needs.version.outputs.version }}
           path: release/

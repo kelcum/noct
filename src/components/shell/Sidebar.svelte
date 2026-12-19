@@ -1,5 +1,7 @@
 <script lang="ts">
   import { Activity, Flag, History, House, Info, Layers, Palette, Settings } from '@lucide/svelte';
+  import wordUrl from '../../../assets/branding/wordmark.svg?url';
+  import darkWordUrl from '../../../assets/branding/wordmark-dark.svg?url';
   import iconUrl from '../../../assets/branding/icon.svg?url';
   import { app, type PageId } from '../../lib/store.svelte';
 
@@ -40,8 +42,9 @@
 
 <aside class="sidebar">
   <div class="brand" data-tauri-drag-region>
-    <img src={iconUrl} alt="" width="28" height="28" />
-    <span class="word">vesper</span>
+    <img class="compact" src={iconUrl} alt="NOCT" width="28" height="28" />
+    <img class="word" src={wordUrl} alt="NOCT" width="116" height="26" />
+    <img class="word dark" src={darkWordUrl} alt="NOCT" width="116" height="26" />
   </div>
 
   <nav class="nav" aria-label="Main">
@@ -101,13 +104,17 @@
     padding-top: 28px;
   }
   .brand img {
-    border-radius: 8px;
-    box-shadow: 0 4px 14px -6px rgba(123, 105, 240, 0.7);
+    pointer-events: none;
   }
-  .word {
-    font-weight: 650;
-    font-size: 18px;
-    letter-spacing: -0.03em;
+  .compact,
+  .dark,
+  :global(:root[data-theme='light']) .word:not(.dark) {
+    display: none;
+  }
+  @media (min-width: 1061px) {
+    :global(:root[data-theme='light']) .dark {
+      display: block;
+    }
   }
   ul {
     list-style: none;
@@ -207,6 +214,9 @@
   @media (max-width: 1060px) {
     .sidebar {
       width: 66px;
+    }
+    .compact {
+      display: block;
     }
     .label,
     .word {

@@ -1,10 +1,10 @@
 fn main() {
     let out = std::path::PathBuf::from(std::env::args().nth(1).expect("output directory"));
     std::fs::create_dir_all(&out).unwrap();
-    for (id, _) in vesper_lib::sky::PRESETS {
-        let colour = vesper_lib::sky::preset_color(id).unwrap();
-        let faces = vesper_lib::sky::render(256, &colour);
-        vesper_lib::sky::preview_strip(&faces, 120).save(out.join(format!("sky-{id}.png"))).unwrap();
+    for (id, _) in noct_lib::sky::PRESETS {
+        let colour = noct_lib::sky::preset_color(id).unwrap();
+        let faces = noct_lib::sky::render(256, &colour);
+        noct_lib::sky::preview_strip(&faces, 120).save(out.join(format!("sky-{id}.png"))).unwrap();
         let get = |f: &str| faces.iter().find(|(n, _)| *n == f).unwrap().1.clone();
         let mut cross = image::RgbaImage::from_pixel(1024, 768, image::Rgba([40, 40, 40, 255]));
         let up = image::imageops::rotate90(&get("up"));

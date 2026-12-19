@@ -145,7 +145,7 @@ impl MonitorHandle {
         let stop = Arc::new(AtomicBool::new(false));
         let flag = stop.clone();
         let thread = std::thread::Builder::new()
-            .name("vesper-perf".into())
+            .name("noct-perf".into())
             .spawn(move || {
                 let mut m = Monitor::new(want_fps);
                 while !flag.load(Ordering::Relaxed) {

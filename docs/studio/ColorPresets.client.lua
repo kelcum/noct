@@ -13,6 +13,7 @@ local Config = {
 		Warm      = { Saturation = 0.85, Contrast = 0.08, Brightness = 0.04,  Tint = Color3.fromRGB(255, 230, 195) },
 		Cold      = { Saturation = 0.6,  Contrast = 0.12, Brightness = 0,     Tint = Color3.fromRGB(200, 220, 255) },
 		Saturated = { Saturation = 1,    Contrast = 0,    Brightness = 0,     Tint = Color3.fromRGB(255, 255, 255) },
+		NightVision = { Saturation = -0.95, Contrast = 0.12, Brightness = 0.08, Tint = Color3.fromRGB(163, 255, 180) },
 		Night     = { Saturation = -0.3, Contrast = 0.2,  Brightness = -0.05, Tint = Color3.fromRGB(180, 200, 255) },
 	},
 
@@ -27,7 +28,7 @@ local Config = {
 	},
 }
 
-local EFFECT_NAME = "VesperColorPreset"
+local EFFECT_NAME = "NOCTColorPreset"
 
 local ColorPresets = {}
 

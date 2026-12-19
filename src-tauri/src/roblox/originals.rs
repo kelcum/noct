@@ -143,7 +143,7 @@ fn inflate(method: u64, data: &[u8], size: u64) -> Result<Vec<u8>, String> {
                 .map_err(|e| format!("the file in the download is damaged: {e}"))?;
             out
         }
-        m => return Err(format!("the download uses a compression Vesper can't read ({m})")),
+        m => return Err(format!("the download uses a compression NOCT can't read ({m})")),
     };
     if out.len() as u64 != size {
         return Err("the file in the download is damaged".into());

@@ -66,12 +66,12 @@ impl Problem {
     pub fn io(context: &str, err: &std::io::Error) -> Self {
         let why = match err.kind() {
             std::io::ErrorKind::PermissionDenied if cfg!(target_os = "macos") => {
-                "macOS refused access. The file may be read-only, or macOS may need your permission for Vesper to change it."
+                "macOS refused access. The file may be read-only, or macOS may need your permission for NOCT to change it."
             }
             std::io::ErrorKind::PermissionDenied => {
                 "Windows refused access. Another program may be using the file, or it is read-only."
             }
-            std::io::ErrorKind::NotFound => "A file or folder Vesper expected is missing.",
+            std::io::ErrorKind::NotFound => "A file or folder NOCT expected is missing.",
             _ if cfg!(target_os = "macos") => "macOS reported an unexpected file error.",
             _ => "Windows reported an unexpected file error.",
         };
@@ -86,7 +86,7 @@ impl Problem {
     pub fn internal(context: &str, detail: impl std::fmt::Display) -> Self {
         Problem::new("internal", "Something went wrong")
             .what(context.to_owned())
-            .why("Vesper hit an unexpected state.")
+            .why("NOCT hit an unexpected state.")
             .fix("Try again. If it keeps happening, copy the details and send them through xan.gripe/k3.")
             .details(detail)
     }

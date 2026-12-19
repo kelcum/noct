@@ -49,8 +49,8 @@
   <div>
     <h1>Performance</h1>
     <p class="muted lede">
-      Live numbers from {osName}. Vesper never opens a handle to Roblox to read them, and shows a dash rather than a
-      guess when something can't be measured.
+      Live numbers from {osName}. NOCT never opens a handle to Roblox to read them, and shows a dash rather than a guess
+      when something can't be measured.
     </p>
   </div>
   <div class="row">
@@ -214,8 +214,8 @@
 {#if app.latestPerf?.fpsStatus.state === 'needsPermission'}
   <Card title="Turning on the frame-rate counter" icon={Gauge}>
     <p class="muted">
-      Vesper measures frame rate by counting Direct3D present events, the same signal PresentMon uses. Windows only lets
-      administrators and members of the <strong>Performance Log Users</strong> group read those events. Vesper doesn't change
+      NOCT measures frame rate by counting Direct3D present events, the same signal PresentMon uses. Windows only lets
+      administrators and members of the <strong>Performance Log Users</strong> group read those events. NOCT doesn't change
       Windows security settings for you; if you want the counter:
     </p>
     <ol class="muted steps">
@@ -224,7 +224,7 @@
         <span class="mono">net localgroup "Performance Log Users" %USERNAME% /add</span>.
       </li>
       <li>Sign out of Windows and back in.</li>
-      <li>Reopen Vesper. The counter starts the next time this page or the dashboard is open.</li>
+      <li>Reopen NOCT. The counter starts the next time this page or the dashboard is open.</li>
     </ol>
     <p class="faint small">Roblox in Vulkan or OpenGL mode may not report frames this way.</p>
   </Card>
@@ -235,7 +235,7 @@
     <div class="kv">
       <span>Profile</span><span>{fpsCapLabel(profile?.fpsCap, sys.displayHz)}</span>
       <span>In Roblox now</span><span class="mono">{cap?.error ? cap.error : capText(cap?.current)}</span>
-      <span>Before Vesper</span><span class="mono">{cap?.original != null ? capText(cap.original) : 'unchanged'}</span>
+      <span>Before NOCT</span><span class="mono">{cap?.original != null ? capText(cap.original) : 'unchanged'}</span>
       <span>Priority</span><span>{isMac ? 'Set by macOS' : profile ? priorityLabel(profile.priority) : '—'}</span>
     </div>
     <div class="row actions">
@@ -260,7 +260,7 @@
         {#if cap?.locked}
           <p class="note-line">
             <Badge tone="warn">Read-only</Badge><span>
-              Roblox's settings file is locked, usually by another launcher's “lock settings” option. Vesper leaves the
+              Roblox's settings file is locked, usually by another launcher's “lock settings” option. NOCT leaves the
               lock alone, so the limit can't change until it's turned off there.
             </span>
           </p>

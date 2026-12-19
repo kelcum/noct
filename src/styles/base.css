@@ -121,6 +121,10 @@ textarea {
     var(--shadow-md);
   backdrop-filter: blur(var(--glass-blur)) saturate(140%);
 }
+.glass:has([aria-haspopup='menu'][aria-expanded='true']) {
+  position: relative;
+  z-index: 30;
+}
 
 .muted {
   color: var(--text-2);

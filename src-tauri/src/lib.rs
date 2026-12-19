@@ -48,14 +48,14 @@ pub fn run() {
     let paths = match paths::AppPaths::resolve() {
         Ok(p) => p,
         Err(e) => {
-            eprintln!("Vesper couldn't find its folders: {e}");
+            eprintln!("NOCT couldn't find its folders: {e}");
             std::process::exit(1);
         }
     };
     let _ = paths.ensure();
     let initial_level = config::Settings::load(&paths.settings_file()).settings.advanced.log_level;
     logging::init(&paths.logs, logging::parse_level(&initial_level));
-    log::info!("Vesper {} starting{}", env!("CARGO_PKG_VERSION"), if paths.portable { " (portable)" } else { "" });
+    log::info!("NOCT {} starting{}", env!("CARGO_PKG_VERSION"), if paths.portable { " (portable)" } else { "" });
 
     let state = match AppState::load(paths) {
         Ok(s) => s,
@@ -212,6 +212,7 @@ pub fn run() {
             commands::updates_install,
             commands::app_hide,
             commands::app_quit,
+            commands::app_loading,
             commands::app_ready,
             customize::mods_get,
             customize::mods_set_cursor,
@@ -229,7 +230,7 @@ pub fn run() {
             customize::appearance_background_data,
         ])
         .build(tauri::generate_context!())
-        .expect("error while building Vesper")
+        .expect("error while building NOCT")
         .run(|app, event| match event {
             tauri::RunEvent::Exit => {
                 let state = app.state::<AppState>();

@@ -33,13 +33,24 @@ pub const MAX_IMAGE_BYTES: u64 = 20 * 1024 * 1024;
 pub const MAX_FONT_BYTES: u64 = 30 * 1024 * 1024;
 pub const MAX_SOUND_BYTES: u64 = 10 * 1024 * 1024;
 
-pub const CURSOR_PRESETS: &[(&str, &str)] =
-    &[("dot", "Vesper dot"), ("crosshair", "Crosshair"), ("ring", "Ring"), ("plus", "Plus"), ("arrow", "Arrow")];
+pub const CURSOR_PRESETS: &[(&str, &str)] = &[
+    ("scope", "Scope"),
+    ("focus", "Focus"),
+    ("dial", "Dial"),
+    ("dot", "NOCT dot"),
+    ("crosshair", "Crosshair"),
+    ("ring", "Ring"),
+    ("plus", "Plus"),
+    ("arrow", "Arrow"),
+];
 pub const CURSOR_SCALE: (u8, u8) = (30, 150);
 pub const WHEEL_PRESETS: &[(&str, &str)] = &[("dusk", "Dusk"), ("glass", "Glass"), ("minimal", "Minimal")];
 
 fn cursor_preset(id: &str) -> Option<&'static [u8]> {
     match id {
+        "scope" => Some(include_bytes!("../resources/mods/cursors/scope.png")),
+        "focus" => Some(include_bytes!("../resources/mods/cursors/focus.png")),
+        "dial" => Some(include_bytes!("../resources/mods/cursors/dial.png")),
         "dot" => Some(include_bytes!("../resources/mods/cursors/dot.png")),
         "crosshair" => Some(include_bytes!("../resources/mods/cursors/crosshair.png")),
         "ring" => Some(include_bytes!("../resources/mods/cursors/ring.png")),
@@ -216,7 +227,7 @@ fn load_image(path: &Path) -> Result<DynamicImage, String> {
         .and_then(|r| r.with_guessed_format())
         .map_err(|_| "That file can't be read.".to_string())?
         .decode()
-        .map_err(|_| "That isn't a PNG, JPEG or WebP image Vesper can read.".to_string())
+        .map_err(|_| "That isn't a PNG, JPEG or WebP image NOCT can read.".to_string())
 }
 
 pub fn fit_centered(img: &DynamicImage, size: u32, scale_pct: u8) -> RgbaImage {
@@ -509,7 +520,7 @@ pub fn prepare_sky(p: &ModPaths, faces: &[(&str, RgbaImage)]) -> Result<(), Stri
         jobs.into_iter().filter_map(|j| j.join().ok()).collect()
     });
     if encoded.len() != faces.len() {
-        return Err("Vesper couldn't encode every side of the sky. Try another picture.".into());
+        return Err("NOCT couldn't encode every side of the sky. Try another picture.".into());
     }
     for (rel, bytes) in &encoded {
         write_atomic(&p.prepared(rel), bytes).map_err(|e| format!("Couldn't save the sky: {e}"))?;
@@ -1195,6 +1206,18 @@ mod tests {
         assert_eq!(img.get_pixel(5, 30)[3], 0, "point removed");
         assert_eq!(img.get_pixel(80, 30).0, [255, 0, 0, 255], "outer part kept and recoloured");
         assert_eq!(highlight_gradient(&original, None, None).unwrap(), original);
+    }
+
+    #[test]
+    fn every_cursor_has_a_renderable_texture() {
+        for &(id, _) in CURSOR_PRESETS {
+            let rgba = image::load_from_memory(cursor_preset(id).unwrap()).unwrap().to_rgba8();
+            assert_eq!(rgba.dimensions(), (64, 64));
+            if matches!(id, "scope" | "focus" | "dial") {
+                assert!(rgba.get_pixel(32, 32)[3] > 200);
+                assert_eq!(rgba.get_pixel(0, 0)[3], 0);
+            }
+        }
     }
 
     #[test]

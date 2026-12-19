@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use std::io;
 use std::path::{Path, PathBuf};
 
-pub const FORMAT: &str = "vesper-backup";
+pub const FORMAT: &str = "noct-backup";
 pub const VERSION: u32 = 1;
 pub const KEEP_AUTOMATIC: usize = 20;
 
@@ -71,12 +71,12 @@ impl Bundle {
     pub fn parse(bytes: &[u8]) -> Result<Self, String> {
         let v: serde_json::Value =
             serde_json::from_slice(bytes).map_err(|e| format!("The file isn't valid JSON ({e})."))?;
-        if v.get("format").and_then(|f| f.as_str()) != Some(FORMAT) {
-            return Err("This isn't a Vesper backup.".into());
+        if !matches!(v.get("format").and_then(|f| f.as_str()), Some(FORMAT | "vesper-backup")) {
+            return Err("This isn't a NOCT backup.".into());
         }
         let version = v.get("version").and_then(|n| n.as_u64()).unwrap_or(0);
         if version > VERSION as u64 {
-            return Err("This backup was made by a newer version of Vesper. Update Vesper to restore it.".into());
+            return Err("This backup was made by a newer version of NOCT. Update NOCT to restore it.".into());
         }
         let mut b: Bundle = serde_json::from_value(v).map_err(|e| format!("This backup is damaged ({e})."))?;
         b.settings.sanitize();
@@ -194,6 +194,15 @@ mod tests {
     }
 
     #[test]
+    fn accepts_previous_backups() {
+        let mut old = bundle(Reason::Manual);
+        old.format = "vesper-backup".into();
+        let restored = Bundle::parse(&serde_json::to_vec(&old).unwrap()).unwrap();
+        assert_eq!(restored.profiles, old.profiles);
+        assert_eq!(restored.settings, old.settings);
+    }
+
+    #[test]
     fn same_second_backups_get_distinct_ids() {
         let dir = tempfile::tempdir().unwrap();
         let b = bundle(Reason::Manual);
@@ -217,7 +226,7 @@ mod tests {
 
     #[test]
     fn foreign_newer_and_damaged_files_are_rejected() {
-        assert!(Bundle::parse(b"{\"some\": \"json\"}").unwrap_err().contains("isn't a Vesper backup"));
+        assert!(Bundle::parse(b"{\"some\": \"json\"}").unwrap_err().contains("isn't a NOCT backup"));
         assert!(Bundle::parse(b"nope").is_err());
         let newer = br#"{"format":"vesper-backup","version":99}"#;
         assert!(Bundle::parse(newer).unwrap_err().contains("newer version"));
@@ -254,7 +263,7 @@ mod tests {
     fn export_writes_a_restorable_copy() {
         let dir = tempfile::tempdir().unwrap();
         let info = create(dir.path(), &bundle(Reason::Manual)).unwrap();
-        let dest = dir.path().join("elsewhere.vesperbackup");
+        let dest = dir.path().join("elsewhere.noctbackup");
         export(dir.path(), &info.id, &dest).unwrap();
         assert!(Bundle::parse(&std::fs::read(dest).unwrap()).is_ok());
     }
