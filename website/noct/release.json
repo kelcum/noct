@@ -1,6 +1,27 @@
 {
-  "status": "preview",
+  "status": "released",
   "version": "0.4.0",
-  "repoPublic": true,
-  "repo": "https://github.com/kelcum/noct"
+  "repoPublic": false,
+  "repo": "https://github.com/kelcum/noct",
+  "date": "2026-12-19",
+  "installer": {
+    "file": "NOCT_0.4.0_x64-setup.exe",
+    "size": 5181139,
+    "sha256": "8eb6e7a01bf992fbd863e1d519819c1e81184be6d2bcda565325e23af283a9ed"
+  },
+  "portable": {
+    "file": "NOCT_0.4.0_x64-portable.zip",
+    "size": 6535153,
+    "sha256": "454bc56091c6ff56c68faecaada029dded9fc85754787673c2a83e2c97845ae5"
+  },
+  "mac": {
+    "file": "NOCT_0.4.0_universal.dmg",
+    "size": 12036675,
+    "sha256": "310517497bfc8be1fc05e7d600a5427f29e03929499bab06607332c62a23efa1"
+  },
+  "macUpdate": {
+    "file": "NOCT_0.4.0_universal.app.tar.gz",
+    "size": 12101385,
+    "sha256": "4fb46c4ad0929b159c43ffd78dc378d0c546c5aba1429f794295803028d91f4a"
+  }
 }

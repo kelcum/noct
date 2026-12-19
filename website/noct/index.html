@@ -94,13 +94,45 @@
             </p>
             <div class="cta reveal">
               <noct-slot data-build="hero-cta">
-                <a class="btn btn-primary" href="#download">Download for Windows</a
-                ><a class="btn btn-primary" href="#download">Download for Mac</a>
+                <a class="btn btn-primary" href="download/NOCT_0.4.0_x64-setup.exe" download
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                  Download for Windows</a
+                >
+                <a class="btn btn-primary" href="download/NOCT_0.4.0_universal.dmg" download
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                  Download for Mac</a
+                >
               </noct-slot>
             </div>
             <p class="phone-note reveal">Open this page on your Windows PC or Mac to download NOCT.</p>
             <noct-slot data-build="hero-meta">
-              <p class="cta-meta reveal">Version 0.4.0 · Windows 10 &amp; 11 (64-bit) and macOS 11 or later</p>
+              <p class="cta-meta reveal">
+                Version 0.4.0 · Windows 10 &amp; 11 (64-bit) and macOS 11 or later · updates itself
+              </p>
             </noct-slot>
             <a class="explore" href="#tour">Explore the launcher <span aria-hidden="true">↓</span></a>
           </div>
@@ -951,8 +983,92 @@
             </p>
             <p class="phone-note">Open this page on your Windows PC or Mac to download NOCT.</p>
             <noct-slot data-build="download">
-              <div class="cta"><span class="btn soon" aria-disabled="true">Coming soon</span></div>
-              <p class="note">NOCT 0.4.0 downloads and checksums will appear here after the signed release.</p>
+              <div class="cta">
+                <a class="btn btn-primary" href="download/NOCT_0.4.0_x64-setup.exe" download
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                  Download for Windows</a
+                >
+                <a class="btn btn-primary" href="download/NOCT_0.4.0_universal.dmg" download
+                  ><svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    stroke-width="2.2"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 3v12" />
+                    <path d="m7 10 5 5 5-5" />
+                    <path d="M5 21h14" />
+                  </svg>
+                  Download for Mac</a
+                >
+              </div>
+              <ul class="facts">
+                <li><b>4.9 MB</b> installer, released 2026-12-19, no administrator rights needed</li>
+                <li>
+                  <b>Updates itself:</b> new versions show up inside NOCT, signed so only real ones install. Your
+                  settings stay.
+                </li>
+                <li>
+                  <b>Portable:</b>
+                  <a href="download/NOCT_0.4.0_x64-portable.zip" download>NOCT_0.4.0_x64-portable.zip</a> (6.2 MB),
+                  keeps everything in a folder next to NOCT.exe
+                </li>
+                <li><b>SHA-256</b> <code>8eb6e7a01bf992fbd863e1d519819c1e81184be6d2bcda565325e23af283a9ed</code></li>
+                <li>
+                  <b>macOS:</b> <a href="download/NOCT_0.4.0_universal.dmg" download>NOCT_0.4.0_universal.dmg</a> (11.5
+                  MB), macOS 11 or later, Apple silicon and Intel. SHA-256
+                  <code>310517497bfc8be1fc05e7d600a5427f29e03929499bab06607332c62a23efa1</code>
+                </li>
+              </ul>
+              <details>
+                <summary>What's new in 0.4.0</summary>
+                <h3>Changed</h3>
+                <ul>
+                  <li>Vesper is now NOCT. Your settings, profiles, backups and customizations stay in place.</li>
+                  <li>
+                    The new lens mark, green palette and startup sequence carry through to the installer and tray.
+                  </li>
+                  <li>The tray icon lights up while Roblox runs and shows a dot when an update is available.</li>
+                </ul>
+                <h3>Added</h3>
+                <ul>
+                  <li>
+                    An iris closes when the launcher hides or minimizes after a successful launch. Reduced motion skips
+                    it.
+                  </li>
+                  <li>Try Night vision in Shaders on Windows, or choose one of three reticle cursors in Customize.</li>
+                </ul>
+                <h3>Fixed</h3>
+                <ul>
+                  <li>Menus in Recent and Profiles now open above the next row.</li>
+                </ul>
+              </details>
+              <p class="note">
+                NOCT is new and its installer isn't code-signed yet, so Windows may show
+                <b>“Windows protected your PC”</b>. Choose <b>More info</b>, then <b>Run anyway</b>.
+              </p>
+              <p class="note">
+                On a Mac, open the disk image, drag NOCT to Applications and open it. The first time, macOS says it
+                can't check NOCT: open <b>System Settings → Privacy &amp; Security</b> (<b
+                  >System Preferences → Security &amp; Privacy</b
+                >
+                on macOS 11 and 12) and choose <b>Open Anyway</b>.
+              </p>
             </noct-slot>
             <div class="policy" id="code-signing">
               <h3>Code signing policy</h3>
@@ -1162,10 +1278,7 @@
         <nav aria-label="Footer">
           <a href="privacy/">Privacy</a>
           <a href="https://discord.gg/x4n" rel="noopener">Discord</a>
-          <noct-slot data-build="footer-links">
-            <a href="https://github.com/kelcum/noct">GitHub</a>
-            <a href="https://github.com/kelcum/noct/releases">Changelog</a>
-          </noct-slot>
+          <noct-slot data-build="footer-links"> </noct-slot>
         </nav>
         <p class="disclaimer">Not affiliated with Roblox Corporation. Roblox is a trademark of Roblox Corporation.</p>
       </div>
