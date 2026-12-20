@@ -27,10 +27,15 @@ export interface ShaderParams {
 export type ShaderStatus =
   { state: 'off' } | { state: 'waiting' } | { state: 'running' } | { state: 'failed'; detail: string };
 
+export type SeasonMode = 'auto' | 'winter' | 'spring' | 'summer' | 'autumn' | 'off';
+export type SceneryStyle = 'glass' | 'woodland';
+
 export interface Appearance {
   theme: Theme;
   transparency: Transparency;
   motion: Motion;
+  season: SeasonMode;
+  scenery: SceneryStyle;
   density: Density;
   scale: number;
   background: string | null;

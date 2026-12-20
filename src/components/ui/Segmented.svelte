@@ -9,17 +9,19 @@
     value: T;
     label: string;
     size?: 'sm' | 'md';
+    disabled?: boolean;
     onchange?: (value: T) => void;
   }
-  let { options, value = $bindable(), label, size = 'md', onchange }: Props = $props();
+  let { options, value = $bindable(), label, size = 'md', disabled = false, onchange }: Props = $props();
 
   function pick(v: T) {
-    if (v === value) return;
+    if (disabled || v === value) return;
     value = v;
     onchange?.(v);
   }
 
   function onkeydown(e: KeyboardEvent) {
+    if (disabled) return;
     const i = options.findIndex((o) => o.value === value);
     if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
       e.preventDefault();
@@ -31,7 +33,15 @@
   }
 </script>
 
-<div class="seg {size}" role="radiogroup" aria-label={label} tabindex="-1" {onkeydown}>
+<div
+  class="seg {size}"
+  class:disabled
+  role="radiogroup"
+  aria-disabled={disabled}
+  aria-label={label}
+  tabindex="-1"
+  {onkeydown}
+>
   {#each options as o (o.value)}
     <button
       type="button"
@@ -39,6 +49,7 @@
       aria-checked={o.value === value}
       tabindex={o.value === value ? 0 : -1}
       title={o.title}
+      {disabled}
       class:active={o.value === value}
       onclick={() => pick(o.value)}
     >
@@ -55,6 +66,9 @@
     border-radius: var(--radius-md);
     background: var(--surface);
     border: 1px solid var(--border);
+  }
+  .seg.disabled {
+    opacity: 0.5;
   }
   button {
     height: 28px;

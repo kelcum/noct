@@ -105,6 +105,8 @@
       "density": "comfortable",
       "motion": "system",
       "scale": 100,
+      "scenery": "glass",
+      "season": "auto",
       "theme": "dark",
       "transparency": "full"
     },

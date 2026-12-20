@@ -27,6 +27,7 @@
   import { invalidateBackground } from '../lib/appearance';
   import { bytes, relativeTime, sourceLabel } from '../lib/format';
   import { isMac, osName, trayName } from '../lib/platform';
+  import { seasons } from '../lib/season.svelte';
   import { app } from '../lib/store.svelte';
   import type { BackupInfo, CityPing, LogEntry, Option } from '../lib/types';
   import GameIcon from '../components/games/GameIcon.svelte';
@@ -357,6 +358,42 @@
             { value: 'system', label: 'System' },
           ]}
           onchange={(v) => app.saveSettings({ appearance: { theme: v } })}
+        />
+      </Field>
+      <Field
+        label="Season"
+        hint={seasons.dark
+          ? "Auto follows your computer's date: winter December to February, spring March to May, summer June to August, autumn September to November."
+          : 'Seasons need the dark theme.'}
+      >
+        <Select
+          label="Season"
+          value={s.appearance.season}
+          disabled={!seasons.dark}
+          options={[
+            { value: 'auto', label: 'Auto (follow the date)' },
+            { value: 'winter', label: 'Winter' },
+            { value: 'spring', label: 'Spring' },
+            { value: 'summer', label: 'Summer' },
+            { value: 'autumn', label: 'Autumn' },
+            { value: 'off', label: 'Off' },
+          ]}
+          onchange={(v) => app.saveSettings({ appearance: { season: v } })}
+        />
+      </Field>
+      <Field
+        label="Scenery"
+        hint="Glass keeps the falling effects only. Woodland adds a misty mountain and forest skyline."
+      >
+        <Segmented
+          label="Scenery"
+          value={s.appearance.scenery}
+          disabled={!seasons.dark || s.appearance.season === 'off'}
+          options={[
+            { value: 'glass', label: 'Glass' },
+            { value: 'woodland', label: 'Woodland' },
+          ]}
+          onchange={(v) => app.saveSettings({ appearance: { scenery: v } })}
         />
       </Field>
       <Field

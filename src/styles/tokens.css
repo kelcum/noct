@@ -66,11 +66,49 @@
   --text-2: #b6c8ba;
   --text-3: #93a99a;
   --text-on-accent: #101512;
+  --glow-a: rgba(88, 158, 111, 0.2);
+  --glow-b: rgba(64, 135, 112, 0.12);
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 10px 30px -12px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
   --shadow-lg: 0 24px 60px -20px rgba(0, 0, 0, 0.75);
   --glass-blur: 18px;
   --focus: 0 0 0 2px #101512, 0 0 0 4px var(--phosphor-400);
+}
+
+:root[data-theme='dark'][data-season='winter'] {
+  --accent: #acdbf8;
+  --accent-strong: #cde9fb;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --bg-gradient: var(--bg);
+  --focus: 0 0 0 2px #101512, 0 0 0 4px #cde9fb;
+}
+
+:root[data-theme='dark'][data-season='spring'] {
+  --accent: #f6bfd1;
+  --accent-strong: #fad9e3;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --bg-gradient: var(--bg);
+  --focus: 0 0 0 2px #101512, 0 0 0 4px #fad9e3;
+}
+
+:root[data-theme='dark'][data-season='summer'] {
+  --accent: #d4efa0;
+  --accent-strong: #e5f5c6;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --bg-gradient: var(--bg);
+  --focus: 0 0 0 2px #101512, 0 0 0 4px #e5f5c6;
+}
+
+:root[data-theme='dark'][data-season='autumn'] {
+  --accent: #f5b882;
+  --accent-strong: #f9d4b4;
+  --glow-a: transparent;
+  --glow-b: transparent;
+  --bg-gradient: var(--bg);
+  --focus: 0 0 0 2px #101512, 0 0 0 4px #f9d4b4;
 }
 
 :root[data-theme='light'] {

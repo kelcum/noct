@@ -6,6 +6,13 @@ All notable changes to NOCT are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.4.1] - 2026-12-20
+
+### Added
+
+- Seasonal themes: snow in winter, petals in spring, fireflies in summer and falling leaves in autumn, with a matching accent colour. Auto follows your computer's date.
+- Choose Season and Scenery in Settings. Woodland adds a misty mountain and forest skyline. Seasons are off in the light theme and with a custom background they show only the falling effects.
+
 ## [0.4.0] - 2026-12-19
 
 ### Changed

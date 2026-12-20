@@ -25,6 +25,7 @@ import {
 import { gameKey, hotkeyLabel, matchesQuery, profileForGame, totalsByGame } from '../src/lib/games';
 import type { Visit } from '../src/lib/types';
 import type { Catalog } from '../src/lib/types';
+import { palettes, parseDay, seasonForDate } from '../src/lib/season';
 
 const catalog = catalogJson as unknown as Catalog;
 
@@ -252,5 +253,29 @@ describe('games', () => {
     expect(hotkeyLabel('Ctrl+Alt+KeyS')).toBe('Ctrl + Alt + S');
     expect(hotkeyLabel('CmdOrCtrl+Shift+Digit1')).toBe('Ctrl + Shift + 1');
     expect(hotkeyLabel('Super+F8')).toBe('Win + F8');
+  });
+});
+
+describe('seasonForDate', () => {
+  it('follows the calendar month, including the boundaries', () => {
+    expect(seasonForDate(new Date(2028, 1, 29))).toBe('winter');
+    expect(seasonForDate(new Date(2027, 2, 1))).toBe('spring');
+    expect(seasonForDate(new Date(2027, 4, 31))).toBe('spring');
+    expect(seasonForDate(new Date(2027, 5, 1))).toBe('summer');
+    expect(seasonForDate(new Date(2027, 7, 31))).toBe('summer');
+    expect(seasonForDate(new Date(2027, 8, 1))).toBe('autumn');
+    expect(seasonForDate(new Date(2027, 10, 30))).toBe('autumn');
+    expect(seasonForDate(new Date(2027, 11, 1))).toBe('winter');
+    expect(seasonForDate(new Date(2027, 0, 1))).toBe('winter');
+  });
+
+  it('parses only plain yyyy-mm-dd days', () => {
+    expect(parseDay('2026-07-15')?.getMonth()).toBe(6);
+    expect(parseDay('July')).toBeNull();
+    expect(parseDay(null)).toBeNull();
+  });
+
+  it('has an accent for every season', () => {
+    for (const p of Object.values(palettes)) expect(p.accent).toMatch(/^#[0-9A-F]{6}$/);
   });
 });

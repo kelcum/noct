@@ -65,6 +65,26 @@ pub enum Motion {
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum SeasonMode {
+    #[default]
+    Auto,
+    Winter,
+    Spring,
+    Summer,
+    Autumn,
+    Off,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum SceneryStyle {
+    #[default]
+    Glass,
+    Woodland,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize, Default)]
 #[serde(rename_all = "camelCase")]
 pub enum Density {
     #[default]
@@ -123,6 +143,8 @@ pub struct Appearance {
     pub theme: Theme,
     pub transparency: Transparency,
     pub motion: Motion,
+    pub season: SeasonMode,
+    pub scenery: SceneryStyle,
     pub density: Density,
     pub scale: u16,
     pub background: Option<String>,
@@ -136,6 +158,8 @@ impl Default for Appearance {
             theme: Theme::Dark,
             transparency: Transparency::Full,
             motion: Motion::System,
+            season: SeasonMode::Auto,
+            scenery: SceneryStyle::Glass,
             density: Density::Comfortable,
             scale: 100,
             background: None,
@@ -426,6 +450,18 @@ impl Settings {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn settings_from_before_seasons_follow_the_date_with_the_glass_style() {
+        let a: Appearance = serde_json::from_str(r#"{"theme":"dark","backgroundBlur":20}"#).unwrap();
+        assert_eq!(a.season, SeasonMode::Auto);
+        assert_eq!(a.scenery, SceneryStyle::Glass);
+        assert_eq!(a.background_blur, 20);
+        let a: Appearance = serde_json::from_str(r#"{"season":"winter","scenery":"woodland"}"#).unwrap();
+        assert_eq!(a.season, SeasonMode::Winter);
+        assert_eq!(a.scenery, SceneryStyle::Woodland);
+        assert_eq!(serde_json::to_value(SeasonMode::Autumn).unwrap(), "autumn");
+    }
 
     #[test]
     fn settings_from_before_the_roblox_closes_option_bring_noct_back() {

@@ -1,5 +1,7 @@
 <script lang="ts">
   import Boot from './components/shell/Boot.svelte';
+  import SeasonFx from './components/shell/SeasonFx.svelte';
+  import { seasons } from './lib/season.svelte';
   import { emit } from '@tauri-apps/api/event';
   import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
@@ -32,6 +34,12 @@
     settings: Settings,
     about: About,
   };
+
+  $effect(() => {
+    const root = document.documentElement;
+    if (app.ready && seasons.active) root.dataset.season = seasons.active;
+    else delete root.dataset.season;
+  });
 
   let problemOpen = $state(false);
   $effect(() => {
@@ -66,6 +74,7 @@
 <svelte:window {onkeydown} />
 
 <div class="backdrop" aria-hidden="true"></div>
+<SeasonFx />
 
 {#if !app.ready}
   {#if app.splash}
@@ -138,8 +147,8 @@
   }
   :global(:root[data-transparency='full']) .backdrop {
     background:
-      radial-gradient(120% 90% at 85% -10%, rgba(88, 158, 111, 0.2), transparent 55%),
-      radial-gradient(90% 70% at -10% 110%, rgba(64, 135, 112, 0.12), transparent 60%),
+      radial-gradient(120% 90% at 85% -10%, var(--glow-a), transparent 55%),
+      radial-gradient(90% 70% at -10% 110%, var(--glow-b), transparent 60%),
       color-mix(in srgb, var(--bg) 82%, transparent);
   }
   :global(:root[data-custom-bg='on']) .backdrop {
