@@ -1,27 +1,27 @@
 {
   "status": "released",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "repoPublic": false,
   "repo": "https://github.com/kelcum/noct",
-  "date": "2026-12-19",
+  "date": "2026-12-20",
   "installer": {
-    "file": "NOCT_0.4.0_x64-setup.exe",
-    "size": 5181139,
-    "sha256": "8eb6e7a01bf992fbd863e1d519819c1e81184be6d2bcda565325e23af283a9ed"
+    "file": "NOCT_0.4.1_x64-setup.exe",
+    "size": 5197144,
+    "sha256": "e66fd3f225999374ecd527f2ea3c6ff460b369ba4fcc432d9081269efd0541ca"
   },
   "portable": {
-    "file": "NOCT_0.4.0_x64-portable.zip",
-    "size": 6535153,
-    "sha256": "454bc56091c6ff56c68faecaada029dded9fc85754787673c2a83e2c97845ae5"
+    "file": "NOCT_0.4.1_x64-portable.zip",
+    "size": 6544495,
+    "sha256": "c2aadcdbba2a42c5841886b9f7c1b7d29a11515cd33d54fe437c8ac106fed0d2"
   },
   "mac": {
-    "file": "NOCT_0.4.0_universal.dmg",
-    "size": 12036675,
-    "sha256": "310517497bfc8be1fc05e7d600a5427f29e03929499bab06607332c62a23efa1"
+    "file": "NOCT_0.4.1_universal.dmg",
+    "size": 12056722,
+    "sha256": "f5054a095a1cff151b16e1f8572fd459173dad7ac2b93bd76f2a9877a0e5a967"
   },
   "macUpdate": {
-    "file": "NOCT_0.4.0_universal.app.tar.gz",
-    "size": 12101385,
-    "sha256": "4fb46c4ad0929b159c43ffd78dc378d0c546c5aba1429f794295803028d91f4a"
+    "file": "NOCT_0.4.1_universal.app.tar.gz",
+    "size": 12118123,
+    "sha256": "62a99d64c7b74795f0fe5e5217ba9af02cf73a1d00f2fbc17c6e06cbddc1fc8b"
   }
 }
