@@ -182,7 +182,7 @@
         </p>
         <div class="cta">
           <noct-slot data-build="hero-cta">
-            <a class="btn main" href="download/NOCT_0.4.1_x64-setup.exe" download
+            <a class="btn main" href="download/NOCT_0.5.0_x64-setup.exe" download
               ><svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -196,7 +196,7 @@
                 <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
               >Download for Windows</a
             >
-            <a class="btn side" href="download/NOCT_0.4.1_universal.dmg" download
+            <a class="btn side" href="download/NOCT_0.5.0_universal.dmg" download
               ><svg
                 class="ic"
                 viewBox="0 0 24 24"
@@ -811,7 +811,7 @@
           <p>Free, no account, and it installs without administrator rights.</p>
           <div class="cta">
             <noct-slot data-build="get-cta">
-              <a class="btn main" href="download/NOCT_0.4.1_x64-setup.exe" download
+              <a class="btn main" href="download/NOCT_0.5.0_x64-setup.exe" download
                 ><svg
                   class="ic"
                   viewBox="0 0 24 24"
@@ -825,7 +825,7 @@
                   <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
                 >Download for Windows</a
               >
-              <a class="btn side" href="download/NOCT_0.4.1_universal.dmg" download
+              <a class="btn side" href="download/NOCT_0.5.0_universal.dmg" download
                 ><svg
                   class="ic"
                   viewBox="0 0 24 24"
@@ -845,11 +845,11 @@
         </div>
         <div class="facts">
           <noct-slot data-build="facts">
-            <p><b>Windows 10 and 11</b>64-bit, 5.0 MB installer</p>
-            <p><b>macOS 11 or later</b>Apple silicon and Intel, 11.5 MB</p>
-            <p><b>Version 0.4.1</b>Updates itself, and only signed updates install</p>
+            <p><b>Windows 10 and 11</b>64-bit, 5.2 MB installer</p>
+            <p><b>macOS 11 or later</b>Apple silicon and Intel, 12.0 MB</p>
+            <p><b>Version 0.5.0</b>Updates itself, and only signed updates install</p>
             <p>
-              <b><a href="download/NOCT_0.4.1_x64-portable.zip" download>Portable ZIP</a></b
+              <b><a href="download/NOCT_0.5.0_x64-portable.zip" download>Portable ZIP</a></b
               >Keeps everything in one folder
             </p>
           </noct-slot>
@@ -892,34 +892,76 @@
                 </p>
               </details>
               <details>
-                <summary>What’s new in 0.4.1</summary>
+                <summary>What’s new in 0.5.0</summary>
                 <h3>Added</h3>
                 <ul>
                   <li>
-                    Seasonal themes: snow in winter, petals in spring, fireflies in summer and falling leaves in autumn,
-                    with a matching accent colour. Auto follows your computer&#39;s date.
+                    Recap, on the Recent page: your hours, top games and streak for the last 7 days, 30 days or the
+                    year, with a picture to copy or save. Time is counted while NOCT is open and stays on your computer.
                   </li>
                   <li>
-                    Choose Season and Scenery in Settings. Woodland adds a misty mountain and forest skyline. Seasons
-                    are off in the light theme and with a custom background they show only the falling effects.
+                    Holiday events: bats and pumpkins for Halloween, string lights in Christmas week and fireworks on
+                    New Year&#39;s Eve and New Year&#39;s Day. Turn them off in Settings.
                   </li>
+                </ul>
+                <h3>Changed</h3>
+                <ul>
+                  <li>
+                    A new look. Your games open up as big pictures you can flip through on Home and Recent, with play,
+                    rejoin and copy link on each one. The pictures come from Roblox&#39;s public game thumbnails.
+                  </li>
+                  <li>
+                    Customize shows one thing at a time with a large live preview, and Settings opens one section at a
+                    time.
+                  </li>
+                  <li>
+                    Pages moved from the side to the top. Profiles, Fast Flags, Performance and About are under More,
+                    and every shortcut still works.
+                  </li>
+                  <li>A status bar on every page shows Roblox, live performance numbers and the last flag check.</li>
+                  <li>Clearing your history also clears your play time.</li>
+                  <li>
+                    A background picture you add starts darker, so text stays readable. You can still change it in
+                    Customize.
+                  </li>
+                </ul>
+                <h3>Fixed</h3>
+                <ul>
+                  <li>
+                    Two quick flag changes no longer undo each other, and a value you&#39;re typing isn&#39;t replaced
+                    by a save.
+                  </li>
+                  <li>When a change can&#39;t be saved, NOCT says so and every control goes back to what is stored.</li>
+                  <li>
+                    Pasted flags are checked before they&#39;re saved, and your text stays in the box if one is wrong.
+                  </li>
+                  <li>Fast Flags says which flags Roblox didn&#39;t read at the last launch.</li>
+                  <li>A launch that fails while you&#39;re on another page shows a message.</li>
+                  <li>Holding an arrow key on a slider no longer skips back.</li>
+                  <li>The season&#39;s background comes back after you switch themes or seasons and return.</li>
+                  <li>You can record a shader hotkey that NOCT also uses as a shortcut, such as Ctrl+4.</li>
+                  <li>Settings lists every backup, not only the newest 12.</li>
+                  <li>The Performance chart leaves a gap where nothing was measured.</li>
+                  <li>Settings and Customize fit the smallest window at every interface size.</li>
+                  <li>The recent log in Settings shows even when two lines are the same.</li>
+                  <li>The privacy page names the folders NOCT really uses.</li>
                 </ul>
               </details>
               <details>
                 <summary>Check your download</summary>
-                <p>SHA-256 of each file, released 2026-12-20:</p>
+                <p>SHA-256 of each file, released 2026-12-22:</p>
                 <dl class="sums">
                   <div>
-                    <dt>NOCT_0.4.1_x64-setup.exe</dt>
-                    <dd><code>e66fd3f225999374ecd527f2ea3c6ff460b369ba4fcc432d9081269efd0541ca</code></dd>
+                    <dt>NOCT_0.5.0_x64-setup.exe</dt>
+                    <dd><code>a4c347bd067b1899ddb3b41a1f9458ec95b94a52a76fa91aac7ef299cbd5d158</code></dd>
                   </div>
                   <div>
-                    <dt>NOCT_0.4.1_x64-portable.zip</dt>
-                    <dd><code>c2aadcdbba2a42c5841886b9f7c1b7d29a11515cd33d54fe437c8ac106fed0d2</code></dd>
+                    <dt>NOCT_0.5.0_x64-portable.zip</dt>
+                    <dd><code>2c0878824247e15bb7ee28778ebb71069d5071c61a027c05158ac0dd4ddabca1</code></dd>
                   </div>
                   <div>
-                    <dt>NOCT_0.4.1_universal.dmg</dt>
-                    <dd><code>f5054a095a1cff151b16e1f8572fd459173dad7ac2b93bd76f2a9877a0e5a967</code></dd>
+                    <dt>NOCT_0.5.0_universal.dmg</dt>
+                    <dd><code>deb1ac0846f91017bcc26d2571f58766b5d9f4bede5e4accf520c739b3f372cc</code></dd>
                   </div>
                 </dl>
               </details>
