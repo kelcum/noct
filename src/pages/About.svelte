@@ -37,8 +37,10 @@
     <p class="muted">Version {app.boot?.version}{app.boot?.portable ? ' · portable' : ''}</p>
   </div>
   <div class="links">
-    <Button icon={Globe} onclick={() => api.openUrl(SITE)}>Website</Button>
-    <Button variant="ghost" icon={MessageCircle} onclick={() => api.openUrl(CONTACT)}>Contact</Button>
+    <Button icon={Globe} onclick={() => app.attempt(() => api.openUrl(SITE))}>Website</Button>
+    <Button variant="ghost" icon={MessageCircle} onclick={() => app.attempt(() => api.openUrl(CONTACT))}>
+      Contact
+    </Button>
   </div>
 </section>
 
@@ -61,7 +63,8 @@
       <li>Never reads Roblox cookies, tokens or passwords.</li>
       <li>
         Talks to <span class="mono">clientsettingscdn.roblox.com</span> (Roblox's public version and flag values),
-        Roblox's public game APIs (game names and icons) and <span class="mono">xan.gripe</span> (update checks). All anonymous.
+        Roblox's public game APIs (game names, icons and pictures) and <span class="mono">xan.gripe</span> (update checks).
+        All anonymous.
       </li>
       <li>
         Only for features you turn on: RoValra's public server list (server picking and server cities) and cloud
@@ -76,7 +79,7 @@
     <ul class="credits">
       {#each credits as c (c.name)}
         <li>
-          <button class="credit" onclick={() => api.openUrl(c.url)}>
+          <button class="credit" onclick={() => app.attempt(() => api.openUrl(c.url))}>
             <span class="cn">{c.name}</span> <span class="faint">{c.what} · {c.license}</span>
             <ExternalLink size={12} aria-hidden="true" />
           </button>

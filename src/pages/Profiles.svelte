@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Copy, Download, Pencil, Plus, RotateCcw, Star, Trash, Upload, Check } from '@lucide/svelte';
   import { open, save } from '@tauri-apps/plugin-dialog';
+  import { tick } from 'svelte';
   import FpsCapPicker from '../components/profiles/FpsCapPicker.svelte';
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
@@ -26,6 +27,14 @@
   let newName = $state('');
   let confirmDelete = $state<Profile | null>(null);
   let confirmOpen = $state(false);
+  let grid = $state<HTMLElement | null>(null);
+
+  async function focusCard(i: number) {
+    await tick();
+    if (document.activeElement !== document.body) return;
+    const card = grid?.children[i];
+    (card?.querySelector('button') ?? (card as HTMLElement | undefined))?.focus();
+  }
 
   function edit(p: Profile) {
     editing = p;
@@ -42,18 +51,29 @@
       priority: Priority;
       affinity: number | null;
     }>,
+    id = editing?.id,
   ) {
-    if (!editing) return;
-    const store = await app.attempt(() => api.profilesUpdate(editing!.id, p));
+    if (!id) return;
+    const store = await app.attempt(() => api.profilesUpdate(id, p));
     if (store) {
       app.setProfiles(store);
-      editing = store.profiles.find((x) => x.id === editing!.id) ?? null;
+      if (editing?.id === id) editing = store.profiles.find((x) => x.id === id) ?? null;
+    } else if (editing?.id === id) {
+      editing = { ...editing };
     }
+    return !!store;
   }
 
   async function saveText() {
     if (!editing) return;
-    if (name.trim() !== editing.name || description !== editing.description) await patch({ name, description });
+    if (name.trim() === editing.name && description === editing.description) return;
+    if (!(await patch({ name, description })) && editing) name = editing.name;
+  }
+
+  async function use(p: Profile, i: number) {
+    const store = await app.attempt(() => api.profilesSetActive(p.id));
+    app.setProfiles(store);
+    if (store) focusCard(i);
   }
 
   async function exportProfile(p: Profile) {
@@ -80,8 +100,12 @@
     }
   }
 
+  let making = false;
   async function create() {
+    if (making) return;
+    making = true;
     const store = await app.attempt(() => api.profilesCreate(newName));
+    making = false;
     if (store) {
       app.setProfiles(store);
       creating = false;
@@ -94,20 +118,30 @@
   async function remove() {
     if (!confirmDelete) return;
     const id = confirmDelete.id;
+    const i = app.profiles.profiles.findIndex((p) => p.id === id);
     confirmOpen = false;
-    app.setProfiles(await app.attempt(() => api.profilesDelete(id), 'Profile deleted'));
+    const store = await app.attempt(() => api.profilesDelete(id), 'Profile deleted');
+    app.setProfiles(store);
+    if (store) focusCard(i);
   }
 
+  let cores: Promise<unknown> = Promise.resolve();
   function toggleCore(i: number) {
-    if (!editing) return;
+    const id = editing?.id;
+    cores = cores.then(() => flipCore(i, id));
+  }
+
+  async function flipCore(i: number, id: string | undefined) {
+    const target = app.profiles.profiles.find((p) => p.id === id);
+    if (!target) return;
     const all = (1n << BigInt(Math.min(cpuCount, 64))) - 1n;
-    const current = editing.affinity == null ? all : BigInt(editing.affinity);
+    const current = target.affinity == null ? all : BigInt(target.affinity);
     const next = current ^ (1n << BigInt(i));
     if (next === 0n) {
       app.toast('Roblox needs at least one processor.', 'warn');
       return;
     }
-    patch({ affinity: next === all ? null : Number(next) });
+    await patch({ affinity: next === all ? null : Number(next) }, id);
   }
 
   function coreOn(i: number) {
@@ -135,8 +169,8 @@
   </div>
 </header>
 
-<div class="grid">
-  {#each app.profiles.profiles as p (p.id)}
+<div class="grid" bind:this={grid}>
+  {#each app.profiles.profiles as p, i (p.id)}
     {@const active = p.id === app.profiles.active}
     {@const isDefault = p.id === app.profiles.default}
     {@const n = Object.keys(p.flags).length}
@@ -156,13 +190,7 @@
       </div>
       <div class="actions">
         {#if !active}
-          <Button
-            size="sm"
-            icon={Check}
-            onclick={() => app.attempt(() => api.profilesSetActive(p.id)).then((s) => app.setProfiles(s))}
-          >
-            Use
-          </Button>
+          <Button size="sm" icon={Check} onclick={() => use(p, i)}>Use</Button>
         {/if}
         <Button size="sm" icon={Pencil} onclick={() => edit(p)}>Edit</Button>
         <span class="spacer"></span>
@@ -220,9 +248,14 @@
   <input
     class="text"
     placeholder="Profile name"
+    aria-label="Profile name"
     bind:value={newName}
     maxlength="40"
-    onkeydown={(e) => e.key === 'Enter' && newName.trim() && create()}
+    onkeydown={(e) => {
+      if (e.key !== 'Enter') return;
+      e.preventDefault();
+      if (newName.trim()) create();
+    }}
   />
   {#snippet actions()}
     <Button variant="ghost" onclick={() => (creating = false)}>Cancel</Button>
@@ -245,10 +278,16 @@
   {#if editing}
     <div class="editor">
       <Field label="Name" stacked>
-        <input class="text" bind:value={name} maxlength="40" onblur={saveText} />
+        <input class="text" aria-label="Profile name" bind:value={name} maxlength="40" onblur={saveText} />
       </Field>
       <Field label="Description" stacked>
-        <textarea class="text" rows="2" bind:value={description} maxlength="400" onblur={saveText}></textarea>
+        <textarea
+          class="text"
+          rows="2"
+          aria-label="Description"
+          bind:value={description}
+          maxlength="400"
+          onblur={saveText}></textarea>
       </Field>
       <Field label="Frame-rate limit" stacked>
         <FpsCapPicker value={editing.fpsCap} {displayHz} onchange={(c) => patch({ fpsCap: c })} />
@@ -321,10 +360,7 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-4);
-    margin: var(--space-2) 0 var(--space-6);
-  }
-  h1 {
-    font-size: var(--text-2xl);
+    margin: var(--space-1) 0 var(--space-6);
   }
   .lede {
     margin-top: var(--space-2);
@@ -357,7 +393,15 @@
     align-items: center;
     gap: 8px;
   }
+  .top h3 {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .top :global(.badge) {
+    flex: none;
+  }
   .desc {
+    overflow-wrap: anywhere;
     color: var(--text-2);
     font-size: var(--text-sm);
     min-height: 3.6em;

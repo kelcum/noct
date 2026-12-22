@@ -3,6 +3,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { markBody, markSvg, detailFor, trayTemplateSvg, wordmarkSvg } from './mark.mjs';
+import { socialSvg } from '../site/scenery.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const fontsDir = join(root, 'assets/fonts');
@@ -177,7 +178,8 @@ function main() {
   writeFileSync(out(`${site}/favicon.svg`), markSvg({ detail: 'medium', container: 'squircle' }));
   writeFileSync(out(`${site}/favicon-32.png`), png(markSvg({ detail: 'small', container: 'squircle' }), 32));
   writeFileSync(out(`${site}/apple-touch-icon.png`), png(markSvg({ detail: 'full', container: 'square' }), 180));
-  writeFileSync(out(`${site}/og.png`), social);
+  const wordmark = `<g transform="translate(76 66) scale(.36)">${wordmarkSvg().replace(/<svg[^>]*>|<\/svg>/g, '')}</g>`;
+  writeFileSync(out(`${site}/og.png`), png(socialSvg(wordmark), 1280));
   writeFileSync(out(`${site}/icon.svg`), markSvg({ detail: 'full', container: 'squircle' }));
   writeFileSync(out(`${site}/logo.svg`), markSvg({ detail: 'full', container: 'circle' }));
 

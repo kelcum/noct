@@ -45,6 +45,9 @@
     gap: var(--space-3);
     margin-bottom: var(--space-3);
   }
+  header:not(:has(.sub)) {
+    align-items: center;
+  }
   .ico {
     display: grid;
     place-items: center;

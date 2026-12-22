@@ -1,6 +1,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte';
   import { fade, scale } from 'svelte/transition';
+  import { ms } from '../../lib/motion';
 
   interface Props {
     open: boolean;
@@ -13,6 +14,7 @@
   }
   let { open = $bindable(), title, description, width = 460, onclose, children, actions }: Props = $props();
 
+  const uid = $props.id();
   let panel = $state<HTMLDivElement | null>(null);
   let lastFocus: Element | null = null;
 
@@ -28,7 +30,7 @@
         const first = panel?.querySelector<HTMLElement>(
           'button:not([disabled]), input, select, textarea, [tabindex]:not([tabindex="-1"])',
         );
-        first?.focus();
+        first?.focus({ preventScroll: true });
       });
     } else if (lastFocus instanceof HTMLElement) {
       lastFocus.focus();
@@ -36,7 +38,8 @@
   });
 
   function onkeydown(e: KeyboardEvent) {
-    if (!open) return;
+    if (!open || e.defaultPrevented) return;
+    if (panel !== [...document.querySelectorAll('[role="dialog"]')].at(-1)) return;
     if (e.key === 'Escape') {
       e.preventDefault();
       close();
@@ -46,7 +49,10 @@
       if (!items.length) return;
       const first = items[0];
       const last = items[items.length - 1];
-      if (e.shiftKey && document.activeElement === first) {
+      if (!panel.contains(document.activeElement)) {
+        e.preventDefault();
+        (e.shiftKey ? last : first).focus();
+      } else if (e.shiftKey && document.activeElement === first) {
         e.preventDefault();
         last.focus();
       } else if (!e.shiftKey && document.activeElement === last) {
@@ -60,18 +66,18 @@
 <svelte:window {onkeydown} />
 
 {#if open}
-  <div class="scrim" transition:fade={{ duration: 140 }} onclick={close} aria-hidden="true"></div>
+  <div class="scrim" transition:fade={{ duration: ms(140) }} onclick={close} aria-hidden="true"></div>
   <div class="wrap">
     <div
       bind:this={panel}
       class="panel"
       role="dialog"
       aria-modal="true"
-      aria-labelledby="dialog-title"
+      aria-labelledby={uid}
       style:max-width="{width}px"
-      transition:scale={{ duration: 180, start: 0.96 }}
+      transition:scale={{ duration: ms(180), start: 0.96 }}
     >
-      <h2 id="dialog-title">{title}</h2>
+      <h2 id={uid}>{title}</h2>
       {#if description}<p class="desc">{description}</p>{/if}
       {#if children}<div class="body">{@render children()}</div>{/if}
       {#if actions}<div class="actions">{@render actions()}</div>{/if}
@@ -98,9 +104,11 @@
   }
   .panel {
     pointer-events: auto;
+    display: flex;
+    flex-direction: column;
     width: 100%;
-    max-height: calc(100vh - 80px);
-    overflow: auto;
+    max-height: calc(100vh - 48px);
+    overflow: hidden;
     padding: var(--space-6);
     border-radius: var(--radius-xl);
     background: var(--surface-solid);
@@ -109,16 +117,22 @@
   }
   h2 {
     font-size: var(--text-xl);
+    overflow-wrap: anywhere;
   }
   .desc {
     margin-top: var(--space-2);
     color: var(--text-2);
   }
   .body {
-    margin-top: var(--space-4);
+    flex: 0 1 auto;
+    min-height: 0;
+    margin: calc(var(--space-4) - 4px) -6px -4px;
+    padding: 4px 6px;
+    overflow-y: auto;
   }
   .actions {
     display: flex;
+    flex: none;
     justify-content: flex-end;
     gap: var(--space-2);
     margin-top: var(--space-6);

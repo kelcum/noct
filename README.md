@@ -10,13 +10,13 @@ A fast, private Roblox launcher for Windows and macOS.</p>
   <a href="SECURITY.md">Security</a>
 </p>
 
-<p align="center"><img src="docs/screenshots/home.png" alt="NOCT's home screen while playing: Restart and rejoin, the lowest-ping server choice and a Now playing card" width="860"></p>
+<p align="center"><img src="docs/screenshots/home.png" alt="NOCT's Home page: the game being played as a big picture, four recent games beside it and a box to join any game" width="860"></p>
 
 ---
 
-## What changed in 0.4.0
+## What changed in 0.5.0
 
-NOCT is the new name for Vesper. Update in place to keep your profiles, settings, backups and customizations. The tray icon lights up while Roblox runs and shows a dot when an update is ready. Customize adds three reticle cursors and a Night vision shader for Windows.
+A new look. Your recent games open up as big pictures you can flip through, with play, rejoin and copy link on each one. Pages are along the top, and a bar at the bottom shows Roblox, live numbers and the last flag check on every page. Recap adds up your hours, top games and streak, and the window dresses up for Halloween, Christmas and New Year's.
 
 ## Why NOCT
 
@@ -41,7 +41,7 @@ can't measure something.
   you back in the same server. While Roblox runs, NOCT can stay, minimize, hide in the tray or
   leave the taskbar and tray completely.
 - **Older Roblox versions**: pick a version from one to several releases back
-  on Home. It's downloaded from Roblox (on a Mac, checked against Apple's
+  from the bar at the bottom. It's downloaded from Roblox (on a Mac, checked against Apple's
   signature), kept in NOCT's own folder and launched from NOCT, so your
   normal Roblox install isn't changed and you can go back any time. Roblox only
   lets recent versions join games, so NOCT tells you when one is too old
@@ -52,6 +52,12 @@ can't measure something.
   your computer; turn it off or clear it any time. If Roblox closes while
   you're in a game without leaving it first, Home says so and offers to
   rejoin. The tray menu lists your recent games too.
+- **Recap**: your hours, top games and streak for the last 7 days, 30 days or
+  the year, with a picture you can copy or save. Counted while NOCT is open and
+  kept only on your computer.
+- **Seasons and holidays**: the window follows the date with snow, petals,
+  fireflies or leaves, plus bats for Halloween, string lights in Christmas week
+  and fireworks on New Year's Eve. Each can be turned off.
 - **A profile per game**: pick a profile for a game from Recent or Now playing,
   and NOCT launches that game with it while your active profile stays put.
 - **Server picking**: join the lowest-ping server, or one in a region or city
@@ -92,15 +98,19 @@ can't measure something.
     <td><img src="docs/screenshots/profiles.png" alt="Profiles page with the five built-in profiles"></td>
   </tr>
   <tr>
+    <td><img src="docs/screenshots/recap.png" alt="Recap with hours played in 7 days, a bar for each day and the most played games"></td>
+    <td><img src="docs/screenshots/recent.png" alt="Recent page with big pictures of the last games and a list of earlier servers"></td>
+  </tr>
+  <tr>
     <td><img src="docs/screenshots/customize.png" alt="Customize page with the Scope reticle cursor and Dusk emote wheel"></td>
     <td><img src="docs/screenshots/performance.png" alt="Performance page with live Roblox CPU, memory and GPU use"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/recent.png" alt="Recent games page with the game being played and earlier servers"></td>
-    <td><img src="docs/screenshots/shaders.png" alt="Shaders section with the Cinematic look and its sliders"></td>
+    <td><img src="docs/screenshots/sky.png" alt="Sky on the Customize page with the Sunset sky"></td>
+    <td><img src="docs/screenshots/shaders.png" alt="Shaders on the Customize page with a live preview and sliders"></td>
   </tr>
   <tr>
-    <td><img src="docs/screenshots/sky.png" alt="Sky card with the Sunset sky and the font card"></td>
+    <td><img src="docs/screenshots/settings.png" alt="Settings, with one section open at a time"></td>
     <td><img src="docs/screenshots/servers.png" alt="Server settings with the ping to every Roblox region"></td>
   </tr>
 </table>
@@ -146,9 +156,9 @@ setting. Tick "Delete the application data" to remove NOCT's settings too.
 
 ## Using NOCT
 
-Pick a profile on **Home** and press **Launch Roblox**. Paste a game link first
-to join that game. After Roblox starts, the **Last check** card shows what
-Roblox accepted.
+Pick a profile on **Home** and press **Launch Roblox**, or press **Play** on one
+of your recent games. Paste a game link first to join that game. After Roblox
+starts, the bar at the bottom shows what Roblox accepted.
 
 The Microsoft Store edition of Roblox can't be used: its files are sealed, so
 no launcher can start or tune it.
@@ -181,8 +191,7 @@ sources. NOCT doesn't claim any of them makes Roblox faster on your PC.
 
 ### Performance
 
-The Performance page samples only while it, or the Home summary, is on screen.
-NOCT reads process numbers through Windows APIs (and on macOS, `libproc`)
+NOCT samples only while its window is visible. It reads process numbers through Windows APIs (and on macOS, `libproc`)
 that don't open a handle to Roblox, which matters because Roblox's anti-cheat
 reacts to tools that do.
 
@@ -212,10 +221,12 @@ until then, releases are unsigned.
 - NOCT never reads Roblox cookies, auth tickets, passwords or tokens.
 - It contacts `clientsettingscdn.roblox.com` (Roblox's public version and flag
   values) and `xan.gripe` (update checks). Both requests are anonymous.
+- For the games you play it asks Roblox's public game APIs for the name, icon and
+  picture. Only the game's public ID is sent.
 - On a Mac, when a customized Roblox file isn't Roblox's own, NOCT reads
   Roblox's own copy of that file from Roblox's public download
   (`setup.rbxcdn.com`), also anonymously.
-- When you open the version picker on Home, NOCT reads the list of past Roblox
+- When you open the version picker, NOCT reads the list of past Roblox
   versions from a public GitHub project (`api.github.com` and
   `raw.githubusercontent.com`) and checks them on `setup.rbxcdn.com`. If you pick
   one, it's downloaded from `setup.rbxcdn.com`. All of this is anonymous.
@@ -255,7 +266,8 @@ no secrets and no Windows user name. Never post cookies, tokens or passwords.
 ## License and credits
 
 NOCT is released under the [MIT License](LICENSE). The Geist typefaces are
-licensed under the SIL Open Font License 1.1.
+licensed under the SIL Open Font License 1.1 (see
+[third-party notices](THIRD-PARTY-NOTICES.md)).
 
 Built with Tauri, Svelte, Lucide icons and Geist. Flag descriptions cite
 Roblox's announcement and the public presets of Bloxstrap and Fishstrap; no

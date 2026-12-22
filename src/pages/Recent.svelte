@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onMount, untrack } from 'svelte';
   import {
     Copy,
     ExternalLink,
@@ -20,20 +21,32 @@
   import Dialog from '../components/ui/Dialog.svelte';
   import Field from '../components/ui/Field.svelte';
   import Menu from '../components/ui/Menu.svelte';
+  import Segmented from '../components/ui/Segmented.svelte';
+  import Shelf from '../components/ui/Shelf.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import GameIcon from '../components/games/GameIcon.svelte';
   import GameProfile from '../components/games/GameProfile.svelte';
-  import NowPlaying from '../components/games/NowPlaying.svelte';
+  import GamePanel from '../components/games/GamePanel.svelte';
+  import Recap from '../components/games/Recap.svelte';
   import { api } from '../lib/api';
   import { duration, relativeTime, serverKindLabel } from '../lib/format';
-  import { matchesQuery, profileForGame, totalsByGame } from '../lib/games';
+  import { art } from '../lib/art.svelte';
+  import { matchesQuery, profileForGame, recentGames, tileId, totalsByGame } from '../lib/games';
+  import { sceneForGame } from '../lib/scenes';
   import { app } from '../lib/store.svelte';
   import type { Visit } from '../lib/types';
 
   const games = $derived(app.settings.games);
-  const busy = $derived(['preparing', 'starting', 'updating'].includes(app.launch.state));
+  const busy = $derived(app.launching);
+  let clock = $state(new Date());
+  onMount(() => {
+    const t = setInterval(() => (clock = new Date()), 30_000);
+    return () => clearInterval(t);
+  });
+
   let confirmClear = $state(false);
   let query = $state('');
+  let view = $state<'games' | 'recap'>(import.meta.env.DEV && location.search.includes('recap') ? 'recap' : 'games');
   let profileTarget = $state<{ placeId: number; universeId: number | null; name: string | null } | null>(null);
   let profileOpen = $state(false);
 
@@ -42,7 +55,7 @@
 
   const groups = $derived.by(() => {
     const out: { label: string; visits: Visit[] }[] = [];
-    const today = new Date();
+    const today = clock;
     const dayKey = (d: Date) => d.toDateString();
     const yesterday = new Date(today.getTime() - 86400000);
     for (const v of shown) {
@@ -65,6 +78,36 @@
     return out;
   });
 
+  const current = $derived(
+    !query.trim() || shown.some((v) => v.jobId === app.nowPlaying?.jobId) ? app.nowPlaying : null,
+  );
+  const recent = $derived(recentGames(shown, current, 6));
+  let picked = $state<string | null>(
+    untrack(() => {
+      const now = recent.find((g) => g.now);
+      return now ? tileId(now, recent) : null;
+    }),
+  );
+  $effect(() => art.want(recent.map((g) => g.universeId)));
+  const tiles = $derived(
+    recent.map((g) => ({
+      id: tileId(g, recent),
+      label: g.name ?? `Place ${g.placeId}`,
+      note: g.now ? 'Playing' : relativeTime(g.at, clock),
+      image: art.of(g.universeId),
+      fallback: sceneForGame(g.universeId ?? g.placeId),
+      live: !!g.now,
+      game: g,
+    })),
+  );
+
+  const selected = $derived(tiles.some((t) => t.id === picked) ? (picked as string) : (tiles[0]?.id ?? ''));
+
+  function play(input: string | null, game: { placeId: number; universeId: number | null }) {
+    void app.start(input, { placeId: game.placeId, universeId: game.universeId });
+    app.go('home');
+  }
+
   const mostPlayed = $derived(totalsByGame(app.history.visits).slice(0, 5));
 
   const joinUrl = (v: Visit) =>
@@ -74,12 +117,6 @@
     const id = profileForGame(app.settings, v.placeId, v.universeId);
     return id ? (app.profiles.profiles.find((p) => p.id === id)?.name ?? null) : null;
   };
-
-  async function launch(input: string) {
-    if (app.robloxRunning) await app.attempt(() => api.robloxRestart(input, false));
-    else await app.attempt(() => api.robloxLaunch(input));
-    app.go('home');
-  }
 
   async function copy(v: Visit) {
     const url = joinUrl(v);
@@ -109,7 +146,10 @@
 
   async function clear() {
     const h = await app.attempt(() => api.historyClear(), 'Recent games cleared');
-    if (h) app.history = h;
+    if (h) {
+      app.history = h;
+      query = '';
+    }
     confirmClear = false;
   }
 
@@ -120,201 +160,225 @@
 
 <header class="head">
   <div>
-    <h1>Recent games</h1>
+    <h1>Recent</h1>
   </div>
+  <Segmented
+    label="View"
+    bind:value={view}
+    options={[
+      { value: 'games', label: 'Games' },
+      { value: 'recap', label: 'Recap' },
+    ]}
+  />
   <div class="tools">
-    {#if app.history.visits.length > 3}
+    {#if view === 'games' && (app.history.visits.length > 3 || query)}
       <label class="search">
         <Search size={14} aria-hidden="true" />
         <input type="search" placeholder="Search games" aria-label="Search recent games" bind:value={query} />
       </label>
     {/if}
-    {#if app.history.visits.length}
+    {#if view === 'games' && app.history.visits.length}
       <Button variant="ghost" icon={Trash} onclick={() => (confirmClear = true)}>Clear history</Button>
     {/if}
   </div>
 </header>
 
-{#if app.nowPlaying}
-  <div class="current"><NowPlaying now={app.nowPlaying} /></div>
-{/if}
-
-<div class="layout">
-  <div class="list">
-    {#if !games.history}
-      <Card>
-        <div class="empty">
-          <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h3>History is off</h3>
-          <p>Turn it on to keep a list of the games and servers you play, on this PC only.</p>
-          <Button variant="primary" onclick={() => app.saveSettings({ games: { history: true } })}>
-            Keep a history
-          </Button>
-        </div>
-      </Card>
-    {:else if !app.history.visits.length}
-      <Card>
-        <div class="empty">
-          <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h3>Nothing here yet</h3>
-          <p>
-            Games you play show up here with the server you were in, wherever you start them from (NOCT, the Roblox app
-            or the website).
-          </p>
-        </div>
-      </Card>
-    {:else if !shown.length}
-      <Card>
-        <div class="empty">
-          <Search size={28} strokeWidth={1.5} aria-hidden="true" />
-          <h3>No matches</h3>
-          <p>Nothing in your recent games matches “{query}”.</p>
-        </div>
-      </Card>
-    {/if}
-
-    {#snippet row(v: Visit)}
-      {@const url = joinUrl(v)}
-      {@const kind = serverKindLabel(v.kind)}
-      {@const assigned = profileName(v)}
-      <li class="visit glass" class:pinned={v.pinned}>
-        <GameIcon url={v.iconUrl} size={52} />
-        <div class="info">
-          <div class="title">
-            <span class="name" title={v.name ?? ''}>{v.name ?? `Place ${v.placeId}`}</span>
-            {#if isCurrent(v)}<Badge tone="ok" dot>Playing</Badge>{/if}
-            {#if assigned}<Badge tone="info" title="Launches with this profile">
-                <Layers size={11} aria-hidden="true" />
-                {assigned}
-              </Badge>{/if}
-          </div>
-          <div class="meta">
-            {#if v.creator}<span>by {v.creator}</span>{/if}
-            <span title={new Date(v.joinedAt).toLocaleString()}>{relativeTime(v.joinedAt)}</span>
-            {#if playedFor(v)}<span>played {playedFor(v)}</span>{/if}
-            {#if v.location}<Badge><MapPin size={11} aria-hidden="true" /> {v.location}</Badge>{/if}
-            {#if kind}<Badge tone="info">{kind}</Badge>{/if}
-          </div>
-        </div>
-        <div class="actions">
-          {#if url && !isCurrent(v)}
-            <Button
-              size="sm"
-              icon={LogIn}
-              disabled={busy}
-              title="Join this same server, if it's still open"
-              onclick={() => launch(url)}
-            >
-              Join server
-            </Button>
-          {/if}
-          <Button
-            size="sm"
-            variant="ghost"
-            icon={Play}
-            disabled={busy}
-            title="Play this game in any server"
-            onclick={() => launch(String(v.placeId))}
-          >
-            Play
-          </Button>
-          <Menu
-            label="More for {v.name ?? `place ${v.placeId}`}"
-            items={[
-              {
-                label: v.pinned ? 'Unpin' : 'Pin to the top',
-                icon: v.pinned ? PinOff : Pin,
-                onselect: () => pin(v),
-              },
-              { label: 'Profile for this game', icon: Layers, onselect: () => chooseProfile(v) },
-              ...(url ? [{ label: 'Copy join link', icon: Copy, onselect: () => copy(v) }] : []),
-              {
-                label: 'Open game page',
-                icon: ExternalLink,
-                onselect: () => api.openUrl(`https://www.roblox.com/games/${v.placeId}`),
-              },
-              { label: 'Remove from history', icon: X, danger: true, onselect: () => remove(v) },
-            ]}
+{#if view === 'recap'}
+  <Recap />
+{:else}
+  {#if tiles.length}
+    <div class="shelf-wrap">
+      <Shelf items={tiles} value={selected} label="Recent games" stage onchange={(id) => (picked = id)}>
+        {#snippet panel(tile)}
+          <GamePanel
+            game={tile.game}
+            {busy}
+            compact
+            onplay={(input) => play(input, tile.game)}
+            onprofile={chooseProfile}
           />
-        </div>
-      </li>
-    {/snippet}
+        {/snippet}
+      </Shelf>
+    </div>
+  {/if}
 
-    {#if pinnedVisits.length}
-      <section class="day">
-        <h2>Pinned</h2>
-        <ul role="list">
-          {#each pinnedVisits as v (v.jobId)}
-            {@render row(v)}
-          {/each}
-        </ul>
-      </section>
-    {/if}
+  <div class="layout">
+    <div class="list">
+      {#if !games.history}
+        <Card>
+          <div class="empty">
+            <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
+            <h3>History is off</h3>
+            <p>Turn it on to keep a list of the games and servers you play, on this PC only.</p>
+            <Button variant="primary" onclick={() => app.saveSettings({ games: { history: true } })}>
+              Keep a history
+            </Button>
+          </div>
+        </Card>
+      {:else if !app.history.visits.length}
+        <Card>
+          <div class="empty">
+            <HistoryIcon size={28} strokeWidth={1.5} aria-hidden="true" />
+            <h3>Nothing here yet</h3>
+            <p>
+              Games you play show up here with the server you were in, wherever you start them from (NOCT, the Roblox
+              app or the website).
+            </p>
+          </div>
+        </Card>
+      {:else if !shown.length}
+        <Card>
+          <div class="empty">
+            <Search size={28} strokeWidth={1.5} aria-hidden="true" />
+            <h3>No matches</h3>
+            <p>Nothing in your recent games matches “{query}”.</p>
+          </div>
+        </Card>
+      {/if}
 
-    {#each groups as g (g.label)}
-      <section class="day">
-        <h2>{g.label}</h2>
-        <ul role="list">
-          {#each g.visits as v (v.jobId)}
-            {@render row(v)}
-          {/each}
-        </ul>
-      </section>
-    {/each}
-  </div>
-
-  <aside>
-    {#if mostPlayed.length}
-      <Card title="Most played" subtitle="From the visits kept here">
-        <ol class="most">
-          {#each mostPlayed as g, i (g.key)}
-            <li>
-              <span class="rank">{i + 1}</span>
-              <GameIcon url={g.iconUrl} size={34} />
-              <div class="most-info">
-                <span class="most-name" title={g.name ?? ''}>{g.name ?? `Place ${g.placeId}`}</span>
-                <span class="faint">{duration(g.totalMs)} · {g.visits} visit{g.visits === 1 ? '' : 's'}</span>
-              </div>
+      {#snippet row(v: Visit)}
+        {@const url = joinUrl(v)}
+        {@const kind = serverKindLabel(v.kind)}
+        {@const assigned = profileName(v)}
+        <li class="visit glass" class:pinned={v.pinned}>
+          <GameIcon url={v.iconUrl} size={52} />
+          <div class="info">
+            <div class="title">
+              <span class="name" title={v.name ?? ''}>{v.name ?? `Place ${v.placeId}`}</span>
+              {#if isCurrent(v)}<Badge tone="ok" dot>Playing</Badge>{/if}
+              {#if assigned}<Badge tone="info" title="Launches with this profile">
+                  <Layers size={11} aria-hidden="true" />
+                  {assigned}
+                </Badge>{/if}
+            </div>
+            <div class="meta">
+              {#if v.creator}<span>by {v.creator}</span>{/if}
+              <span title={new Date(v.joinedAt).toLocaleString()}>{relativeTime(v.joinedAt, clock)}</span>
+              {#if playedFor(v)}<span>played {playedFor(v)}</span>{/if}
+              {#if v.location}<Badge><MapPin size={11} aria-hidden="true" /> {v.location}</Badge>{/if}
+              {#if kind}<Badge tone="info">{kind}</Badge>{/if}
+            </div>
+          </div>
+          <div class="actions">
+            {#if url && !isCurrent(v)}
               <Button
                 size="sm"
-                variant="ghost"
-                icon={Play}
-                label="Play"
-                title="Play this game"
-                disabled={busy}
-                onclick={() => launch(String(g.placeId))}
-              />
-            </li>
-          {/each}
-        </ol>
-        <p class="note"><Trophy size={12} aria-hidden="true" /> Time counts from joining a server to leaving it.</p>
-      </Card>
-    {/if}
-    <Card title="History">
-      <Field label="Keep a history" hint="Saved on this PC only. Nothing is uploaded.">
-        <Toggle
-          label="Keep a history"
-          checked={games.history}
-          onchange={(v) => app.saveSettings({ games: { history: v } })}
-        />
-      </Field>
-      <Field
-        label="Show server locations"
-        hint="Asks RoValra's public database which city a server is in. Only the server's address is sent."
-      >
-        <Toggle
+                icon={LogIn}
+                disabled={busy || !app.install}
+                title="Join this same server, if it's still open"
+                onclick={() => play(url, v)}
+              >
+                Join server
+              </Button>
+            {/if}
+            <Button
+              size="sm"
+              variant="ghost"
+              icon={Play}
+              disabled={busy || !app.install}
+              title="Play this game in any server"
+              onclick={() => play(String(v.placeId), v)}
+            >
+              Play
+            </Button>
+            <Menu
+              label="More for {v.name ?? `place ${v.placeId}`}"
+              items={[
+                {
+                  label: v.pinned ? 'Unpin' : 'Pin to the top',
+                  icon: v.pinned ? PinOff : Pin,
+                  onselect: () => pin(v),
+                },
+                { label: 'Profile for this game', icon: Layers, onselect: () => chooseProfile(v) },
+                ...(url ? [{ label: 'Copy join link', icon: Copy, onselect: () => copy(v) }] : []),
+                {
+                  label: 'Open game page',
+                  icon: ExternalLink,
+                  onselect: () => app.attempt(() => api.openUrl(`https://www.roblox.com/games/${v.placeId}`)),
+                },
+                { label: 'Remove from history', icon: X, danger: true, onselect: () => remove(v) },
+              ]}
+            />
+          </div>
+        </li>
+      {/snippet}
+
+      {#if pinnedVisits.length}
+        <section class="day">
+          <h2>Pinned</h2>
+          <ul role="list">
+            {#each pinnedVisits as v (v.jobId)}
+              {@render row(v)}
+            {/each}
+          </ul>
+        </section>
+      {/if}
+
+      {#each groups as g (g.label)}
+        <section class="day">
+          <h2>{g.label}</h2>
+          <ul role="list">
+            {#each g.visits as v (v.jobId)}
+              {@render row(v)}
+            {/each}
+          </ul>
+        </section>
+      {/each}
+    </div>
+
+    <aside>
+      {#if mostPlayed.length}
+        <Card title="Most played" subtitle="From the visits kept here">
+          <ol class="most">
+            {#each mostPlayed as g, i (g.key)}
+              <li>
+                <span class="rank">{i + 1}</span>
+                <GameIcon url={g.iconUrl} size={34} />
+                <div class="most-info">
+                  <span class="most-name" title={g.name ?? ''}>{g.name ?? `Place ${g.placeId}`}</span>
+                  <span class="faint">{duration(g.totalMs)} · {g.visits} visit{g.visits === 1 ? '' : 's'}</span>
+                </div>
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  icon={Play}
+                  label="Play"
+                  title="Play this game"
+                  disabled={busy || !app.install}
+                  onclick={() => play(String(g.placeId), g)}
+                />
+              </li>
+            {/each}
+          </ol>
+          <p class="note"><Trophy size={12} aria-hidden="true" /> Time counts from joining a server to leaving it.</p>
+        </Card>
+      {/if}
+      <Card title="History">
+        <Field label="Keep a history" hint="Saved on this PC only. Nothing is uploaded.">
+          <Toggle
+            label="Keep a history"
+            checked={games.history}
+            onchange={(v) => app.saveSettings({ games: { history: v } })}
+          />
+        </Field>
+        <Field
           label="Show server locations"
-          checked={games.locateServers}
-          onchange={(v) => app.saveSettings({ games: { locateServers: v } })}
-        />
-      </Field>
-      <p class="note">
-        Servers close when everyone leaves, so an old “Join server” link may land you in a new server instead. Joining
-        from here goes through NOCT, so your profile and customizations apply.
-      </p>
-    </Card>
-  </aside>
-</div>
+          hint="Asks RoValra's public database which city a server is in. Only the server's address is sent."
+        >
+          <Toggle
+            label="Show server locations"
+            checked={games.locateServers}
+            onchange={(v) => app.saveSettings({ games: { locateServers: v } })}
+          />
+        </Field>
+        <p class="note">
+          Servers close when everyone leaves, so an old “Join server” link may land you in a new server instead. Joining
+          from here goes through NOCT, so your profile and customizations apply.
+        </p>
+      </Card>
+    </aside>
+  </div>
+{/if}
 
 {#if profileTarget}
   <GameProfile
@@ -328,7 +392,9 @@
 <Dialog
   bind:open={confirmClear}
   title="Clear recent games?"
-  description="This removes all {app.history.visits.length} entries, pinned ones too. It can't be undone."
+  description="{app.history.visits.length === 1
+    ? 'This removes the one game here'
+    : `This removes all ${app.history.visits.length} entries, pinned ones too,`} and your play time. It can't be undone."
 >
   {#snippet actions()}
     <Button variant="ghost" onclick={() => (confirmClear = false)}>Keep them</Button>
@@ -339,12 +405,13 @@
 <style>
   .head {
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin-bottom: var(--space-5);
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3) var(--space-5);
+    margin: var(--space-1) 0 var(--space-5);
   }
   .tools {
+    margin-left: auto;
     display: flex;
     align-items: center;
     gap: var(--space-2);
@@ -357,7 +424,7 @@
     padding: 0 12px;
     border-radius: var(--radius-md);
     border: 1px solid var(--border);
-    background: var(--surface);
+    background: var(--surface-solid);
     color: var(--text-3);
   }
   .search:focus-within {
@@ -371,20 +438,23 @@
     color: var(--text);
     font: inherit;
     outline: none;
+    box-shadow: none;
   }
-  h1 {
-    margin: 0;
-    font-size: var(--text-2xl);
-    letter-spacing: var(--tracking-tight);
-  }
-  .current {
-    margin-bottom: var(--space-5);
+  .shelf-wrap {
+    display: grid;
+    height: clamp(300px, 50vh, 520px);
+    margin-bottom: var(--space-6);
   }
   .layout {
     display: grid;
     grid-template-columns: minmax(0, 1fr) 300px;
     gap: var(--space-5);
     align-items: start;
+  }
+  @media (max-width: 860px) {
+    .shelf-wrap {
+      height: clamp(340px, 50vh, 520px);
+    }
   }
   @media (max-width: 1080px) {
     .layout {

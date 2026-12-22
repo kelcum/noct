@@ -67,25 +67,41 @@
       .catch(() => (issues = []));
   });
 
-  const rows = $derived(buildRows(catalog, profile?.flags ?? {}, app.boot?.verification.flags ?? {}, issues));
+  const notRead = $derived(app.lastReport?.notRead ?? []);
+  const rows = $derived(buildRows(catalog, profile?.flags ?? {}, app.boot?.verification.flags ?? {}, issues, notRead));
   const visible = $derived(filterRows(rows, query, category, show));
   const counts = $derived(categoryCounts(rows));
   const setCount = $derived(Object.keys(profile?.flags ?? {}).length);
   const problems = $derived(issues.filter((i) => i.severity !== 'info'));
 
-  async function setFlags(flags: FlagSet) {
-    const store = await app.attempt(() => api.profilesUpdate(profile.id, { flags }));
-    app.setProfiles(store);
+  let saving: Promise<unknown> = Promise.resolve();
+
+  function editFlags(edit: (flags: FlagSet) => FlagSet): Promise<boolean> {
+    const id = profile.id;
+    const done = saving.then(async () => {
+      const flags = app.profiles.profiles.find((p) => p.id === id)?.flags ?? {};
+      const store = await app.attempt(() => api.profilesUpdate(id, { flags: edit(flags) }));
+      app.setProfiles(store);
+      return !!store;
+    });
+    saving = done;
+    return done;
   }
 
   function setFlag(name: string, value: string | null) {
-    const next = { ...profile.flags };
-    if (value === null) delete next[name];
-    else next[name] = value;
-    const apis = ['FFlagDebugGraphicsPreferVulkan', 'FFlagDebugGraphicsPreferOpenGL', 'FFlagDebugGraphicsPreferD3D11'];
-    if (value === 'True' && apis.includes(name)) for (const other of apis) if (other !== name) delete next[other];
-    if (name === 'DFIntTextureQualityOverride' && value !== null) next.DFFlagTextureQualityOverrideEnabled = 'True';
-    setFlags(next);
+    return editFlags((flags) => {
+      const next = { ...flags };
+      if (value === null) delete next[name];
+      else next[name] = value;
+      const apis = [
+        'FFlagDebugGraphicsPreferVulkan',
+        'FFlagDebugGraphicsPreferOpenGL',
+        'FFlagDebugGraphicsPreferD3D11',
+      ];
+      if (value === 'True' && apis.includes(name)) for (const other of apis) if (other !== name) delete next[other];
+      if (name === 'DFIntTextureQualityOverride' && value !== null) next.DFFlagTextureQualityOverrideEnabled = 'True';
+      return next;
+    });
   }
 
   function applyFix(issue: Issue) {
@@ -94,18 +110,24 @@
     else setFlag(issue.fix.flag, issue.fix.value);
   }
 
-  function addCustom() {
+  function openAdd() {
+    addError = null;
+    addOpen = true;
+  }
+
+  function openPaste() {
+    pasteError = null;
+    pasteOpen = true;
+  }
+
+  async function addCustom() {
     const name = addName.trim();
     const r = normalizeValue(name, addValue);
-    if (r.error) {
-      addError = r.error;
-      return;
-    }
-    setFlag(name, r.value!);
+    addError = r.error ?? null;
+    if (r.error || !(await setFlag(name, r.value!))) return;
     addOpen = false;
     addName = '';
     addValue = '';
-    addError = null;
   }
 
   async function importJson() {
@@ -119,16 +141,19 @@
     }
   }
 
-  function mergePasted() {
+  async function mergePasted() {
     const r = parseFlagJson(pasteText);
-    if (r.error) {
-      pasteError = r.error;
-      return;
+    pasteError = r.error ?? null;
+    for (const [name, value] of Object.entries(r.flags ?? {})) {
+      const { error } = normalizeValue(name, value);
+      if (error) {
+        pasteError = `${name}: ${error}`;
+        break;
+      }
     }
-    setFlags({ ...profile.flags, ...r.flags });
+    if (pasteError || !(await editFlags((flags) => ({ ...flags, ...r.flags })))) return;
     pasteOpen = false;
     pasteText = '';
-    pasteError = null;
   }
 
   async function exportJson() {
@@ -152,7 +177,7 @@
   function onkeydown(e: KeyboardEvent) {
     if ((isMac ? e.metaKey : e.ctrlKey) && e.key.toLowerCase() === 'f') {
       e.preventDefault();
-      searchEl?.focus();
+      if (!document.querySelector('[role="dialog"]')) searchEl?.focus();
     }
   }
 </script>
@@ -164,7 +189,7 @@
     <h1>Fast Flags</h1>
   </div>
   <div class="row">
-    <span class="faint small">Editing</span>
+    <span class="muted small">Editing</span>
     <Select
       label="Profile to edit"
       value={profileId}
@@ -197,16 +222,29 @@
   </div>
   <div class="row">
     <Button size="sm" variant="ghost" icon={RefreshCw} onclick={refreshPublished}>Refresh values</Button>
-    <Button size="sm" variant="ghost" icon={ExternalLink} onclick={() => api.openUrl(catalog.allowlist.url)}>
+    <Button
+      size="sm"
+      variant="ghost"
+      icon={ExternalLink}
+      onclick={() => app.attempt(() => api.openUrl(catalog.allowlist.url))}
+    >
       Roblox announcement
     </Button>
   </div>
 </section>
 
+{#if notRead.length}
+  <section class="issues glass">
+    <h3>Roblox didn't read {notRead.length} flag{notRead.length === 1 ? '' : 's'} at the last launch</h3>
+    <p class="muted small">Most likely a different Roblox copy was launched. Launch from NOCT to check again.</p>
+    <p class="mono small names">{notRead.join(', ')}</p>
+  </section>
+{/if}
+
 {#if problems.length}
   <section class="issues glass">
     <h3>{problems.length} thing{problems.length === 1 ? '' : 's'} to look at</h3>
-    {#each problems as issue (issue.flag + issue.code)}
+    {#each problems as issue (issue.flag + issue.code + issue.message)}
       <div class="issue {issue.severity}">
         <span class="mono small">{issue.flag}</span>
         <span>{issue.message}</span>
@@ -244,8 +282,8 @@
     ]}
   />
   <span class="spacer"></span>
-  <Button size="sm" icon={Plus} onclick={() => (addOpen = true)}>Custom flag</Button>
-  <Button size="sm" variant="ghost" icon={ClipboardPaste} onclick={() => (pasteOpen = true)}>Paste JSON</Button>
+  <Button size="sm" icon={Plus} onclick={openAdd}>Custom flag</Button>
+  <Button size="sm" variant="ghost" icon={ClipboardPaste} onclick={openPaste}>Paste JSON</Button>
   <Menu
     label="More flag actions"
     items={[
@@ -275,12 +313,20 @@
     </div>
   {:else if visible.length === 0}
     <div class="empty">
-      <h3>Nothing matches</h3>
-      <p class="muted">Try another search or category.</p>
+      {#if query.trim() || category || show === 'all'}
+        <h3>Nothing matches</h3>
+        <p class="muted">Try another search or category.</p>
+      {:else if show === 'issues'}
+        <h3>Nothing needs attention</h3>
+        <p class="muted">No flag in this profile has a problem.</p>
+      {:else}
+        <h3>No flags set</h3>
+        <p class="muted">This profile uses Roblox's defaults.</p>
+      {/if}
     </div>
   {:else}
     {#each visible as row (row.name)}
-      <FlagRow {row} {catalog} published={published?.values[row.name] ?? null} onset={setFlag} />
+      <FlagRow {row} {catalog} published={published?.values[row.name] ?? null} profile={profileId} onset={setFlag} />
     {/each}
   {/if}
 </section>
@@ -328,7 +374,11 @@
       bind:value={addValue}
       spellcheck="false"
       aria-label="Flag value"
-      onkeydown={(e) => e.key === 'Enter' && addCustom()}
+      onkeydown={(e) => {
+        if (e.key !== 'Enter') return;
+        e.preventDefault();
+        if (addName.trim()) addCustom();
+      }}
     />
     {#if addError}<p class="small bad">{addError}</p>{/if}
   </div>
@@ -358,25 +408,33 @@
 </Dialog>
 
 <style>
+  .names {
+    overflow-wrap: anywhere;
+  }
   .head {
     display: flex;
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-4);
-    margin: var(--space-2) 0 var(--space-5);
+    margin: var(--space-1) 0 var(--space-5);
   }
-  h1 {
-    font-size: var(--text-2xl);
+  .head h1 {
+    white-space: nowrap;
+  }
+  .head .row,
+  .head .row :global(.select) {
+    min-width: 0;
   }
   .banner {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-5);
+    gap: var(--space-3) var(--space-5);
     padding: var(--space-4) var(--space-5);
     border-color: color-mix(in srgb, var(--accent) 30%, var(--border));
   }
   .banner-copy {
-    flex: 1;
+    flex: 1 1 360px;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -398,6 +456,10 @@
   }
   .issue.error {
     color: var(--bad);
+  }
+  .issue .mono {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .issue span:nth-child(2) {
     flex: 1;
@@ -422,6 +484,12 @@
     border: 1px solid var(--border);
     background: var(--surface-2);
     color: var(--text-3);
+  }
+  :global(:root[data-custom-bg='on']) :is(.search, .cats button) {
+    background: var(--surface-solid);
+  }
+  :global(:root[data-custom-bg='on']) .cats button.active {
+    background: linear-gradient(var(--surface-3), var(--surface-3)), var(--surface-solid);
   }
   .search:focus-within {
     border-color: var(--accent);
@@ -489,6 +557,7 @@
   }
   .bad {
     color: var(--bad);
+    overflow-wrap: anywhere;
   }
   .form {
     display: flex;

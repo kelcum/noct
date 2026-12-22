@@ -1,6 +1,8 @@
+import { tick } from 'svelte';
 import { emit, listen } from '@tauri-apps/api/event';
 import { api, toProblem } from './api';
 import { applyAppearance } from './appearance';
+import { keyOf } from './games';
 import type {
   Bootstrap,
   BuildIssue,
@@ -11,6 +13,7 @@ import type {
   LaunchReport,
   NowPlaying,
   Player,
+  Playtime,
   ShaderStatus,
   LaunchStatus,
   PerfSample,
@@ -31,7 +34,16 @@ export interface Toast {
   tone: 'ok' | 'info' | 'warn' | 'bad';
 }
 
-const PERF_HISTORY = 120;
+export interface LaunchRequest {
+  input: string | null;
+  back: string | null;
+  game: { placeId: number; universeId: number | null } | null;
+  from: 'panel' | 'join';
+}
+
+const PERF_WINDOW = 120_000;
+const ASKED_WINDOW = 5_000;
+const BUSY = ['preparing', 'starting', 'updating'];
 
 class AppStore {
   ready = $state(false);
@@ -50,6 +62,7 @@ class AppStore {
     overrideProblem: null,
   });
   launch = $state<LaunchStatus>({ state: 'idle' });
+  launched = $state<LaunchRequest | null>(null);
   robloxRunning = $state(false);
   presence = $state<PresenceStatus>({ state: 'disabled' });
   update = $state<UpdateState>({ state: 'idle' });
@@ -58,6 +71,7 @@ class AppStore {
   nowPlaying = $state<NowPlaying | null>(null);
   player = $state<Player | null>(null);
   history = $state<History>({ visits: [] });
+  playtime = $state.raw<Playtime>({ days: {}, games: {} });
   ended = $state<GameEnd | null>(null);
   shaders = $state<ShaderStatus>({ state: 'off' });
   builds = $state<BuildStatus>({ state: 'idle' });
@@ -68,8 +82,13 @@ class AppStore {
   toasts = $state<Toast[]>([]);
   problem = $state<Problem | null>(null);
   closePrompt = $state(false);
+  versionsOpen = $state(false);
+  settled = $state(0);
 
   #toastId = 0;
+  #askedAt = -Infinity;
+  #saving = 0;
+  #saved: Settings | null = null;
 
   get activeProfile(): Profile | undefined {
     return this.profiles.profiles.find((p) => p.id === this.profiles.active);
@@ -92,9 +111,10 @@ class AppStore {
       const b = await api.bootstrap();
       this.applyBoot(b);
       await this.subscribe();
-      const [playing, history, shaders, builds, buildIssue] = await Promise.all([
+      const [playing, history, playtime, shaders, builds, buildIssue] = await Promise.all([
         api.playingGet().catch(() => null),
         api.historyGet().catch(() => null),
+        api.playtimeGet().catch(() => null),
         api.shadersInfo().catch(() => null),
         api.buildsStatus().catch(() => null),
         api.buildsIssue().catch(() => null),
@@ -105,6 +125,7 @@ class AppStore {
         this.ended = playing.ended ?? null;
       }
       if (history) this.history = history;
+      if (playtime) this.playtime = playtime;
       if (shaders) this.shaders = shaders.status;
       if (builds) this.builds = builds;
       this.buildIssue = buildIssue;
@@ -151,21 +172,21 @@ class AppStore {
       listen<LaunchStatus>('launch://status', (e) => this.onLaunch(e.payload)),
       listen<LaunchReport>('launch://verified', (e) => this.onVerified(e.payload)),
       listen<PerfSample>('perf://sample', (e) => {
-        const next = this.perf.length >= PERF_HISTORY ? this.perf.slice(1) : this.perf.slice();
-        next.push(e.payload);
-        this.perf = next;
+        this.perf = [...this.perf.filter((x) => e.payload.at - x.at < PERF_WINDOW), e.payload];
       }),
       listen<PresenceStatus>('discord://status', (e) => (this.presence = e.payload)),
       listen<UpdateState>('update://state', (e) => (this.update = e.payload)),
       listen<ProfileStore>('profiles://changed', (e) => (this.profiles = e.payload)),
       listen<Settings>('settings://changed', (e) => {
-        this.settings = e.payload;
+        if (this.#saving) this.#saved = e.payload;
+        else this.settings = e.payload;
         applyAppearance(e.payload.appearance);
       }),
       listen('app://close-requested', () => this.onCloseRequested()),
       listen<NowPlaying | null>('roblox://activity', (e) => (this.nowPlaying = e.payload)),
       listen<Player | null>('roblox://player', (e) => (this.player = e.payload)),
       listen<History>('history://changed', (e) => (this.history = e.payload)),
+      listen<Playtime>('playtime://changed', (e) => (this.playtime = e.payload)),
       listen<GameEnd | null>('roblox://ended', (e) => this.onEnded(e.payload)),
       listen<ShaderStatus>('shaders://status', (e) => (this.shaders = e.payload)),
       listen<BuildStatus>('builds://status', (e) => this.onBuilds(e.payload)),
@@ -177,13 +198,50 @@ class AppStore {
   onLaunch(s: LaunchStatus) {
     const previous = this.launch.state;
     this.launch = s;
+    if (BUSY.includes(s.state) && !BUSY.includes(previous)) {
+      if (performance.now() - this.#askedAt > ASKED_WINDOW) this.launched = null;
+      this.#askedAt = -Infinity;
+    }
     if (s.state === 'running' && previous !== 'running') this.toast('Roblox is running', 'ok');
+    if (s.state === 'failed' && previous !== 'failed' && this.page !== 'home') {
+      this.toast(`${s.problem.title}. See Home for details.`, 'bad');
+    }
     if (s.state === 'running' || s.state === 'failed') {
       api
         .noticesTake()
         .then((ns) => ns.forEach((n) => this.toast(n, 'info')))
         .catch(() => {});
     }
+  }
+
+  get launching(): boolean {
+    return BUSY.includes(this.launch.state);
+  }
+
+  get asked(): boolean {
+    return this.launching || performance.now() - this.#askedAt < ASKED_WINDOW;
+  }
+
+  get launchedKey(): string | null {
+    const game = this.launched?.game;
+    return game ? keyOf(game, this.history.visits, this.nowPlaying) : null;
+  }
+
+  async start(input: string | null, game: LaunchRequest['game'] = null, from: LaunchRequest['from'] = 'panel') {
+    const now = this.nowPlaying;
+    this.launched = { input, back: now ? (now.joinUrl ?? String(now.placeId)) : null, game, from };
+    this.#askedAt = performance.now();
+    await this.attempt(() => {
+      if (input === null) return api.robloxRestart(null, true);
+      return this.robloxRunning ? api.robloxRestart(input || null, false) : api.robloxLaunch(input);
+    });
+  }
+
+  retryLaunch() {
+    const last = this.launched;
+    if (!last) return;
+    const input = last.input === null && !this.robloxRunning ? (last.back ?? '') : last.input;
+    return this.start(input, last.game, last.from);
   }
 
   onBuilds(s: BuildStatus) {
@@ -209,8 +267,16 @@ class AppStore {
         `Roblox denied ${r.denied.length} flag${r.denied.length === 1 ? '' : 's'}. See Fast Flags for details.`,
         'warn',
       );
+    } else if (r.notRead.length) {
+      this.toast(
+        `Roblox didn't read ${r.notRead.length} flag${r.notRead.length === 1 ? '' : 's'}. See Fast Flags for details.`,
+        'warn',
+      );
     } else if (r.accepted.length) {
-      this.toast(`Roblox accepted all ${r.accepted.length} flag${r.accepted.length === 1 ? '' : 's'}.`, 'ok');
+      this.toast(
+        r.accepted.length === 1 ? 'Roblox accepted your flag.' : `Roblox accepted all ${r.accepted.length} flags.`,
+        'ok',
+      );
     }
   }
 
@@ -221,7 +287,10 @@ class AppStore {
 
   onCloseRequested() {
     if (this.settings.general.trayHintShown) api.appHide();
-    else this.closePrompt = true;
+    else {
+      this.problem = null;
+      this.closePrompt = true;
+    }
   }
 
   go(page: PageId, section: string | null = null) {
@@ -231,7 +300,7 @@ class AppStore {
 
   toast(message: string, tone: Toast['tone'] = 'info') {
     const id = ++this.#toastId;
-    this.toasts = [...this.toasts, { id, message, tone }].slice(-4);
+    this.toasts = [...this.toasts.filter((t) => t.message !== message), { id, message, tone }].slice(-4);
     setTimeout(() => (this.toasts = this.toasts.filter((t) => t.id !== id)), tone === 'bad' ? 7000 : 4200);
   }
 
@@ -242,18 +311,31 @@ class AppStore {
       return r;
     } catch (err) {
       this.problem = toProblem(err);
+      void this.settle();
       return undefined;
     }
   }
 
   async saveSettings(patch: SettingsPatch) {
+    this.#saving += 1;
     const s = await this.attempt(() => api.settingsUpdate(patch));
-    if (s) this.settings = s;
+    if (s) this.#saved = s;
+    this.#saving -= 1;
+    if (this.#saving) return s;
+    this.settings = this.#saved ?? $state.snapshot(this.settings);
+    this.#saved = null;
+    void this.settle();
     return s;
   }
 
+  async settle() {
+    await tick();
+    this.settled += 1;
+  }
+
   setProfiles(store: ProfileStore | undefined) {
-    if (store) this.profiles = store;
+    this.profiles = store ?? $state.snapshot(this.profiles);
+    void this.settle();
   }
 }
 

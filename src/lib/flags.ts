@@ -23,6 +23,7 @@ export interface FlagRow {
   check: FlagCheck | null;
   issues: Issue[];
   custom: boolean;
+  notRead: boolean;
   ignoredReason: string | null;
 }
 
@@ -31,6 +32,7 @@ export function buildRows(
   flags: FlagSet,
   checks: Record<string, FlagCheck>,
   issues: Issue[],
+  notRead: string[] = [],
 ): FlagRow[] {
   const rows: FlagRow[] = catalog.flags.map((info) => ({
     name: info.name,
@@ -39,6 +41,7 @@ export function buildRows(
     check: checks[info.name] ?? null,
     issues: issues.filter((i) => i.flag === info.name),
     custom: false,
+    notRead: notRead.includes(info.name),
     ignoredReason: null,
   }));
   for (const [name, value] of Object.entries(flags)) {
@@ -50,6 +53,7 @@ export function buildRows(
       check: checks[name] ?? null,
       issues: issues.filter((i) => i.flag === name),
       custom: true,
+      notRead: notRead.includes(name),
       ignoredReason: catalog.knownIgnored.find((k) => k.name === name)?.reason ?? null,
     });
   }
@@ -60,13 +64,17 @@ export function categoriesOf(row: FlagRow): string[] {
   return row.info?.categories ?? ['misc'];
 }
 
+export function needsAttention(row: FlagRow): boolean {
+  return row.issues.length > 0 || row.notRead || !!row.ignoredReason || row.check?.verdict === 'denied';
+}
+
 export function filterRows(rows: FlagRow[], query: string, category: string | null, show: Show): FlagRow[] {
   const q = query.trim().toLowerCase();
   const words = q.split(/\s+/).filter(Boolean);
   return rows.filter((r) => {
     if (category && !categoriesOf(r).includes(category)) return false;
     if (show === 'set' && r.value === null) return false;
-    if (show === 'issues' && r.issues.length === 0 && !r.ignoredReason && r.check?.verdict !== 'denied') return false;
+    if (show === 'issues' && !needsAttention(r)) return false;
     if (words.length === 0) return true;
     const hay = [r.name, r.info?.title, r.info?.summary, ...(r.info?.categories ?? [])]
       .filter(Boolean)
@@ -91,6 +99,13 @@ export function verificationBadge(row: FlagRow): { label: string; tone: Tone; hi
       label: 'Denied by Roblox',
       tone: 'bad',
       hint: `Roblox ${row.check.robloxVersion ?? ''} refused this flag at its last launch.`.replace('  ', ' '),
+    };
+  }
+  if (row.notRead) {
+    return {
+      label: 'Not read last time',
+      tone: 'warn',
+      hint: "Roblox's log didn't mention this flag after the last launch, likely because a different Roblox copy was launched.",
     };
   }
   if (row.check?.verdict === 'accepted') {

@@ -3,18 +3,20 @@
 
   interface Props {
     height?: number;
+    width?: number;
     hideCursor?: boolean;
     onpointermove?: (e: PointerEvent) => void;
     onpointerleave?: (e: PointerEvent) => void;
     children: Snippet;
   }
-  let { height = 200, hideCursor = false, onpointermove, onpointerleave, children }: Props = $props();
+  let { height, width = $bindable(), hideCursor = false, onpointermove, onpointerleave, children }: Props = $props();
 </script>
 
 <div
   class="scene"
   class:no-cursor={hideCursor}
-  style:height="{height}px"
+  bind:clientWidth={width}
+  style:height={height ? `${height}px` : '100%'}
   {onpointermove}
   {onpointerleave}
   role="presentation"
@@ -28,8 +30,7 @@
   .scene {
     position: relative;
     overflow: hidden;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
+    border-radius: inherit;
     background: #6f6b67;
     isolation: isolate;
   }

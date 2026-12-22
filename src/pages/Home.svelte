@@ -1,60 +1,39 @@
 <script lang="ts">
-  import {
-    ArrowRight,
-    CircleCheck,
-    FolderOpen,
-    History,
-    Play,
-    RefreshCw,
-    RotateCw,
-    ShieldCheck,
-    TriangleAlert,
-    Download,
-  } from '@lucide/svelte';
-  import { onDestroy, onMount } from 'svelte';
+  import { ArrowRight, Download, Play, RotateCw, TriangleAlert } from '@lucide/svelte';
+  import { onMount, untrack } from 'svelte';
+  import { MediaQuery } from 'svelte/reactivity';
+  import GamePanel from '../components/games/GamePanel.svelte';
+  import GameProfile from '../components/games/GameProfile.svelte';
+  import ServerPicker from '../components/games/ServerPicker.svelte';
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
-  import Card from '../components/ui/Card.svelte';
-  import Menu from '../components/ui/Menu.svelte';
-  import NowPlaying from '../components/games/NowPlaying.svelte';
-  import ServerPicker from '../components/games/ServerPicker.svelte';
-  import VersionPicker from '../components/games/VersionPicker.svelte';
   import ProblemView from '../components/ui/ProblemView.svelte';
   import Select from '../components/ui/Select.svelte';
-  import Sparkline from '../components/ui/Sparkline.svelte';
+  import Shelf, { type ShelfItem } from '../components/ui/Shelf.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import { api } from '../lib/api';
-  import {
-    bytes,
-    compareVersions,
-    fpsCapShort,
-    minorVersion,
-    percent,
-    priorityLabel,
-    relativeTime,
-    sourceLabel,
-  } from '../lib/format';
-  import { computer, isMac } from '../lib/platform';
+  import { art } from '../lib/art.svelte';
+  import { duration, fpsCapShort, priorityLabel, relativeTime } from '../lib/format';
+  import { profileForGame, recentGames, tileId, type RecentGame } from '../lib/games';
+  import { isMac } from '../lib/platform';
+  import { sceneFor, sceneForGame } from '../lib/scenes';
+  import { seasons } from '../lib/season.svelte';
   import { app } from '../lib/store.svelte';
-  import type { LatestVersion, LaunchTarget } from '../lib/types';
-  import { profileForGame } from '../lib/games';
-  import { duration } from '../lib/format';
+  import type { LaunchTarget } from '../lib/types';
+
+  const WELCOME = 'welcome';
+  const narrow = new MediaQuery('max-width: 1240px');
 
   let target = $state('');
   let parsed = $state<LaunchTarget | null>(null);
   let parseError = $state<string | null>(null);
-  let latest = $state<LatestVersion | null>(app.boot?.latestRoblox ?? null);
-  let versionsOpen = $state(false);
+  let profileGame = $state<RecentGame | null>(null);
+  let profileOpen = $state(false);
+  let clock = $state(new Date());
 
   onMount(() => {
-    api.perfWatch('home', true);
-    api
-      .robloxLatest(false)
-      .then((l) => (latest = l))
-      .catch(() => {});
-  });
-  onDestroy(() => {
-    api.perfWatch('home', false);
+    const t = setInterval(() => (clock = new Date()), 30_000);
+    return () => clearInterval(t);
   });
 
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -77,30 +56,68 @@
     }, 220);
   });
 
-  const busy = $derived(['preparing', 'starting', 'updating'].includes(app.launch.state));
+  const games = $derived(recentGames(app.history.visits, app.nowPlaying, 5));
+  const playing = $derived(games.find((g) => g.now));
+  const playingId = $derived(playing ? tileId(playing, games) : null);
+  function askedTile(): string | null {
+    if (!app.asked && app.launch.state !== 'failed') return null;
+    const game = games.find((g) => g.key === app.launchedKey);
+    return game ? tileId(game, games) : null;
+  }
+  let picked = $state<string | null>(
+    untrack(() => (!app.asked && app.launch.state === 'failed' && playingId ? playingId : (askedTile() ?? playingId))),
+  );
+  $effect(() => {
+    if (!playingId) return;
+    const id = playingId;
+    const asked = untrack(() => (!app.asked && app.launch.state === 'failed' ? null : askedTile()));
+    if (asked && asked !== id) return;
+    const frame = requestAnimationFrame(() => (picked = id));
+    return () => cancelAnimationFrame(frame);
+  });
+  $effect(() => art.want(games.map((g) => g.universeId)));
+
+  const scene = $derived(sceneFor(seasons.active));
+  type Tile = ShelfItem & { game: RecentGame | null };
+  const tiles = $derived<Tile[]>(
+    games.length
+      ? games.map((g) => ({
+          id: tileId(g, games),
+          label: g.name ?? `Place ${g.placeId}`,
+          note: g.now ? 'Playing' : relativeTime(g.at, clock),
+          image: art.of(g.universeId),
+          fallback: sceneForGame(g.universeId ?? g.placeId),
+          live: !!g.now,
+          game: g,
+        }))
+      : [
+          {
+            id: WELCOME,
+            label: 'Ready to play?',
+            fallback: scene,
+            position: '50% 62%',
+            game: null,
+          },
+        ],
+  );
+
+  const selected = $derived(tiles.some((t) => t.id === picked) ? (picked as string) : tiles[0].id);
+  const busy = $derived(app.launching);
   const install = $derived(app.install);
-  const outdated = $derived(!!(install?.version && latest && compareVersions(latest.version, install.version) > 0));
   const pinned = $derived(!!app.settings.roblox.pinnedBuild);
   const profile = $derived(app.activeProfile);
   const gameProfile = $derived.by(() => {
-    const target = parsed;
-    if (target?.kind !== 'experience') return null;
-    const visit = app.history.visits.find((v) => v.placeId === target.placeId);
-    const id = profileForGame(app.settings, target.placeId, visit?.universeId ?? null);
+    if (parsed?.kind !== 'experience') return null;
+    const placeId = parsed.placeId;
+    const visit = app.history.visits.find((v) => v.placeId === placeId);
+    const id = profileForGame(app.settings, placeId, visit?.universeId ?? null);
     const p = id ? app.profiles.profiles.find((x) => x.id === id) : undefined;
     return p && p.id !== profile?.id ? p : null;
   });
-  const flagCount = $derived(Object.keys((gameProfile ?? profile)?.flags ?? {}).length);
+  const flagCount = $derived(Object.keys(profile?.flags ?? {}).length);
   const ended = $derived(app.ended && !app.robloxRunning ? app.ended : null);
 
-  async function rejoin() {
-    if (!ended) return;
-    await app.attempt(() => api.robloxLaunch(ended.joinUrl ?? String(ended.placeId)));
-  }
-  const report = $derived(app.lastReport);
-  const perf = $derived(app.latestPerf);
-
-  const launchLabel = $derived.by(() => {
+  const busyLabel = $derived.by(() => {
     switch (app.launch.state) {
       case 'preparing':
         return app.launch.step + '…';
@@ -109,512 +126,489 @@
       case 'updating':
         return 'Roblox is updating…';
       default:
-        if (app.robloxRunning) {
-          if (parsed?.kind === 'experience') return 'Restart and join';
-          return app.nowPlaying ? 'Restart and rejoin' : 'Restart Roblox';
-        }
-        return parsed?.kind === 'experience' ? 'Join game' : 'Launch Roblox';
+        return null;
     }
   });
 
-  const targetHint = $derived.by(() => {
+  const busyTile = $derived.by(() => {
+    if (!busy || app.launched?.from === 'join') return null;
+    if (!games.length) return WELCOME;
+    const game = games.find((g) => g.key === app.launchedKey);
+    return game ? tileId(game, games) : null;
+  });
+
+  const joinLabel = $derived.by(() => {
+    if (busyLabel && !busyTile) return busyLabel;
+    if (app.robloxRunning) return parsed?.kind === 'experience' ? 'Restart and join' : 'Restart Roblox';
+    return parsed?.kind === 'experience' ? 'Join game' : 'Launch Roblox';
+  });
+
+  const hint = $derived.by(() => {
     if (parseError) return parseError;
-    if (!parsed) return 'Optional: paste a game link or place ID to join it directly.';
-    if (parsed.kind === 'shareLink') return 'Share links open in your browser, which hands them to Roblox.';
-    if (parsed.kind === 'experience') {
+    if (parsed?.kind === 'shareLink') return 'Share links open in your browser, which hands them to Roblox.';
+    if (parsed?.kind === 'experience') {
       const extras = [parsed.linkCode && 'private server', parsed.gameInstanceId && 'specific server'].filter(Boolean);
-      return `Place ${parsed.placeId}${extras.length ? ' · ' + extras.join(', ') : ''}`;
+      const place = `Place ${parsed.placeId}${extras.length ? ' · ' + extras.join(', ') : ''}`;
+      return gameProfile ? `${place} · launches with ${gameProfile.name}` : place;
     }
-    return 'Opens the Roblox app.';
+    if (parsed) return 'Opens the Roblox app.';
+    if (app.robloxRunning) return 'Changes to flags and settings apply the next time Roblox starts.';
+    return 'Paste a link to join a game, or launch the Roblox app.';
   });
 
-  async function launch() {
-    if (parseError) return;
-    if (app.robloxRunning) await app.attempt(() => api.robloxRestart(target.trim() || null, !target.trim()));
-    else await app.attempt(() => api.robloxLaunch(target));
+  function join() {
+    if (parseError || busy || !install) return;
+    return app.start(target.trim(), null, 'join');
+  }
+
+  function rejoin() {
+    if (!ended) return;
+    const game = games.find((g) => g.placeId === ended.placeId);
+    if (game) picked = tileId(game, games);
+    return app.start(ended.joinUrl ?? String(ended.placeId), {
+      placeId: ended.placeId,
+      universeId: game?.universeId ?? null,
+    });
   }
 
   function setProfile(id: string) {
     app.attempt(() => api.profilesSetActive(id)).then((s) => app.setProfiles(s));
   }
 
-  const series = (pick: (s: NonNullable<typeof perf>) => number | null) => app.perf.map((s) => pick(s));
+  function chooseProfile(game: RecentGame) {
+    profileGame = game;
+    profileOpen = true;
+  }
 </script>
 
-<header class="head">
-  <div>
-    <h1>Home</h1>
-  </div>
-  {#if app.update.state === 'available'}
-    <Button icon={Download} onclick={() => app.go('settings', 'updates')}>NOCT {app.update.version} is ready</Button>
-  {/if}
-</header>
+<h1 class="sr-only">Home</h1>
 
-<section class="hero glass">
-  <div class="launch">
-    <div class="launch-row">
-      <Button
-        variant="primary"
-        size="lg"
-        icon={app.robloxRunning ? RotateCw : Play}
-        loading={busy}
-        disabled={!install || !!parseError}
-        onclick={launch}
-      >
-        {launchLabel}
+<div class="home">
+  <div class="shelf-wrap">
+    <Shelf items={tiles} value={selected} label="Your games" stage onchange={(id) => (picked = id)}>
+      {#snippet panel(tile)}
+        {#if tile.game}
+          <GamePanel
+            game={tile.game}
+            {busy}
+            busyLabel={busyTile === tile.id ? busyLabel : null}
+            onplay={(input) =>
+              app.start(input, tile.game && { placeId: tile.game.placeId, universeId: tile.game.universeId })}
+            onprofile={chooseProfile}
+          />
+        {:else}
+          <div class="welcome">
+            <h2>{app.robloxRunning ? 'Roblox is open' : 'Ready to play?'}</h2>
+            <p>
+              {#if !app.settings.games.history}
+                History is off, so your games don't show up here.
+              {:else if app.robloxRunning}
+                Join a game and it shows up here.
+              {:else}
+                Launch Roblox or paste a game link. The games you play show up here.
+              {/if}
+            </p>
+            <Button
+              variant="primary"
+              size="lg"
+              icon={app.robloxRunning ? RotateCw : Play}
+              loading={busyTile === WELCOME}
+              disabled={busy || !install}
+              onclick={() => app.start('')}
+            >
+              {busyTile === WELCOME && busyLabel ? busyLabel : app.robloxRunning ? 'Restart Roblox' : 'Launch Roblox'}
+            </Button>
+          </div>
+        {/if}
+      {/snippet}
+    </Shelf>
+  </div>
+
+  {#if app.update.state === 'available'}
+    <div class="notice">
+      <Download size={16} aria-hidden="true" />
+      <p><strong>NOCT {app.update.version} is ready.</strong></p>
+      <Button size="sm" onclick={() => app.go('settings', 'updates')}>See update</Button>
+    </div>
+  {/if}
+  {#if app.launch.state === 'failed'}
+    <div class="notice failure" {@attach (el) => el.scrollIntoView({ block: 'nearest' })}>
+      <ProblemView problem={app.launch.problem} compact onretry={app.launched ? () => app.retryLaunch() : undefined} />
+      <Button size="sm" variant="ghost" onclick={() => api.robloxDismissLaunch()}>Dismiss</Button>
+    </div>
+  {:else if ended}
+    <div class="notice">
+      <TriangleAlert size={16} aria-hidden="true" class="warnc" />
+      <p>
+        <strong>Roblox closed while you were in {ended.name ?? `place ${ended.placeId}`}.</strong>
+        <span class="muted">
+          After {duration(ended.playedSecs * 1000)}, without leaving the game first. A crash, a kick or a lost
+          connection can do that.
+        </span>
+      </p>
+      <Button size="sm" icon={RotateCw} disabled={busy} onclick={rejoin}>
+        {ended.joinUrl ? 'Rejoin server' : 'Play again'}
       </Button>
-      <div class="join">
+      <Button size="sm" variant="ghost" onclick={() => api.playingDismissEnd()}>Dismiss</Button>
+    </div>
+  {/if}
+  {#if !install}
+    <div class="notice">
+      <TriangleAlert size={16} aria-hidden="true" class="badc" />
+      <p>
+        <strong>
+          {isMac ? "Roblox isn't in your Applications folder." : "Roblox isn't installed for this Windows account."}
+        </strong>
+        <span class="muted">Install it, open it once, then detect it again from the ⋯ menu below.</span>
+      </p>
+      <Button size="sm" onclick={() => app.attempt(() => api.openUrl('https://www.roblox.com/download'))}>
+        Get Roblox
+      </Button>
+    </div>
+  {:else if pinned}
+    <div class="notice">
+      <TriangleAlert size={16} aria-hidden="true" class="warnc" />
+      <p>
+        {#if app.buildIssue?.kind === 'refused'}
+          Roblox refused {app.buildIssue.version} when joining (error 280), so it's too old.
+        {:else if app.buildIssue?.kind === 'blankApp'}
+          Roblox {app.buildIssue.version} can't open its app, so it shows a blank window. It's too old.
+        {:else}
+          You're on an older Roblox. If it says it's out of date (error 280), this version is too old.
+        {/if}
+      </p>
+      <Button size="sm" onclick={() => (app.versionsOpen = true)}>Change version</Button>
+    </div>
+  {/if}
+  {#if install && app.detection.protocol && app.detection.protocol.owner !== 'Roblox' && app.detection.protocol.owner !== 'NOCT'}
+    <p class="note">
+      Game links from the website open in {app.detection.protocol.owner}. Launch from NOCT to use your profile.
+    </p>
+  {/if}
+
+  <div class="below">
+    <section class="direct" aria-label="Join a game">
+      <h3>Join a game</h3>
+      <div class="join" class:invalid={!!parseError}>
         <input
-          class="input"
-          class:invalid={!!parseError}
-          placeholder="Game link or place ID"
+          placeholder={narrow.current ? 'Link or place ID' : 'Game link or place ID'}
           aria-label="Game link or place ID"
           aria-describedby="target-hint"
           bind:value={target}
-          onkeydown={(e) => e.key === 'Enter' && !busy && launch()}
+          onkeydown={(e) => e.key === 'Enter' && join()}
           spellcheck="false"
         />
-        <p id="target-hint" class="hint" class:bad={!!parseError}>{targetHint}</p>
-      </div>
-      <div class="server" title="For games you join from NOCT">
-        <ServerPicker />
-      </div>
-    </div>
-
-    {#if app.launch.state === 'failed'}
-      <div class="failure">
-        <ProblemView problem={app.launch.problem} compact onretry={launch} />
-        <Button size="sm" variant="ghost" onclick={() => api.robloxDismissLaunch()}>Dismiss</Button>
-      </div>
-    {:else if app.robloxRunning}
-      {#if app.nowPlaying}
-        <div class="now-playing"><NowPlaying now={app.nowPlaying} rejoin={false} flat /></div>
-      {/if}
-      <p class="state ok">
-        <CircleCheck size={15} aria-hidden="true" /> Roblox is running. Changes apply at its next start, or now with “{launchLabel}”.
-      </p>
-    {:else if install && !busy}
-      <p class="state">
-        Ready to start Roblox {install.version ?? ''} with the {(gameProfile ?? profile)?.name ?? ''} profile{gameProfile
-          ? ' (set for this game)'
-          : ''}{flagCount ? `, applying ${flagCount} flag${flagCount === 1 ? '' : 's'}` : ''}.
-      </p>
-    {/if}
-    {#if ended && app.launch.state !== 'failed'}
-      <div class="ended glass">
-        <TriangleAlert size={16} aria-hidden="true" class="warnc" />
-        <div class="ended-text">
-          <strong>Roblox closed while you were in {ended.name ?? `place ${ended.placeId}`}.</strong>
-          <span class="muted small">
-            After {duration(ended.playedSecs * 1000)}, without leaving the game first. A crash, a kick or a lost
-            connection can do that.
-          </span>
-        </div>
-        <Button size="sm" icon={RotateCw} disabled={busy} onclick={rejoin}>
-          {ended.joinUrl ? 'Rejoin server' : 'Play again'}
+        <div class="server" title="For games you join from NOCT"><ServerPicker /></div>
+        <Button
+          icon={app.robloxRunning ? RotateCw : Play}
+          loading={busy && !busyTile}
+          disabled={busy || !install || !!parseError}
+          onclick={join}
+        >
+          {joinLabel}
         </Button>
-        <Button size="sm" variant="ghost" onclick={() => api.playingDismissEnd()}>Dismiss</Button>
       </div>
-    {/if}
-    {#if !install}
-      <p class="state bad">
-        <TriangleAlert size={15} aria-hidden="true" />
-        {isMac ? "Roblox isn't in your Applications folder." : "Roblox isn't installed for this Windows account."}
-        <button class="link" onclick={() => api.openUrl('https://www.roblox.com/download')}>Get Roblox</button>
-      </p>
-    {/if}
-  </div>
+      <p id="target-hint" class="hint" class:bad={!!parseError}>{hint}</p>
+    </section>
 
-  <div class="profile">
-    <p class="eyebrow">Profile</p>
-    {#if profile}
-      <Select
-        label="Active profile"
-        value={profile.id}
-        options={app.profiles.profiles.map((p) => ({ value: p.id, label: p.name }))}
-        onchange={setProfile}
-      />
-      {#if profile.description}<p class="profile-desc">{profile.description}</p>{/if}
-      <div class="chips">
-        <Badge tone="accent">{fpsCapShort(profile.fpsCap, app.boot?.system.displayHz)}</Badge>
-        <Badge>{flagCount} flag{flagCount === 1 ? '' : 's'}</Badge>
-        {#if profile.priority !== 'normal' && !isMac}<Badge>{priorityLabel(profile.priority)}</Badge>{/if}
-      </div>
-      <button class="link small" onclick={() => app.go('profiles')}>
-        Edit profile <ArrowRight size={13} aria-hidden="true" />
-      </button>
-    {/if}
-  </div>
-</section>
-
-<VersionPicker bind:open={versionsOpen} />
-
-<div class="grid">
-  <Card
-    title="Roblox"
-    subtitle={pinned ? 'Older version, kept by NOCT' : install ? sourceLabel(install.source) : 'Not detected'}
-  >
-    {#snippet actions()}
-      {#if install}<Button size="sm" variant="ghost" icon={History} onclick={() => (versionsOpen = true)}>
-          Versions
-        </Button>{/if}
-      <Menu
-        label="More for Roblox"
-        items={[
-          {
-            label: 'Detect Roblox again',
-            icon: RefreshCw,
-            onselect: () => api.robloxDetect().then((d) => (app.detection = d)),
-          },
-          ...(install
-            ? [{ label: 'Open Roblox folder', icon: FolderOpen, onselect: () => api.openFolder('roblox') }]
-            : []),
-        ]}
-      />
-    {/snippet}
-    {#if install}
-      <div class="kv">
-        <span>Version</span><span class="mono">{install.version ?? 'unknown'}</span>
-        <span>Status</span>
-        <span>
-          {#if pinned}<Badge tone="warn" title="NOCT launches this version until you go back to latest.">
-              Older version
-            </Badge>
-          {:else if !latest}<span class="faint">Not checked</span>
-          {:else if outdated}<Badge tone="warn" title="Roblox updates itself when it next starts.">
-              Update available · {minorVersion(latest.version)}
-            </Badge>
-          {:else}<Badge tone="ok">Up to date</Badge>{/if}
-        </span>
-        <span>Last launch</span>
-        <span>{relativeTime(app.settings.lastLaunch?.at)}</span>
-      </div>
-      {#if pinned}
-        <p class="note">
-          {#if app.buildIssue?.kind === 'refused'}
-            Roblox refused {app.buildIssue.version} when joining (error 280), so it's too old.
-          {:else if app.buildIssue?.kind === 'blankApp'}
-            Roblox {app.buildIssue.version} can't open its app, so it shows a blank window. It's too old.
-          {:else}
-            If Roblox says it's out of date (error 280), this version is too old.
-          {/if}
-          <button class="link small" onclick={() => (versionsOpen = true)}>
-            Pick a newer one or go back to latest
+    <section class="profile" aria-label="Active profile">
+      <h3>Active profile</h3>
+      {#if profile}
+        <Select
+          label="Active profile"
+          value={profile.id}
+          options={app.profiles.profiles.map((p) => ({ value: p.id, label: p.name }))}
+          onchange={setProfile}
+        />
+        <div class="chips">
+          <Badge tone="accent">{fpsCapShort(profile.fpsCap, app.boot?.system.displayHz)}</Badge>
+          <Badge>{flagCount} flag{flagCount === 1 ? '' : 's'}</Badge>
+          {#if profile.priority !== 'normal' && !isMac}<Badge>{priorityLabel(profile.priority)}</Badge>{/if}
+          <button class="link" onclick={() => app.go('profiles')}>
+            Edit <ArrowRight size={13} aria-hidden="true" />
           </button>
-        </p>
-      {/if}
-      {#if app.detection.protocol && app.detection.protocol.owner !== 'Roblox' && app.detection.protocol.owner !== 'NOCT'}
-        <p class="note">
-          Game links from the website open in {app.detection.protocol.owner}. Launch from NOCT to use your profile.
-        </p>
-      {/if}
-    {:else}
-      <p class="muted">Install Roblox and open it once, then choose Detect Roblox again from the ⋯ menu.</p>
-    {/if}
-  </Card>
-
-  <Card title="Last check" subtitle="What Roblox said about your flags">
-    {#if report}
-      <p class="big">
-        {#if report.denied.length === 0}
-          <ShieldCheck size={18} aria-hidden="true" class="okc" /> {report.accepted.length} accepted
-        {:else}
-          <TriangleAlert size={18} aria-hidden="true" class="warnc" />
-          {report.denied.length} denied, {report.accepted.length} accepted
-        {/if}
-      </p>
-      <p class="muted small">
-        Roblox {report.robloxVersion ?? '?'} · {relativeTime(report.checkedAt)}{report.complete
-          ? ''
-          : ' · log incomplete'}
-      </p>
-      {#if report.notRead.length}<p class="note">
-          {report.notRead.length} flag(s) weren't read, likely because a different Roblox copy was launched.
-        </p>{/if}
-      <button class="link small" onclick={() => app.go('flags')}>
-        See flags <ArrowRight size={13} aria-hidden="true" />
-      </button>
-    {:else}
-      <p class="muted">
-        Launch Roblox with flags set and NOCT will read Roblox's own log to confirm which ones it accepted.
-      </p>
-    {/if}
-  </Card>
-
-  <Card title="Performance" subtitle={app.robloxRunning ? 'Roblox' : `This ${computer}`}>
-    {#snippet actions()}
-      <Button
-        size="sm"
-        variant="ghost"
-        icon={ArrowRight}
-        label="Open performance"
-        onclick={() => app.go('performance')}
-      />
-    {/snippet}
-    {#if perf}
-      {#if app.robloxRunning && perf.roblox}
-        <div class="kv">
-          <span>FPS</span><span class="mono">{perf.roblox.frames ? perf.roblox.frames.fps.toFixed(0) : '—'}</span>
-          <span>CPU</span><span class="mono">{percent(perf.roblox.cpuPercent, 1)}</span>
-          <span>Memory</span><span class="mono">{bytes(perf.roblox.workingSet)}</span>
         </div>
-        <Sparkline label="Roblox CPU usage" values={series((s) => s.roblox?.cpuPercent ?? null)} max={100} />
-      {:else}
-        <div class="kv">
-          <span>CPU</span><span class="mono">{percent(perf.system.cpuPercent)}</span>
-          <span>Memory</span><span class="mono">
-            {bytes(perf.system.memoryUsed)} / {bytes(perf.system.memoryTotal)}
-          </span>
-          <span>GPU</span><span class="mono">{percent(perf.system.gpuPercent)}</span>
-        </div>
-        <Sparkline label="CPU usage" values={series((s) => s.system.cpuPercent)} max={100} />
       {/if}
-    {:else if app.settings.performance.monitoring}
-      <p class="muted">Collecting the first sample…</p>
-    {:else}
-      <p class="muted">Monitoring is off. Turn it on in Settings → Performance.</p>
-    {/if}
-  </Card>
+    </section>
+
+    <section class="switches" aria-label="Quick settings">
+      <div class="q" title="Show “Using NOCT” on your profile">
+        <span>Discord presence</span>
+        <Toggle
+          label="Discord Rich Presence"
+          checked={app.settings.discord.richPresence}
+          disabled={!app.boot?.discordConfigured}
+          onchange={(v) => app.saveSettings({ discord: { richPresence: v } })}
+        />
+      </div>
+      <div class="q" title="Re-apply after Roblox updates itself">
+        <span>Keep flags applied</span>
+        <Toggle
+          label="Keep flags applied"
+          checked={app.settings.roblox.flagMode === 'keepApplied'}
+          onchange={(v) => app.saveSettings({ roblox: { flagMode: v ? 'keepApplied' : 'applyOnLaunch' } })}
+        />
+      </div>
+      <div class="q" title="Use the profile's limit">
+        <span>Frame-rate limit</span>
+        <Toggle
+          label="Apply frame-rate limit"
+          checked={app.settings.roblox.applyFpsCap}
+          onchange={(v) => app.saveSettings({ roblox: { applyFpsCap: v } })}
+        />
+      </div>
+    </section>
+  </div>
 </div>
 
-<section class="quick glass">
-  <div class="q">
-    <div>
-      <div class="ql">Discord Rich Presence</div>
-      <div class="qh">Show “Using NOCT” on your profile</div>
-    </div>
-    <Toggle
-      label="Discord Rich Presence"
-      checked={app.settings.discord.richPresence}
-      disabled={!app.boot?.discordConfigured}
-      onchange={(v) => app.saveSettings({ discord: { richPresence: v } })}
-    />
-  </div>
-  <div class="q">
-    <div>
-      <div class="ql">Keep flags applied</div>
-      <div class="qh">Re-apply after Roblox updates itself</div>
-    </div>
-    <Toggle
-      label="Keep flags applied"
-      checked={app.settings.roblox.flagMode === 'keepApplied'}
-      onchange={(v) => app.saveSettings({ roblox: { flagMode: v ? 'keepApplied' : 'applyOnLaunch' } })}
-    />
-  </div>
-  <div class="q">
-    <div>
-      <div class="ql">Frame-rate limit</div>
-      <div class="qh">Use the profile's limit</div>
-    </div>
-    <Toggle
-      label="Apply frame-rate limit"
-      checked={app.settings.roblox.applyFpsCap}
-      onchange={(v) => app.saveSettings({ roblox: { applyFpsCap: v } })}
-    />
-  </div>
-</section>
+{#if profileGame}
+  <GameProfile
+    bind:open={profileOpen}
+    placeId={profileGame.placeId}
+    universeId={profileGame.universeId}
+    name={profileGame.name}
+  />
+{/if}
 
 <style>
-  .head {
+  .home {
+    flex: 1;
     display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: var(--space-4);
-    margin: var(--space-2) 0 var(--space-5);
+    flex-direction: column;
+    gap: var(--space-3);
   }
-  h1 {
-    font-size: var(--text-2xl);
-  }
-  .hero {
+  .shelf-wrap {
+    flex: 1 0 clamp(300px, 46vh, 420px);
     display: grid;
-    grid-template-columns: 1fr 260px;
-    gap: var(--space-6);
-    padding: var(--space-6);
-    border-radius: var(--radius-xl);
-    background: radial-gradient(120% 140% at 0% 0%, rgba(163, 217, 180, 0.16), transparent 50%), var(--surface);
+  }
+  .welcome {
+    position: absolute;
+    inset: auto 0 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: clamp(24px, 3.4vw, 56px);
+  }
+  .welcome h2 {
+    font-size: clamp(34px, min(6vw, 10vh), 110px);
+    font-weight: 720;
+    letter-spacing: -0.055em;
+    line-height: 1;
+  }
+  .welcome p {
+    margin: 14px 0 26px;
+    max-width: 44ch;
+    font-size: 15px;
+    color: var(--text-2);
+  }
+  .notice {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    padding: 10px 10px 10px 16px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-strong);
+    background: var(--surface-solid);
+    font-size: var(--text-sm);
+  }
+  .notice p {
+    flex: 1;
+    min-width: 0;
+  }
+  .notice :global(svg) {
+    flex: none;
+  }
+  .notice :global(.warnc) {
+    color: var(--warn);
+  }
+  .notice :global(.badc) {
+    color: var(--bad);
+  }
+  .failure {
+    align-items: flex-start;
+    justify-content: space-between;
+    border-color: color-mix(in srgb, var(--bad) 40%, transparent);
+  }
+  .note {
+    font-size: var(--text-sm);
+    color: var(--text-3);
+  }
+  :global(:root:is([data-season], [data-custom-bg='on'])) .below::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(10px - var(--pad)) 0 calc(var(--pad) * -1);
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(transparent, color-mix(in srgb, var(--bg) 78%, transparent) 16px);
+    mask-image: linear-gradient(to left, transparent, #000 40px);
+  }
+  .below {
+    position: relative;
+    isolation: isolate;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(196px, 21%);
+    gap: clamp(20px, 2.4vw, 44px);
+    padding: var(--space-3) 4px var(--space-4);
+  }
+  h3 {
+    margin-bottom: 10px;
+    font-size: var(--text-sm);
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--text-2);
+  }
+  .join {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    height: 50px;
+    padding: 5px;
+    border-radius: 14px;
+    border: 1px solid var(--border-strong);
+    background: var(--surface-solid);
+    transition: border-color var(--dur-fast);
+  }
+  .join:focus-within {
+    border-color: var(--accent);
+  }
+  .join.invalid {
+    border-color: var(--bad);
+  }
+  .join input {
+    flex: 1 0 118px;
+    min-width: 0;
+    height: 100%;
+    padding: 0 10px;
+    border: 0;
+    background: none;
+    box-shadow: none;
+  }
+  .join input::placeholder {
+    color: var(--text-3);
+    opacity: 1;
+  }
+  .join :global(.btn) {
+    flex: 0 1 auto;
+    min-width: 0;
+    height: 38px;
+    border-radius: 10px;
+    border-color: transparent;
+    background: color-mix(in srgb, var(--accent) 20%, transparent);
+    color: var(--accent-strong);
+    font-weight: 620;
+  }
+  .join :global(.btn > :not(.text)) {
+    flex: none;
+  }
+  .join :global(.btn .text) {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .join :global(.btn:hover:not(:disabled)) {
+    background: var(--accent);
+    color: var(--text-on-accent);
   }
   .server {
     flex: none;
+    padding-left: 4px;
+    border-left: 1px solid var(--border-strong);
   }
   .server :global(select) {
-    min-width: 200px;
+    width: 172px;
+    border-color: transparent;
+    background: transparent;
+    text-overflow: ellipsis;
   }
-  .launch-row {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-    flex-wrap: wrap;
-  }
-  .join {
-    flex: 1;
-    min-width: 240px;
-  }
-  .input {
-    width: 100%;
-    height: 46px;
-    padding: 0 14px;
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--border);
+  .server :global(select:hover) {
     background: var(--surface-2);
-    font-family: var(--font-mono);
-    font-size: var(--text-sm);
-    transition: border-color var(--dur-fast);
   }
-  .input:focus-visible {
-    border-color: var(--accent);
-    box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 22%, transparent);
-  }
-  .input.invalid {
-    border-color: color-mix(in srgb, var(--bad) 60%, transparent);
+  .server :global(option) {
+    background: var(--surface-solid);
   }
   .hint {
-    margin-top: 6px;
+    margin-top: 7px;
+    padding-left: 2px;
     font-size: var(--text-sm);
     color: var(--text-3);
   }
   .hint.bad {
     color: var(--bad);
   }
-  .now-playing {
-    margin-top: var(--space-4);
-  }
-  .failure {
-    margin-top: var(--space-5);
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    background: color-mix(in srgb, var(--bad) 7%, transparent);
-    border: 1px solid color-mix(in srgb, var(--bad) 22%, transparent);
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-2);
-    align-items: flex-start;
-  }
-  .state {
-    margin-top: var(--space-4);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    color: var(--text-2);
-    font-size: var(--text-sm);
-  }
-  .state.ok :global(svg) {
-    color: var(--ok);
-  }
-  .state.bad :global(svg) {
-    color: var(--bad);
-  }
   .profile {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
-    padding-left: var(--space-6);
-    border-left: 1px solid var(--border);
+    padding: 0 clamp(20px, 2.4vw, 44px);
+    border-inline: 1px solid var(--border-strong);
   }
-  .profile-desc {
-    color: var(--text-2);
-    font-size: var(--text-sm);
-    line-height: 1.45;
+  .profile :global(select) {
+    min-width: 190px;
+    height: 38px;
+    font-size: 16px;
+    font-weight: 650;
   }
   .chips {
     display: flex;
-    flex-wrap: wrap;
+    align-items: center;
     gap: 6px;
-  }
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: var(--space-4);
-    margin-top: var(--space-4);
-  }
-  .kv {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 7px var(--space-4);
-    align-items: center;
-    margin-bottom: var(--space-3);
-  }
-  .kv > span:nth-child(odd) {
-    color: var(--text-3);
-    font-size: var(--text-sm);
-  }
-  .big {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--text-lg);
-    font-weight: 600;
-  }
-  .big :global(.okc) {
-    color: var(--ok);
-  }
-  .big :global(.warnc) {
-    color: var(--warn);
-  }
-  .note {
-    margin-top: var(--space-3);
-    font-size: var(--text-sm);
-    color: var(--text-3);
+    margin-top: 11px;
   }
   .link {
     display: inline-flex;
     align-items: center;
     gap: 4px;
+    margin-left: 4px;
     padding: 0;
-    margin-top: var(--space-3);
     border: 0;
     background: none;
     color: var(--accent-strong);
-    font-weight: 550;
+    font-size: var(--text-sm);
+    font-weight: 600;
     cursor: pointer;
   }
   .link:hover {
     text-decoration: underline;
   }
-  .state .link {
-    margin: 0;
-  }
-  .quick {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin-top: var(--space-4);
-    padding: var(--space-2) var(--space-5);
+  .switches {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 1px 0 3px;
   }
   .q {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    padding: var(--space-4) var(--space-4) var(--space-4) 0;
-  }
-  .q + .q {
-    padding-left: var(--space-5);
-    border-left: 1px solid var(--border);
-  }
-  .ql {
-    font-weight: 550;
-  }
-  .qh {
-    font-size: var(--text-sm);
-    color: var(--text-3);
+    font-weight: 560;
   }
   @media (max-width: 1060px) {
-    .hero {
-      grid-template-columns: 1fr;
+    .server :global(select) {
+      width: 118px;
+    }
+    .profile :global(select) {
+      min-width: 150px;
+    }
+    .below {
+      grid-template-columns: minmax(0, 1fr) auto 172px;
+      gap: 18px;
+    }
+    .profile {
+      padding-inline: 18px;
+    }
+  }
+  @media (max-width: 920px) {
+    .shelf-wrap {
+      flex-basis: clamp(340px, 46vh, 420px);
+    }
+    .below {
+      grid-template-columns: minmax(0, 1fr) minmax(172px, 0.8fr);
+      gap: 14px 22px;
+    }
+    .direct {
+      grid-column: 1 / -1;
     }
     .profile {
       padding-left: 0;
       border-left: 0;
-      border-top: 1px solid var(--border);
-      padding-top: var(--space-4);
-    }
-    .grid,
-    .quick {
-      grid-template-columns: 1fr;
-    }
-    .q + .q {
-      padding-left: 0;
-      border-left: 0;
-      border-top: 1px solid var(--border);
     }
   }
 </style>

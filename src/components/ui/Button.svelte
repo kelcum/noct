@@ -133,6 +133,9 @@
     background: color-mix(in srgb, var(--bad) 14%, transparent);
     border-color: color-mix(in srgb, var(--bad) 35%, transparent);
   }
+  .btn:focus-visible {
+    box-shadow: var(--focus);
+  }
   .spin {
     width: 14px;
     height: 14px;

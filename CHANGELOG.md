@@ -4,7 +4,37 @@ All notable changes to NOCT are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and NOCT uses
 [semantic versioning](https://semver.org).
 
-## [Unreleased]
+## [0.5.0] - 2026-12-22
+
+### Added
+
+- Recap, on the Recent page: your hours, top games and streak for the last 7 days, 30 days or the year, with a picture to copy or save. Time is counted while NOCT is open and stays on your computer.
+- Holiday events: bats and pumpkins for Halloween, string lights in Christmas week and fireworks on New Year's Eve and New Year's Day. Turn them off in Settings.
+
+### Changed
+
+- A new look. Your games open up as big pictures you can flip through on Home and Recent, with play, rejoin and copy link on each one. The pictures come from Roblox's public game thumbnails.
+- Customize shows one thing at a time with a large live preview, and Settings opens one section at a time.
+- Pages moved from the side to the top. Profiles, Fast Flags, Performance and About are under More, and every shortcut still works.
+- A status bar on every page shows Roblox, live performance numbers and the last flag check.
+- Clearing your history also clears your play time.
+- A background picture you add starts darker, so text stays readable. You can still change it in Customize.
+
+### Fixed
+
+- Two quick flag changes no longer undo each other, and a value you're typing isn't replaced by a save.
+- When a change can't be saved, NOCT says so and every control goes back to what is stored.
+- Pasted flags are checked before they're saved, and your text stays in the box if one is wrong.
+- Fast Flags says which flags Roblox didn't read at the last launch.
+- A launch that fails while you're on another page shows a message.
+- Holding an arrow key on a slider no longer skips back.
+- The season's background comes back after you switch themes or seasons and return.
+- You can record a shader hotkey that NOCT also uses as a shortcut, such as Ctrl+4.
+- Settings lists every backup, not only the newest 12.
+- The Performance chart leaves a gap where nothing was measured.
+- Settings and Customize fit the smallest window at every interface size.
+- The recent log in Settings shows even when two lines are the same.
+- The privacy page names the folders NOCT really uses.
 
 ## [0.4.1] - 2026-12-20
 

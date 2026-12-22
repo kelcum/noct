@@ -11,6 +11,7 @@
   import { api } from '../lib/api';
   import { applyAppearance } from '../lib/appearance';
   import { fpsCapShort, sourceLabel } from '../lib/format';
+  import { ms } from '../lib/motion';
   import { isMac } from '../lib/platform';
   import { app } from '../lib/store.svelte';
   import type { Appearance } from '../lib/types';
@@ -26,6 +27,7 @@
 
   const builtins = $derived(app.profiles.profiles.filter((p) => p.builtin && p.builtin !== 'custom'));
   const install = $derived(app.install);
+  const others = $derived(app.detection.installs.length - 1);
 
   function go(n: number) {
     dir = n > step ? 1 : -1;
@@ -55,8 +57,12 @@
 
   function preview(patch: Partial<Appearance>) {
     appearance = { ...appearance, ...patch };
-    applyAppearance(appearance);
   }
+
+  $effect(() => {
+    void app.settings;
+    void applyAppearance($state.snapshot(appearance));
+  });
 
   async function finish(launch: boolean) {
     finishing = true;
@@ -82,7 +88,7 @@
     </ol>
 
     {#key step}
-      <section class="panel glass" in:fly={{ x: 24 * dir, duration: 240 }}>
+      <section class="panel glass" in:fly={{ x: 24 * dir, duration: ms(240) }}>
         {#if step === 0}
           <img class="logo" src={iconUrl} alt="" width="84" height="84" />
           <h1>Welcome to NOCT</h1>
@@ -101,8 +107,8 @@
                 <div class="muted small">{sourceLabel(install.source)} · {install.location}</div>
               </div>
             </div>
-            {#if app.detection.installs.length > 1}<p class="muted small">
-                {app.detection.installs.length - 1} other copies were found; NOCT uses the one {isMac
+            {#if others > 0}<p class="muted small">
+                {others} other {others === 1 ? 'copy was' : 'copies were'} found; NOCT uses the one {isMac
                   ? 'updated most recently'
                   : 'Roblox registered'}.
               </p>{/if}
@@ -119,7 +125,9 @@
               </div>
             </div>
             <div class="row">
-              <Button onclick={() => api.openUrl('https://www.roblox.com/download')}>Get Roblox</Button>
+              <Button onclick={() => app.attempt(() => api.openUrl('https://www.roblox.com/download'))}>
+                Get Roblox
+              </Button>
             </div>
           {/if}
           <div class="row">
@@ -189,8 +197,8 @@
         {:else if step === 4}
           <h2>Discord Rich Presence</h2>
           <p class="lead">
-            Show friends that you're using NOCT, with a button to get it. Nothing else about you or your games is
-            shared.
+            Show friends what you're playing: the game, your play time and the NOCT profile you use. It also adds a
+            button to get NOCT. You can choose what is shown in Settings.
           </p>
           <div class="row toggle-row">
             <Toggle
@@ -233,8 +241,10 @@
         {#if step > 0}<Button variant="ghost" icon={ArrowLeft} onclick={() => go(step - 1)}>Back</Button>{:else}<span
           ></span>{/if}
         <Button variant="primary" onclick={() => go(step + 1)}>
-          {step === 0 ? 'Get started' : 'Continue'}
-          <ArrowRight size={15} aria-hidden="true" />
+          <span class="next">
+            {step === 0 ? 'Get started' : 'Continue'}
+            <ArrowRight size={15} aria-hidden="true" />
+          </span>
         </Button>
       </div>
     {/if}
@@ -267,7 +277,7 @@
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--surface-3);
+    background: color-mix(in srgb, var(--text) 26%, transparent);
     transition: all var(--dur) var(--ease-out);
   }
   .dots li.done {
@@ -323,6 +333,7 @@
     gap: var(--space-3);
     align-items: center;
     justify-content: start;
+    justify-items: start;
   }
   .ol {
     color: var(--text-2);
@@ -367,5 +378,10 @@
     width: min(620px, 100%);
     display: flex;
     justify-content: space-between;
+  }
+  .next {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
   }
 </style>

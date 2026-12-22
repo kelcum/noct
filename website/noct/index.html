@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-mood="summer">
   <head>
     <meta charset="utf-8" />
     <script>
@@ -36,1007 +36,863 @@
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>NOCT · Roblox, tuned and verified</title>
+    <title>NOCT · Launch Roblox from somewhere nicer</title>
     <meta
       name="description"
-      content="NOCT is a fast, private Roblox launcher for Windows and macOS. It applies the Fast Flags Roblox still accepts, restyles the cursor and emote wheel, and checks Roblox's own log to confirm what took effect."
+      content="NOCT is a free Roblox launcher for Windows and Mac. Your games up front, your own settings for each one, and a straight answer about which Fast Flags Roblox really used."
     />
-    <meta name="theme-color" content="#101512" />
-    <link rel="icon" href="assets/brand/favicon.svg?v=0.4.0.1" type="image/svg+xml" />
-    <link rel="icon" href="assets/brand/favicon-32.png?v=0.4.0.1" sizes="32x32" type="image/png" />
-    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=0.4.0.1" />
+    <meta name="theme-color" content="#051826" />
+    <link rel="canonical" href="https://xan.gripe/noct/" />
+    <link rel="icon" href="assets/brand/favicon.svg?v=0.5.0" type="image/svg+xml" />
+    <link rel="icon" href="assets/brand/favicon-32.png?v=0.5.0" sizes="32x32" type="image/png" />
+    <link rel="apple-touch-icon" href="assets/brand/apple-touch-icon.png?v=0.5.0" />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://xan.gripe/noct/" />
-    <meta property="og:title" content="NOCT · Roblox, tuned and verified" />
+    <meta property="og:title" content="NOCT · Launch Roblox from somewhere nicer" />
     <meta
       property="og:description"
-      content="A fast, private Roblox launcher for Windows and macOS with Fast Flags Roblox actually accepts."
+      content="A free Roblox launcher for Windows and Mac, with your games up front and your own settings for each one."
     />
-    <meta property="og:image" content="https://xan.gripe/noct/assets/brand/og.png?v=0.4.0.1" />
+    <meta property="og:image" content="https://xan.gripe/noct/assets/brand/og.png?v=0.5.0" />
     <meta name="twitter:card" content="summary_large_image" />
-    <link rel="preload" href="assets/fonts/Geist-Variable.woff2?v=0.4.0.1" as="font" type="font/woff2" crossorigin />
-    <link rel="stylesheet" href="assets/site.css?v=0.4.0.1" />
-    <script>
-      document.documentElement.classList.add('js');
-    </script>
+    <link rel="preload" href="assets/fonts/Geist-Variable.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="assets/site.css?v=0.5.0" />
   </head>
   <body>
     <a class="skip" href="#main">Skip to content</a>
-    <div class="backdrop" aria-hidden="true"><span></span><span></span><span></span></div>
-    <div class="grain" aria-hidden="true"></div>
-
-    <header class="nav glass">
-      <a class="brand" href="./"
-        ><img src="assets/brand/wordmark.svg?v=0.4.0.1" alt="NOCT" width="116" height="26"
-      /></a>
-      <nav class="nav-links" aria-label="Sections">
-        <a href="#features">Features</a>
-        <a href="#customize">Customize</a>
-        <a href="#flags">Fast Flags</a>
-        <a href="#tour">Tour</a>
-        <a href="#privacy">Privacy</a>
-        <a href="https://discord.gg/x4n" rel="noopener">Discord</a>
-      </nav>
-      <noct-slot data-build="nav-cta">
-        <a class="btn btn-primary" href="#download">Download</a>
-      </noct-slot>
-    </header>
-
+    <div class="sky" id="top">
+      <div class="layer p0">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="assets/scenery.svg?v=0.5.0#sky" />
+        </svg>
+      </div>
+      <div class="halo"></div>
+      <div class="layer p1">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="assets/scenery.svg?v=0.5.0#far" />
+        </svg>
+      </div>
+      <div class="layer p2">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="assets/scenery.svg?v=0.5.0#hills" />
+        </svg>
+      </div>
+      <div class="layer p3">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="assets/scenery.svg?v=0.5.0#mid" />
+        </svg>
+      </div>
+      <div class="layer p4">
+        <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+          <use href="assets/scenery.svg?v=0.5.0#near" />
+        </svg>
+      </div>
+      <div class="flakes" aria-hidden="true">
+        <i style="--l: 0; --z: 4; --t: 11; --d: 0"></i><i style="--l: 37; --z: 4; --t: 16; --d: 3"></i
+        ><i style="--l: 74; --z: 4; --t: 21; --d: 6"></i><i style="--l: 111; --z: 4; --t: 13; --d: 9"></i
+        ><i style="--l: 30; --z: 4; --t: 18; --d: 12"></i><i style="--l: 67; --z: 4; --t: 23; --d: 15"></i
+        ><i style="--l: 104; --z: 4; --t: 15; --d: 18"></i><i style="--l: 23; --z: 4; --t: 20; --d: 21"></i
+        ><i style="--l: 60; --z: 4; --t: 12; --d: 0"></i><i style="--l: 97; --z: 4; --t: 17; --d: 3"></i
+        ><i style="--l: 16; --z: 4; --t: 22; --d: 6"></i><i style="--l: 53; --z: 4; --t: 14; --d: 9"></i
+        ><i style="--l: 90; --z: 4; --t: 19; --d: 12"></i><i style="--l: 9; --z: 4; --t: 11; --d: 15"></i
+        ><i style="--l: 46; --z: 4; --t: 16; --d: 18"></i><i style="--l: 83; --z: 4; --t: 21; --d: 21"></i
+        ><i style="--l: 2; --z: 4; --t: 13; --d: 0"></i><i style="--l: 39; --z: 4; --t: 18; --d: 3"></i
+        ><i style="--l: 76; --z: 4; --t: 23; --d: 6"></i><i style="--l: 113; --z: 4; --t: 15; --d: 9"></i
+        ><i style="--l: 32; --z: 4; --t: 20; --d: 12"></i><i style="--l: 69; --z: 4; --t: 12; --d: 15"></i
+        ><i style="--l: 106; --z: 4; --t: 17; --d: 18"></i><i style="--l: 25; --z: 4; --t: 22; --d: 21"></i
+        ><i style="--l: 62; --z: 4; --t: 14; --d: 0"></i><i style="--l: 99; --z: 4; --t: 19; --d: 3"></i
+        ><i style="--l: 18; --z: 4; --t: 11; --d: 6"></i><i style="--l: 55; --z: 4; --t: 16; --d: 9"></i
+        ><i style="--l: 92; --z: 4; --t: 21; --d: 12"></i><i style="--l: 11; --z: 4; --t: 13; --d: 15"></i
+        ><i style="--l: 48; --z: 4; --t: 18; --d: 18"></i><i style="--l: 85; --z: 4; --t: 23; --d: 21"></i
+        ><i style="--l: 4; --z: 4; --t: 15; --d: 0"></i><i style="--l: 41; --z: 4; --t: 20; --d: 3"></i>
+      </div>
+      <header>
+        <a href="#top" aria-label="NOCT, back to top"
+          ><img src="assets/brand/wordmark.svg?v=0.5.0" alt="NOCT" width="116" height="26"
+        /></a>
+        <nav aria-label="Main">
+          <a href="#app">The app</a><a href="#customize">Customize</a><a href="#flags">Fast Flags</a
+          ><a href="https://discord.gg/x4n" rel="noopener">Discord</a><a href="#download">Download</a>
+        </nav>
+      </header>
+      <div class="season" role="group" aria-label="Season of this page">
+        <button type="button" data-mood="summer" aria-pressed="true" aria-label="Summer">
+          <svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="4" />
+            <path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2" /></svg
+          ><span>Summer</span></button
+        ><button type="button" data-mood="autumn" aria-pressed="false" aria-label="Autumn">
+          <svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M5 19C5 9 11 5 20 4c0 10-5 15-12 14M5 21c1-5 4-8 9-10" /></svg
+          ><span>Autumn</span></button
+        ><button type="button" data-mood="winter" aria-pressed="false" aria-label="Winter">
+          <svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <path d="M12 3v18M4.2 7.5l15.6 9M19.8 7.5l-15.6 9M12 3l-2 2.4M12 3l2 2.4M12 21l-2-2.4M12 21l2-2.4" /></svg
+          ><span>Winter</span></button
+        ><button type="button" data-mood="spring" aria-pressed="false" aria-label="Spring">
+          <svg
+            class="ic"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+            aria-hidden="true"
+          >
+            <circle cx="12" cy="12" r="2" />
+            <path
+              d="M12 10c-3-3-2-7 0-7s3 4 0 7M14 12c3-3 7-2 7 0s-4 3-7 0M12 14c3 3 2 7 0 7s-3-4 0-7M10 12c-3 3-7 2-7 0s4-3 7 0"
+            /></svg
+          ><span>Spring</span>
+        </button>
+      </div>
+      <section class="hero" aria-labelledby="headline">
+        <h1 id="headline">Launch Roblox <br />from somewhere nicer.</h1>
+        <p>
+          NOCT is a free launcher for Windows and Mac. Your games up front, your own settings for each one, and a
+          straight answer about which Fast Flags Roblox really used.
+        </p>
+        <div class="cta">
+          <noct-slot data-build="hero-cta">
+            <a class="btn main" href="download/NOCT_0.4.1_x64-setup.exe" download
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
+              >Download for Windows</a
+            >
+            <a class="btn side" href="download/NOCT_0.4.1_universal.dmg" download
+              ><svg
+                class="ic"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
+              >Download for Mac</a
+            >
+          </noct-slot>
+        </div>
+        <p class="phone-note">Open this page on your Windows PC or Mac to download NOCT.</p>
+      </section>
+    </div>
     <main id="main">
-      <section class="hero wrap">
-        <div class="launch-grid">
-          <div class="intro">
-            <p class="kicker reveal">Free Roblox launcher</p>
-            <h1 class="reveal">Roblox, tuned<br /><span class="accent-text">and verified.</span></h1>
-            <p class="lead reveal">
-              Set a frame limit, choose a server and give each game its own profile. NOCT checks Roblox’s log after
-              launch so you can see which Fast Flags took effect.
-            </p>
-            <div class="cta reveal">
-              <noct-slot data-build="hero-cta">
-                <a class="btn btn-primary" href="download/NOCT_0.4.1_x64-setup.exe" download
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 21h14" />
-                  </svg>
-                  Download for Windows</a
-                >
-                <a class="btn btn-primary" href="download/NOCT_0.4.1_universal.dmg" download
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 21h14" />
-                  </svg>
-                  Download for Mac</a
-                >
-              </noct-slot>
-            </div>
-            <p class="phone-note reveal">Open this page on your Windows PC or Mac to download NOCT.</p>
-            <noct-slot data-build="hero-meta">
-              <p class="cta-meta reveal">
-                Version 0.4.1 · Windows 10 &amp; 11 (64-bit) and macOS 11 or later · updates itself
-              </p>
-            </noct-slot>
-            <a class="explore" href="#tour">Explore the launcher <span aria-hidden="true">↓</span></a>
-          </div>
-          <div class="optic reveal">
-            <div class="lens">
+      <section class="ridge" id="app" aria-label="The app">
+        <div class="screen">
+          <div class="pan">
+            <div>
               <img
-                src="assets/brand/icon.svg?v=0.4.0.1"
-                width="1024"
-                height="1024"
-                alt="NOCT’s N inside a night vision lens"
-              />
+                src="shots/home.webp?v=0.5.0"
+                width="1770"
+                height="1140"
+                alt="NOCT’s Home page: the game you’re playing as a big picture, four recent games beside it, and a box to join any game."
+              /><span class="beam"></span>
             </div>
-            <button type="button" class="play-boot" aria-haspopup="dialog">
-              <svg viewBox="0 0 16 16" width="14" height="14" fill="currentColor" aria-hidden="true">
-                <path d="M3 1L15 8L3 15Z" /></svg
-              >Play startup
+          </div>
+        </div>
+        <p class="tell">
+          Flip through
+          <span role="button" tabindex="0" class="hot" data-spot="56.66,9.21,41.17,66.61">the games you played</span>,
+          go
+          <span role="button" tabindex="0" class="hot" data-spot="4.79,64.13,17.8,7.63"
+            >straight back to your server</span
+          >,
+          <span role="button" tabindex="0" class="hot" data-spot="22.26,64.13,15.28,7.63">send a friend the link</span>,
+          or <span role="button" tabindex="0" class="hot" data-spot="2.43,80.82,49.51,8.16">paste a game</span> and let
+          NOCT
+          <span role="button" tabindex="0" class="hot" data-spot="22.36,82.01,15.85,5.79">find the lowest ping</span>.
+          Every game can have
+          <span role="button" tabindex="0" class="hot" data-spot="53.32,77.53,22.09,14.84">its own profile</span>, and
+          <span role="button" tabindex="0" class="hot" data-spot="2.77,93.95,94.46,5.79">the bar at the bottom</span>
+          shows how Roblox is doing.
+        </p>
+      </section>
+      <section class="woods" id="customize">
+        <div class="dark">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="assets/scenery.svg?v=0.5.0#woods" />
+          </svg>
+        </div>
+        <div class="seen" aria-hidden="true">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="assets/scenery.svg?v=0.5.0#woods" />
+          </svg>
+          <div class="find" style="left: 64%; top: 40%">
+            <svg viewBox="-60 -60 120 120" class="find-art" fill="none" stroke="#e4ffec" stroke-width="5">
+              <circle r="36" />
+              <path d="M0 -54V-22M0 54V22M-54 0H-22M54 0H22" />
+              <circle r="4" fill="#e4ffec" stroke="none" />
+            </svg>
+          </div>
+          <div class="find" style="left: 84%; top: 34%">
+            <svg viewBox="-60 -60 120 120" class="find-art">
+              <path d="M0 0L-20.3 -52.2A56 56 0 0 1 20.3 -52.2Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="0.0" y="-37.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">1</text>
+              <path d="M0 0L22.6 -51.2A56 56 0 0 1 51.2 -22.6Z" fill="#e4ffec" stroke="#0b2417" stroke-width="2" />
+              <text x="29.0" y="-25.0" text-anchor="middle" font-size="11" font-weight="700" fill="#0b2417">2</text>
+              <path d="M0 0L52.2 -20.3A56 56 0 0 1 52.2 20.3Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="41.0" y="4.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">3</text>
+              <path d="M0 0L51.2 22.6A56 56 0 0 1 22.6 51.2Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="29.0" y="33.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">4</text>
+              <path d="M0 0L20.3 52.2A56 56 0 0 1 -20.3 52.2Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="0.0" y="45.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">5</text>
+              <path d="M0 0L-22.6 51.2A56 56 0 0 1 -51.2 22.6Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="-29.0" y="33.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">6</text>
+              <path d="M0 0L-52.2 20.3A56 56 0 0 1 -52.2 -20.3Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="-41.0" y="4.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">7</text>
+              <path d="M0 0L-51.2 -22.6A56 56 0 0 1 -22.6 -51.2Z" fill="#1d5a3b" stroke="#0b2417" stroke-width="2" />
+              <text x="-29.0" y="-25.0" text-anchor="middle" font-size="11" font-weight="700" fill="#e4ffec">8</text>
+              <circle r="25" fill="#0b2417" />
+            </svg>
+          </div>
+          <div class="find" style="left: 52%; top: 66%"><span class="find-type">Aa</span></div>
+          <div class="find" style="left: 88%; top: 70%">
+            <svg viewBox="-60 -60 120 120" class="find-art">
+              <circle r="52" fill="#0f3b26" />
+              <path d="M-52 6H52A52 52 0 0 1 -52 6Z" fill="#8fd9a8" />
+              <circle r="19" cy="4" fill="#e4ffec" />
+              <path d="M-50 14H50A52 52 0 0 1 -50 14Z" fill="#2c7a50" />
+            </svg>
+          </div>
+          <div class="find" style="left: 70%; top: 78%">
+            <svg
+              viewBox="-60 -60 120 120"
+              class="find-art"
+              fill="none"
+              stroke="#e4ffec"
+              stroke-width="7"
+              stroke-linecap="round"
+            >
+              <path d="M-44 -8V8M-28 -24V24M-12 -44V44M4 -18V18M20 -34V34M36 -12V12" />
+            </svg>
+          </div>
+          <div class="find" style="left: 76%; top: 54%">
+            <svg viewBox="-60 -60 120 120" class="find-art" fill="none" stroke="#e4ffec" stroke-width="5">
+              <circle cx="-16" cy="-12" r="28" />
+              <circle cx="16" cy="-12" r="28" />
+              <circle cy="16" r="28" />
+            </svg>
+          </div>
+        </div>
+        <svg
+          class="ring"
+          viewBox="-100 -100 200 200"
+          fill="none"
+          stroke="var(--accent)"
+          stroke-width=".8"
+          aria-hidden="true"
+        >
+          <circle r="92.5" stroke-width="2.4" />
+          <path d="M0 -94V-99" transform="rotate(0)" />
+          <path d="M0 -96.5V-99" transform="rotate(5)" />
+          <path d="M0 -96.5V-99" transform="rotate(10)" />
+          <path d="M0 -96.5V-99" transform="rotate(15)" />
+          <path d="M0 -96.5V-99" transform="rotate(20)" />
+          <path d="M0 -96.5V-99" transform="rotate(25)" />
+          <path d="M0 -94V-99" transform="rotate(30)" />
+          <path d="M0 -96.5V-99" transform="rotate(35)" />
+          <path d="M0 -96.5V-99" transform="rotate(40)" />
+          <path d="M0 -96.5V-99" transform="rotate(45)" />
+          <path d="M0 -96.5V-99" transform="rotate(50)" />
+          <path d="M0 -96.5V-99" transform="rotate(55)" />
+          <path d="M0 -94V-99" transform="rotate(60)" />
+          <path d="M0 -96.5V-99" transform="rotate(65)" />
+          <path d="M0 -96.5V-99" transform="rotate(70)" />
+          <path d="M0 -96.5V-99" transform="rotate(75)" />
+          <path d="M0 -96.5V-99" transform="rotate(80)" />
+          <path d="M0 -96.5V-99" transform="rotate(85)" />
+          <path d="M0 -94V-99" transform="rotate(90)" />
+          <path d="M0 -96.5V-99" transform="rotate(95)" />
+          <path d="M0 -96.5V-99" transform="rotate(100)" />
+          <path d="M0 -96.5V-99" transform="rotate(105)" />
+          <path d="M0 -96.5V-99" transform="rotate(110)" />
+          <path d="M0 -96.5V-99" transform="rotate(115)" />
+          <path d="M0 -94V-99" transform="rotate(120)" />
+          <path d="M0 -96.5V-99" transform="rotate(125)" />
+          <path d="M0 -96.5V-99" transform="rotate(130)" />
+          <path d="M0 -96.5V-99" transform="rotate(135)" />
+          <path d="M0 -96.5V-99" transform="rotate(140)" />
+          <path d="M0 -96.5V-99" transform="rotate(145)" />
+          <path d="M0 -94V-99" transform="rotate(150)" />
+          <path d="M0 -96.5V-99" transform="rotate(155)" />
+          <path d="M0 -96.5V-99" transform="rotate(160)" />
+          <path d="M0 -96.5V-99" transform="rotate(165)" />
+          <path d="M0 -96.5V-99" transform="rotate(170)" />
+          <path d="M0 -96.5V-99" transform="rotate(175)" />
+          <path d="M0 -94V-99" transform="rotate(180)" />
+          <path d="M0 -96.5V-99" transform="rotate(185)" />
+          <path d="M0 -96.5V-99" transform="rotate(190)" />
+          <path d="M0 -96.5V-99" transform="rotate(195)" />
+          <path d="M0 -96.5V-99" transform="rotate(200)" />
+          <path d="M0 -96.5V-99" transform="rotate(205)" />
+          <path d="M0 -94V-99" transform="rotate(210)" />
+          <path d="M0 -96.5V-99" transform="rotate(215)" />
+          <path d="M0 -96.5V-99" transform="rotate(220)" />
+          <path d="M0 -96.5V-99" transform="rotate(225)" />
+          <path d="M0 -96.5V-99" transform="rotate(230)" />
+          <path d="M0 -96.5V-99" transform="rotate(235)" />
+          <path d="M0 -94V-99" transform="rotate(240)" />
+          <path d="M0 -96.5V-99" transform="rotate(245)" />
+          <path d="M0 -96.5V-99" transform="rotate(250)" />
+          <path d="M0 -96.5V-99" transform="rotate(255)" />
+          <path d="M0 -96.5V-99" transform="rotate(260)" />
+          <path d="M0 -96.5V-99" transform="rotate(265)" />
+          <path d="M0 -94V-99" transform="rotate(270)" />
+          <path d="M0 -96.5V-99" transform="rotate(275)" />
+          <path d="M0 -96.5V-99" transform="rotate(280)" />
+          <path d="M0 -96.5V-99" transform="rotate(285)" />
+          <path d="M0 -96.5V-99" transform="rotate(290)" />
+          <path d="M0 -96.5V-99" transform="rotate(295)" />
+          <path d="M0 -94V-99" transform="rotate(300)" />
+          <path d="M0 -96.5V-99" transform="rotate(305)" />
+          <path d="M0 -96.5V-99" transform="rotate(310)" />
+          <path d="M0 -96.5V-99" transform="rotate(315)" />
+          <path d="M0 -96.5V-99" transform="rotate(320)" />
+          <path d="M0 -96.5V-99" transform="rotate(325)" />
+          <path d="M0 -94V-99" transform="rotate(330)" />
+          <path d="M0 -96.5V-99" transform="rotate(335)" />
+          <path d="M0 -96.5V-99" transform="rotate(340)" />
+          <path d="M0 -96.5V-99" transform="rotate(345)" />
+          <path d="M0 -96.5V-99" transform="rotate(350)" />
+          <path d="M0 -96.5V-99" transform="rotate(355)" />
+        </svg>
+        <div class="copy">
+          <h2>There’s more in the dark.</h2>
+          <p>Move the lens. Everything it finds in here is something you can change in Roblox.</p>
+          <div class="pick">
+            <button type="button" data-x="64" data-y="40" aria-pressed="true">
+              Cursor<span
+                ><b>Scope, Focus, Dial and more in your color and size, or your own picture. Shift Lock too.</b></span
+              ></button
+            ><button type="button" data-x="84" data-y="34" aria-pressed="false">
+              Emote wheel<span
+                ><b>Put a picture behind your emotes. NOCT cuts it into a circle and keeps the slots on top.</b></span
+              ></button
+            ><button type="button" data-x="52" data-y="66" aria-pressed="false">
+              Font<span><b>Your own font across the Roblox interface.</b></span></button
+            ><button type="button" data-x="88" data-y="70" aria-pressed="false">
+              Sky<span
+                ><b>Five built-in skies or your own 360° picture, in games that use the default sky.</b></span
+              ></button
+            ><button type="button" data-x="70" data-y="78" aria-pressed="false">
+              Death sound<span><b>Swap the sound you hear when your character resets.</b></span></button
+            ><button type="button" data-x="76" data-y="54" aria-pressed="false">
+              Shaders<span
+                ><b
+                  >Eight color looks over your game, like the night vision in this lens. Windows only, and nothing is
+                  loaded into Roblox.</b
+                ></span
+              >
             </button>
           </div>
         </div>
-        <dialog id="boot-film" aria-label="NOCT startup">
-          <button type="button" aria-label="Close startup preview">×</button>
-          <video src="assets/startup.mp4?v=0.4.0.1" preload="none" muted playsinline controls></video>
-        </dialog>
-        <div class="hero-shot reveal">
-          <div class="frame glass">
+      </section>
+      <section class="lake" id="flags">
+        <div class="vista">
+          <div class="layer">
+            <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+              <use href="assets/scenery.svg?v=0.5.0#shore" />
+            </svg>
+          </div>
+          <div class="fade"></div>
+          <div class="wrap">
+            <div class="lead">
+              <h2>What you set, and what Roblox used.</h2>
+              <p>
+                Since September 2025, Roblox reads 18 Fast Flags and quietly ignores the rest. NOCT explains those 18,
+                writes the ones you pick, and reads Roblox’s own log after every launch to see what stuck.
+              </p>
+            </div>
+            <div class="signs">
+              <div class="sign">
+                <div class="board"><code>FFlagHandleAltEnterFullscreenManually</code><strong>False</strong></div>
+                <div class="post"></div>
+                <div class="answer">
+                  <strong
+                    ><svg
+                      class="ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    >Accepted</strong
+                  >
+                  <p>Alt+Enter gives you exclusive fullscreen</p>
+                </div>
+              </div>
+              <div class="sign">
+                <div class="board"><code>FIntDebugForceMSAASamples</code><strong>4</strong></div>
+                <div class="post"></div>
+                <div class="answer">
+                  <strong
+                    ><svg
+                      class="ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M5 12.5l4.5 4.5L19 7.5" /></svg
+                    >Accepted</strong
+                  >
+                  <p>Smoother edges, always 4 samples</p>
+                </div>
+              </div>
+              <div class="sign">
+                <div class="board"><code>FFlagDebugDisablePostFx</code><strong>True</strong></div>
+                <div class="post"></div>
+                <div class="answer no">
+                  <strong
+                    ><svg
+                      class="ic"
+                      viewBox="0 0 24 24"
+                      fill="none"
+                      stroke="currentColor"
+                      stroke-width="2"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"
+                      aria-hidden="true"
+                    >
+                      <path d="M6 6l12 12M18 6L6 18" /></svg
+                    >Denied</strong
+                  >
+                  <p>Not on Roblox’s list, so NOCT tells you</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="wrap">
+          <noct-slot data-build="flags">
+            <details class="flaglist">
+              <summary>See all 18 flags Roblox still reads</summary>
+              <ul>
+                <li>
+                  <b>Roblox handles Alt+Enter</b><code>FFlagHandleAltEnterFullscreenManually</code>
+                  <p>
+                    When off, Alt+Enter is handled by Direct3D instead of Roblox, which allows exclusive fullscreen.
+                  </p>
+                </li>
+                <li>
+                  <b>Ignore Windows display scaling</b><code>DFFlagDisableDPIScale</code>
+                  <p>
+                    Renders at your display&#39;s full resolution instead of reducing quality when Windows scaling is
+                    above 100%.
+                  </p>
+                </li>
+                <li>
+                  <b>Anti-aliasing samples (MSAA)</b><code>FIntDebugForceMSAASamples</code>
+                  <p>
+                    Forces a fixed number of multisample anti-aliasing samples instead of Roblox&#39;s automatic choice.
+                  </p>
+                </li>
+                <li>
+                  <b>Texture quality override</b><code>DFFlagTextureQualityOverrideEnabled</code>
+                  <p>Lets the texture quality level below take effect.</p>
+                </li>
+                <li>
+                  <b>Texture quality level</b><code>DFIntTextureQualityOverride</code>
+                  <p>Forces texture resolution from 0 (lowest) to 3 (highest).</p>
+                </li>
+                <li>
+                  <b>Force graphics quality level</b><code>DFIntDebugFRMQualityLevelOverride</code>
+                  <p>Locks Roblox&#39;s internal graphics quality level (1–21), overriding the in-game slider.</p>
+                </li>
+                <li>
+                  <b>Prefer Vulkan</b><code>FFlagDebugGraphicsPreferVulkan</code>
+                  <p>Asks Roblox to render with Vulkan instead of its default graphics API.</p>
+                </li>
+                <li>
+                  <b>Prefer OpenGL</b><code>FFlagDebugGraphicsPreferOpenGL</code>
+                  <p>Asks Roblox to render with OpenGL instead of its default graphics API.</p>
+                </li>
+                <li>
+                  <b>Prefer Direct3D 11</b><code>FFlagDebugGraphicsPreferD3D11</code>
+                  <p>Asks Roblox to render with Direct3D 11. <em>Roblox is removing it.</em></p>
+                </li>
+                <li>
+                  <b>Gray sky</b><code>FFlagDebugSkyGray</code>
+                  <p>Replaces the skybox with a flat gray sky.</p>
+                </li>
+                <li>
+                  <b>Grass distance (minimum)</b><code>FIntFRMMinGrassDistance</code>
+                  <p>Lower bound for how far away terrain grass is drawn.</p>
+                </li>
+                <li>
+                  <b>Grass distance (maximum)</b><code>FIntFRMMaxGrassDistance</code>
+                  <p>Upper bound for how far away terrain grass is drawn.</p>
+                </li>
+                <li>
+                  <b>Grass motion</b><code>FIntGrassMovementReducedMotionFactor</code>
+                  <p>
+                    Scales how much terrain grass sways. Roblox lists it under user-interface settings.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+                <li>
+                  <b>Pause lighting voxelizer</b><code>DFFlagDebugPauseVoxelizer</code>
+                  <p>
+                    Stops Roblox from updating its voxel lighting data.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+                <li>
+                  <b>Mesh detail distance · level 0</b><code>DFIntCSGLevelOfDetailSwitchingDistance</code>
+                  <p>
+                    Distance at which solid-modelling (CSG) parts first drop from full detail.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+                <li>
+                  <b>Mesh detail distance · level 1→2</b><code>DFIntCSGLevelOfDetailSwitchingDistanceL12</code>
+                  <p>
+                    Distance at which solid-modelling (CSG) parts drop from detail level 1 to 2.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+                <li>
+                  <b>Mesh detail distance · level 2→3</b><code>DFIntCSGLevelOfDetailSwitchingDistanceL23</code>
+                  <p>
+                    Distance at which solid-modelling (CSG) parts drop from detail level 2 to 3.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+                <li>
+                  <b>Mesh detail distance · level 3→4</b><code>DFIntCSGLevelOfDetailSwitchingDistanceL34</code>
+                  <p>
+                    Distance at which solid-modelling (CSG) parts drop from detail level 3 to 4.
+                    <em>Allowed, but its effect isn’t documented.</em>
+                  </p>
+                </li>
+              </ul>
+              <p class="source">
+                Checked 2026-12-13 against
+                <a href="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569"
+                  >Roblox’s own list</a
+                >.
+              </p>
+            </details>
+          </noct-slot>
+        </div>
+      </section>
+      <section class="camp" id="more">
+        <div class="bank">
+          <svg viewBox="0 0 1600 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="assets/scenery.svg?v=0.5.0#banks" />
+          </svg>
+        </div>
+        <div class="wrap">
+          <div class="recap">
+            <div>
+              <h2>Where did the week go?</h2>
+              <p>
+                Recap adds up your hours, top games and streak for 7 days, 30 days or the whole year, and makes a
+                picture you can share. It’s counted while NOCT is open and never leaves your computer.
+              </p>
+            </div>
             <img
-              src="shots/home.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              fetchpriority="high"
-              alt="NOCT's home screen while playing: Restart and rejoin, the lowest-ping server choice, and a Now playing card with the game, play time and server city."
+              src="shots/recap.webp?v=0.5.0"
+              width="1770"
+              height="1140"
+              loading="lazy"
+              alt="Recap: hours played in 7 days, a bar for each day and a list of the most played games."
             />
           </div>
-        </div>
-        <div class="strip reveal" aria-label="What NOCT covers">
-          <span>Fast Flags</span><span>Profiles</span><span>FPS limit</span><span>Emote wheel</span><span>Cursor</span
-          ><span>Discord</span>
-        </div>
-      </section>
-
-      <div class="wrap">
-        <div class="stats glass reveal" role="list" aria-label="At a glance">
-          <div class="stat" role="listitem"><strong>Explained</strong><span>all 18 allowlisted Fast Flags</span></div>
-          <div class="stat" role="listitem">
-            <strong>Verified</strong><span>every launch, against Roblox's own log</span>
+          <dl class="pack">
+            <div>
+              <dt>Profiles</dt>
+              <dd>
+                Competitive, Balanced, Quality, Potato and Custom, each with its own flags, frame-rate limit and
+                priority. Give any game its own.
+              </dd>
+            </div>
+            <div>
+              <dt>Servers</dt>
+              <dd>Join the lowest ping, or pick a region. NOCT measures your ping to every Roblox region first.</dd>
+            </div>
+            <div>
+              <dt>Older Roblox</dt>
+              <dd>
+                An update got in your way? Go back a version or a few, and return to the latest in one click. Roblox
+                only lets recent versions join games, and NOCT tells you when one is too old.
+              </dd>
+            </div>
+            <div>
+              <dt>Live numbers</dt>
+              <dd>
+                Frame rate, CPU, memory and GPU while you play. A dash when something can’t be measured, never a guess.
+              </dd>
+            </div>
+            <div>
+              <dt>Discord</dt>
+              <dd>Show your game and a Join button on your profile. Off until you turn it on.</dd>
+            </div>
+            <div>
+              <dt>Seasons</dt>
+              <dd>
+                Snow, petals, fireflies and falling leaves behind the app, with lights for Christmas and bats for
+                Halloween.
+              </dd>
+            </div>
+            <div>
+              <dt>Undo</dt>
+              <dd>Every file NOCT changes is backed up first. Switch something off and the original comes back.</dd>
+            </div>
+            <div>
+              <dt>Privacy</dt>
+              <dd>
+                No account, ads, telemetry or cookies. Nothing is injected into Roblox, and its anti-cheat is never
+                touched.
+              </dd>
+            </div>
+          </dl>
+          <div class="ask" id="faq">
+            <h2>Good questions.</h2>
+            <div class="folds">
+              <details>
+                <summary>Can I get banned for using NOCT?</summary>
+                <p>
+                  NOCT launches the normal Roblox client and only changes settings and content files, the way launchers
+                  have for years. It never injects code, reads memory or touches Roblox’s anti-cheat. Roblox doesn’t
+                  endorse third-party launchers, so nobody can promise anything on Roblox’s behalf.
+                </p>
+              </details>
+              <details>
+                <summary>What does NOCT connect to?</summary>
+                <p>
+                  Roblox’s public services, to see the latest version, the flag values Roblox publishes and the names
+                  and pictures of your games. xan.gripe, for updates. If you use them, server picking and server
+                  locations ask RoValra, ping tests reach Amazon’s data centers, and the version picker reads a list on
+                  GitHub. The Discord app on your computer, if you turn it on. It never reads your Roblox cookies,
+                  sign-in tickets, passwords or tokens. The
+                  <a href="privacy/">privacy page</a> lists every request.
+                </p>
+              </details>
+              <details>
+                <summary>What do the profiles change?</summary>
+                <ul>
+                  <li>
+                    Competitive: uncapped frame rate, above-normal priority, no multisampling, no terrain grass and
+                    exclusive fullscreen on Alt+Enter.
+                  </li>
+                  <li>Balanced: frame rate capped to your display, and exclusive fullscreen on Alt+Enter.</li>
+                  <li>
+                    Quality: full resolution on scaled displays, 4× multisampling, highest textures, capped to your
+                    display.
+                  </li>
+                  <li>Potato: lowest graphics level and textures, no multisampling, no grass, gray sky and 60 FPS.</li>
+                  <li>Custom: nothing until you change it.</li>
+                </ul>
+                <p>NOCT doesn’t claim any of them makes Roblox faster on your PC.</p>
+              </details>
+              <details>
+                <summary>Where’s the FPS unlocker flag?</summary>
+                <p>
+                  Roblox stopped reading <code>DFIntTaskSchedulerTargetFps</code> in 2025. NOCT sets Roblox’s own
+                  frame-rate cap instead, which still works. If another launcher has locked that settings file, NOCT
+                  tells you and leaves the lock alone.
+                </p>
+              </details>
+              <details>
+                <summary>Does it work alongside Fishstrap or Bloxstrap?</summary>
+                <p>
+                  Yes. NOCT uses Roblox’s official install and doesn’t take over game links from the website. It sees
+                  other launchers’ copies of Roblox and never changes their files. The Microsoft Store edition of Roblox
+                  can’t be used, because its files are sealed.
+                </p>
+              </details>
+              <details>
+                <summary>Can I use my own picture for the emote wheel?</summary>
+                <p>
+                  Yes. NOCT cuts it into a circle, darkens it a little so emotes stay readable, and draws Roblox-style
+                  slots over it. The preview shows exactly what you’ll get in game.
+                </p>
+              </details>
+              <details>
+                <summary>Can NOCT add shaders?</summary>
+                <p>
+                  Yes, on Windows, without injecting anything. Injected shaders, ReShade included, get caught by
+                  Roblox’s anti-cheat. NOCT grades a capture of Roblox’s window, as screen recorders do, and lays the
+                  result over the game while you play. For experiences you build yourself, the same looks come as a
+                  Roblox Studio script.
+                </p>
+              </details>
+              <details>
+                <summary>Why don’t I see my sky or font in some games?</summary>
+                <p>
+                  NOCT replaces Roblox’s default sky and built-in fonts. Games that set their own sky, or draw text with
+                  their own fonts, show theirs instead, as they do with every launcher. Changes appear the next time
+                  Roblox starts.
+                </p>
+              </details>
+              <details>
+                <summary>Why does the FPS counter say it needs permission?</summary>
+                <p>
+                  NOCT counts Direct3D frames through Windows event tracing, which only administrators and the
+                  “Performance Log Users” group may use. NOCT explains how to allow it but never changes Windows
+                  security settings itself. macOS doesn’t let other apps count Roblox’s frames at all, so on a Mac the
+                  counter shows a dash.
+                </p>
+              </details>
+              <details>
+                <summary>How do I remove it?</summary>
+                <p>
+                  On Windows, uninstall it from Installed apps: the uninstaller removes the flags and customizations
+                  NOCT applied and restores Roblox’s original frame-rate setting. On a Mac, use Settings → Backups &amp;
+                  recovery to undo NOCT’s changes first, then move NOCT to the Bin.
+                </p>
+              </details>
+            </div>
           </div>
-          <div class="stat" role="listitem"><strong>Private</strong><span>no trackers, accounts or ads</span></div>
-          <div class="stat" role="listitem"><strong>Hands-off</strong><span>no injection, cookies or tokens</span></div>
-        </div>
-      </div>
-
-      <section id="features" class="wrap">
-        <p class="eyebrow reveal">Everything in one place</p>
-        <h2 class="reveal">
-          Everything a launcher should do.<br /><span class="accent-text">Nothing it shouldn't.</span>
-        </h2>
-        <div class="bento">
-          <article class="card glass span-4 wide reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z" />
-                <path d="M4 22v-7" />
-              </svg>
-            </div>
-            <h3>Fast Flags you can actually read</h3>
-            <p>
-              Every flag Roblox still accepts, in plain language: what it changes, how sure anyone is about that, where
-              the information comes from, and Roblox's own published value. Conflicts, like two graphics APIs at once,
-              are caught and fixed in one click.
-            </p>
-            <div class="tags">
-              <span>Rendering</span><span>Graphics</span><span>Performance</span><span>UI</span><span>Debug</span
-              ><span>Engine</span>
-            </div>
-          </article>
-          <article class="card glass span-2 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"
-                />
-                <path d="m9 12 2 2 4-4" />
-              </svg>
-            </div>
-            <h3>Verified on your computer</h3>
-            <p>After each launch: accepted, denied or not read, per flag, with the Roblox version it was checked on.</p>
-          </article>
-          <article class="card glass span-2 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <polygon points="6 3 20 12 6 21 6 3" />
-              </svg>
-            </div>
-            <h3>Launch, or jump straight in</h3>
-            <p>
-              Open Roblox, or paste a game or <code>roblox://</code> link. Already playing? Restart and rejoin
-              force-quits Roblox and puts you back in the same server. While you play, NOCT minimizes, hides in the tray
-              or leaves completely, as you like.
-            </p>
-          </article>
-          <article class="card glass span-2 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path
-                  d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z"
-                />
-                <path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" />
-                <path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" />
-              </svg>
-            </div>
-            <h3>Profiles</h3>
-            <p>Competitive, Balanced, Quality, Potato and your own. Duplicate, export, import and set a default.</p>
-          </article>
-          <article class="card glass span-2 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="m12 14 4-4" />
-                <path d="M3.34 19a10 10 0 1 1 17.32 0" />
-              </svg>
-            </div>
-            <h3>Measured, not promised</h3>
-            <p>
-              Live CPU, memory and GPU for Roblox and your computer, plus frame rate where Windows allows. A dash, never
-              a guess.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z" />
-              </svg>
-            </div>
-            <h3>Discord Rich Presence</h3>
-            <p>
-              The game you're in, with its icon and your play time, and buttons for friends to join your server or see
-              your profile. Off until you turn it on, and every part has its own switch.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </div>
-            <h3>Easy to undo</h3>
-            <p>
-              Backups with history, one-click recovery, diagnostics without secrets, and an uninstaller that puts Roblox
-              back exactly as it was.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-                <path d="M12 7v5l4 2" />
-              </svg>
-            </div>
-            <h3>Now playing and recent games</h3>
-            <p>
-              See the game and server you're in, copy a link that drops friends into your exact server, and find your
-              way back to any server you played, with its city. Pin favorites, search, see your most played, and give a
-              game its own profile. Kept on your computer only.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 20a8 8 0 1 0 0-16 8 8 0 0 0 0 16Z" />
-                <path d="M2 12h20" />
-                <path d="M12 4a12 12 0 0 1 0 16 12 12 0 0 1 0-16Z" />
-              </svg>
-            </div>
-            <h3>Lowest-ping servers</h3>
-            <p>
-              Join the server with the lowest ping, or one in the region you pick (NA East, Europe West, Asia and more).
-              NOCT measures your ping to every Roblox region and only joins servers that are open right now.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" />
-                <path d="M3 3v5h5" />
-              </svg>
-            </div>
-            <h3>Older Roblox versions</h3>
-            <p>
-              A Roblox update got in your way? Go back one version or a few, downloaded from Roblox and kept apart from
-              your normal install, with one click back to the latest. Roblox only lets recent versions join games, and
-              NOCT tells you when one is too old. On Windows and Mac.
-            </p>
-          </article>
-          <article class="card glass span-3 reveal">
-            <div class="icon">
-              <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-              >
-                <path d="M12 3v3" />
-                <path d="M18.36 5.64l-2.12 2.12" />
-                <path d="M21 12h-3" />
-                <path d="M8 21h8" />
-                <path d="M6 17a6 6 0 1 1 12 0" />
-              </svg>
-            </div>
-            <h3>Shaders and skies</h3>
-            <p>
-              Eight color-grading looks including Night vision with fine-tuning sliders, laid over your game while you
-              play without touching Roblox, so its anti-cheat has nothing to see. Plus built-in skies, or your own 360°
-              picture. Shaders are Windows only, with a hotkey that works in game.
-            </p>
-          </article>
         </div>
       </section>
-
-      <section id="how" class="wrap spotlight">
-        <div class="spot-text reveal">
-          <p class="eyebrow">Why NOCT</p>
-          <h2>Most flag lists stopped <span class="accent-text">working in 2025.</span></h2>
-          <p class="lead">
-            Since 29 September 2025, Roblox only reads local Fast Flags on its
-            <a
-              class="inline"
-              href="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569"
-              >published allowlist</a
-            >. Everything else is silently ignored, including the old FPS unlocker.
-          </p>
-          <ul>
-            <li><b>Only allowlisted flags,</b> so nothing you set is quietly thrown away</li>
-            <li><b>Checked every launch</b> against the lines Roblox writes for what it loaded and denied</li>
-            <li><b>Frame-rate limit</b> through Roblox's own setting, which still works</li>
-          </ul>
+      <section class="dawn" id="download" aria-labelledby="morning">
+        <div class="layer p0">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="assets/scenery.svg?v=0.5.0#dawn-sky" />
+          </svg>
         </div>
-        <figure class="log glass reveal" aria-label="Excerpt from a real Roblox client log">
-          <figcaption>Roblox client log · 0.742</figcaption>
-          <pre><code><span class="t">13:41:18.584</span> LoadClientSettingsFromLocal: "{
-  <span class="k">"FFlagHandleAltEnterFullscreenManually"</span>: <span class="v">"False"</span>
-}"
-<span class="t">13:41:18.585</span> Successfully loaded flags
-<span class="t dim">…another launcher's file:</span>
-<span class="t">16:02:22.645</span> <span class="d">Denied local configuration for: FFlagDebugDisablePostFx</span>
-<span class="t">16:02:22.645</span> <span class="d">Denied local configuration for: FIntRenderShadowIntensity</span></code></pre>
-          <div class="verdicts">
-            <span class="chip ok">Accepted · 0.742</span>
-            <span class="chip bad">Denied by Roblox</span>
+        <div class="layer p1">
+          <svg viewBox="0 0 1600 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+            <use href="assets/scenery.svg?v=0.5.0#dawn-hills" />
+          </svg>
+        </div>
+        <div class="seam"></div>
+        <div class="soil"></div>
+        <div class="ridge-dawn">
+          <h2 id="morning">Morning. Go play.</h2>
+          <p>Free, no account, and it installs without administrator rights.</p>
+          <div class="cta">
+            <noct-slot data-build="get-cta">
+              <a class="btn main" href="download/NOCT_0.4.1_x64-setup.exe" download
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
+                >Download for Windows</a
+              >
+              <a class="btn side" href="download/NOCT_0.4.1_universal.dmg" download
+                ><svg
+                  class="ic"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  stroke-width="2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  aria-hidden="true"
+                >
+                  <path d="M12 4v11M7 11l5 5 5-5M5 20h14" /></svg
+                >Download for Mac</a
+              >
+            </noct-slot>
           </div>
-        </figure>
-      </section>
-
-      <section id="customize" class="wrap spotlight flip">
-        <div class="spot-text reveal">
-          <p class="eyebrow">Customize</p>
-          <h2>Make Roblox <span class="accent-text">yours.</span></h2>
-          <p class="lead">Swap what you see and hear in Roblox, and get it all back with one click.</p>
-          <ul>
-            <li><b>Your picture as the emote wheel,</b> cut into a circle with Roblox's slots on top</li>
-            <li>
-              <b>Scope, Focus and Dial reticles in your choice of color and size,</b> or your own image, for Shift Lock
-              too
-            </li>
-            <li><b>Your font and death sound</b> across Roblox's interface</li>
-            <li><b>Your own sky:</b> built-in looks or a 360° picture, in games that use Roblox's default sky</li>
-            <li><b>Shaders</b> that grade your game while you play (Windows)</li>
-            <li>
-              <b>Originals backed up</b> and restored when you switch something off. On a Mac, other tools' leftovers
-              are cleaned up first
-            </li>
-          </ul>
+          <p class="phone-note">Open this page on your Windows PC or Mac to download NOCT.</p>
         </div>
-        <figure class="shot glass reveal">
-          <img
-            src="shots/customize.webp?v=0.4.0.1"
-            width="1180"
-            height="760"
-            loading="lazy"
-            alt="NOCT's Customize page: cursor styles with size and color, and an emote wheel preview on a Roblox baseplate."
-          />
-        </figure>
-      </section>
-
-      <section id="play" class="wrap spotlight">
-        <div class="spot-text reveal">
-          <p class="eyebrow">Playing</p>
-          <h2>Back in your server <span class="accent-text">in one click.</span></h2>
-          <p class="lead">NOCT knows which game and server you're in, however you started it, and keeps it handy.</p>
-          <ul>
-            <li><b>Now playing</b> with the game, your time in it and the server's city</li>
-            <li><b>Recent games</b> with their servers, kept only on your computer, and easy to clear</li>
-            <li><b>Lowest-ping servers,</b> or one in the region you pick</li>
-            <li><b>Discord</b> can show your game, with Join server and Roblox profile buttons if you want them</li>
-          </ul>
-        </div>
-        <figure class="shot glass reveal">
-          <img
-            src="shots/recent.webp?v=0.4.0.1"
-            width="1180"
-            height="760"
-            loading="lazy"
-            alt="NOCT's Recent games page: the game being played, earlier games with their servers' cities, and buttons to join the same server again."
-          />
-        </figure>
-      </section>
-
-      <section id="flags" class="wrap">
-        <div class="center">
-          <p class="eyebrow reveal">Fast Flags</p>
-          <h2 class="reveal">The 18 flags <span class="accent-text">Roblox still reads.</span></h2>
-          <p class="lead reveal">
-            From Roblox's allowlist. “Uncertain” means the flag is allowed but its effect isn't documented, so NOCT says
-            so instead of guessing.
-          </p>
-        </div>
-        <div class="table-card glass reveal">
-          <noct-slot data-build="flags">
-            <div class="table-wrap">
-              <table>
-                <thead>
-                  <tr>
-                    <th scope="col">Flag</th>
-                    <th scope="col">What it does</th>
-                    <th scope="col">Area</th>
-                    <th scope="col">Effect</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td>
-                      <strong>Roblox handles Alt+Enter</strong
-                      ><span class="name">FFlagHandleAltEnterFullscreenManually</span>
-                    </td>
-                    <td>
-                      <p>
-                        When off, Alt+Enter is handled by Direct3D instead of Roblox, which allows exclusive fullscreen.
-                      </p>
-                    </td>
-                    <td>Rendering, UI</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Ignore Windows display scaling</strong><span class="name">DFFlagDisableDPIScale</span>
-                    </td>
-                    <td>
-                      <p>
-                        Renders at your display&#39;s full resolution instead of reducing quality when Windows scaling
-                        is above 100%.
-                      </p>
-                    </td>
-                    <td>Rendering, Graphics, UI</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Anti-aliasing samples (MSAA)</strong><span class="name">FIntDebugForceMSAASamples</span>
-                    </td>
-                    <td>
-                      <p>
-                        Forces a fixed number of multisample anti-aliasing samples instead of Roblox&#39;s automatic
-                        choice.
-                      </p>
-                    </td>
-                    <td>Rendering, Graphics, Performance, Debug</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Texture quality override</strong
-                      ><span class="name">DFFlagTextureQualityOverrideEnabled</span>
-                    </td>
-                    <td><p>Lets the texture quality level below take effect.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Texture quality level</strong><span class="name">DFIntTextureQualityOverride</span></td>
-                    <td><p>Forces texture resolution from 0 (lowest) to 3 (highest).</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Force graphics quality level</strong
-                      ><span class="name">DFIntDebugFRMQualityLevelOverride</span>
-                    </td>
-                    <td>
-                      <p>Locks Roblox&#39;s internal graphics quality level (1–21), overriding the in-game slider.</p>
-                    </td>
-                    <td>Rendering, Graphics, Performance, Debug</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Prefer Vulkan</strong><span class="name">FFlagDebugGraphicsPreferVulkan</span></td>
-                    <td><p>Asks Roblox to render with Vulkan instead of its default graphics API.</p></td>
-                    <td>Rendering, Engine, Debug</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Prefer OpenGL</strong><span class="name">FFlagDebugGraphicsPreferOpenGL</span></td>
-                    <td><p>Asks Roblox to render with OpenGL instead of its default graphics API.</p></td>
-                    <td>Rendering, Engine, Debug</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Prefer Direct3D 11</strong><span class="name">FFlagDebugGraphicsPreferD3D11</span></td>
-                    <td><p>Asks Roblox to render with Direct3D 11.</p></td>
-                    <td>Rendering, Engine, Debug</td>
-                    <td><span class="chip warn">Being removed</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Gray sky</strong><span class="name">FFlagDebugSkyGray</span></td>
-                    <td><p>Replaces the skybox with a flat gray sky.</p></td>
-                    <td>Graphics, Debug</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Grass distance (minimum)</strong><span class="name">FIntFRMMinGrassDistance</span></td>
-                    <td><p>Lower bound for how far away terrain grass is drawn.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Grass distance (maximum)</strong><span class="name">FIntFRMMaxGrassDistance</span></td>
-                    <td><p>Upper bound for how far away terrain grass is drawn.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip ok">Established</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Grass motion</strong><span class="name">FIntGrassMovementReducedMotionFactor</span></td>
-                    <td><p>Scales how much terrain grass sways. Roblox lists it under user-interface settings.</p></td>
-                    <td>UI, Graphics</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Pause lighting voxelizer</strong><span class="name">DFFlagDebugPauseVoxelizer</span>
-                    </td>
-                    <td><p>Stops Roblox from updating its voxel lighting data.</p></td>
-                    <td>Rendering, Performance, Debug</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Mesh detail distance · level 0</strong
-                      ><span class="name">DFIntCSGLevelOfDetailSwitchingDistance</span>
-                    </td>
-                    <td><p>Distance at which solid-modelling (CSG) parts first drop from full detail.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Mesh detail distance · level 1→2</strong
-                      ><span class="name">DFIntCSGLevelOfDetailSwitchingDistanceL12</span>
-                    </td>
-                    <td><p>Distance at which solid-modelling (CSG) parts drop from detail level 1 to 2.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Mesh detail distance · level 2→3</strong
-                      ><span class="name">DFIntCSGLevelOfDetailSwitchingDistanceL23</span>
-                    </td>
-                    <td><p>Distance at which solid-modelling (CSG) parts drop from detail level 2 to 3.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                  <tr>
-                    <td>
-                      <strong>Mesh detail distance · level 3→4</strong
-                      ><span class="name">DFIntCSGLevelOfDetailSwitchingDistanceL34</span>
-                    </td>
-                    <td><p>Distance at which solid-modelling (CSG) parts drop from detail level 3 to 4.</p></td>
-                    <td>Graphics, Performance</td>
-                    <td><span class="chip neutral">Uncertain</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-            <p class="table-note">
-              Catalog reviewed 2026-12-13. Source:
-              <a href="https://devforum.roblox.com/t/allowlist-for-local-client-configuration-via-fast-flags/3966569"
-                >Roblox's allowlist announcement</a
-              >.
+        <div class="facts">
+          <noct-slot data-build="facts">
+            <p><b>Windows 10 and 11</b>64-bit, 5.0 MB installer</p>
+            <p><b>macOS 11 or later</b>Apple silicon and Intel, 11.5 MB</p>
+            <p><b>Version 0.4.1</b>Updates itself, and only signed updates install</p>
+            <p>
+              <b><a href="download/NOCT_0.4.1_x64-portable.zip" download>Portable ZIP</a></b
+              >Keeps everything in one folder
             </p>
           </noct-slot>
         </div>
       </section>
-
-      <section id="tour" class="wrap center">
-        <p class="eyebrow reveal">Tour</p>
-        <h2 class="reveal">Every screen, <span class="accent-text">in glass.</span></h2>
-        <div class="tour-tabs glass reveal" role="tablist" aria-label="Screens">
-          <button
-            role="tab"
-            id="t-home"
-            aria-controls="s-home"
-            aria-selected="true"
-            data-caption="Home: launch with a profile or a game link. While you play, it shows the game, your time in it and the server's city, with Rejoin a click away."
-          >
-            Home
-          </button>
-          <button
-            role="tab"
-            id="t-recent"
-            aria-controls="s-recent"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Recent games: every game and server you played, kept only on your computer. Join the same server again, or clear the list."
-          >
-            Recent
-          </button>
-          <button
-            role="tab"
-            id="t-flags"
-            aria-controls="s-flags"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Fast Flags: every allowlisted flag with its status on your Roblox version."
-          >
-            Fast Flags
-          </button>
-          <button
-            role="tab"
-            id="t-profiles"
-            aria-controls="s-profiles"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Profiles: five built in, plus your own. Each has its own flags, frame-rate limit and priority."
-          >
-            Profiles
-          </button>
-          <button
-            role="tab"
-            id="t-customize"
-            aria-controls="s-customize"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Customize: cursor, emote wheel, font and death sound, previewed on a Roblox baseplate."
-          >
-            Customize
-          </button>
-          <button
-            role="tab"
-            id="t-sky"
-            aria-controls="s-sky"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Sky: five built-in skies or your own 360° picture, in games that use Roblox's default sky."
-          >
-            Sky
-          </button>
-          <button
-            role="tab"
-            id="t-shaders"
-            aria-controls="s-shaders"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Shaders (Windows): color grading over your game while you play, with eight looks including Night vision and fine-tuning. Nothing is loaded into Roblox."
-          >
-            Shaders
-          </button>
-          <button
-            role="tab"
-            id="t-perf"
-            aria-controls="s-perf"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Performance: live numbers from Windows, read without touching Roblox."
-          >
-            Performance
-          </button>
-          <button
-            role="tab"
-            id="t-discord"
-            aria-controls="s-discord"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Discord: show the game you're in, your play time, and Join server and Roblox profile buttons, each with its own switch."
-          >
-            Discord
-          </button>
-          <button
-            role="tab"
-            id="t-servers"
-            aria-controls="s-servers"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Servers: join the lowest-ping server or one in a region you pick, with your ping to every Roblox region."
-          >
-            Servers
-          </button>
-          <button
-            role="tab"
-            id="t-versions"
-            aria-controls="s-versions"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Roblox version: go back one version or a few on Windows, and back to the latest in one click. NOCT marks the ones Roblox has refused as too old."
-          >
-            Versions
-          </button>
-          <button
-            role="tab"
-            id="t-settings"
-            aria-controls="s-settings"
-            aria-selected="false"
-            tabindex="-1"
-            data-caption="Settings: what NOCT does while you play (down to hiding completely), updates, backups and recovery."
-          >
-            Settings
-          </button>
-        </div>
-        <div class="tour-stage glass reveal">
-          <div class="slides">
-            <img
-              id="s-home"
-              class="on"
-              src="shots/home.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="NOCT's home screen while playing a game."
-            />
-            <img
-              id="s-recent"
-              src="shots/recent.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Recent games page."
-            />
-            <img
-              id="s-flags"
-              src="shots/fast-flags.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Fast Flags page."
-            />
-            <img
-              id="s-profiles"
-              src="shots/profiles.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Profiles page."
-            />
-            <img
-              id="s-customize"
-              src="shots/customize.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Customize page."
-            />
-            <img
-              id="s-sky"
-              src="shots/sky.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Sky card on the Customize page."
-            />
-            <img
-              id="s-shaders"
-              src="shots/shaders.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Shaders section on the Customize page."
-            />
-            <img
-              id="s-perf"
-              src="shots/performance.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Performance page."
-            />
-            <img
-              id="s-discord"
-              src="shots/discord.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="Discord settings with a preview of the status."
-            />
-            <img
-              id="s-servers"
-              src="shots/servers.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="Server settings with ping to every region."
-            />
-            <img
-              id="s-versions"
-              src="shots/versions.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Roblox version picker with older versions to choose from."
-            />
-            <img
-              id="s-settings"
-              src="shots/settings.webp?v=0.4.0.1"
-              width="1180"
-              height="760"
-              loading="lazy"
-              alt="The Settings page."
-            />
-          </div>
-        </div>
-        <p class="tour-caption" aria-live="polite">
-          Home: launch with a profile or a game link. While you play, it shows the game, your time in it and the
-          server's city, with Rejoin a click away.
-        </p>
-      </section>
-
-      <section id="profiles" class="wrap">
-        <p class="eyebrow reveal">Profiles</p>
-        <h2 class="reveal">Pick a <span class="accent-text">starting point.</span></h2>
-        <div class="profiles">
-          <article class="profile glass reveal">
-            <h3>Competitive</h3>
-            <p>Uncapped frame rate, above-normal priority, no multisampling or grass, exclusive fullscreen.</p>
-          </article>
-          <article class="profile glass reveal">
-            <h3>Balanced</h3>
-            <p>Capped to your display's refresh rate; everything else at Roblox's defaults.</p>
-          </article>
-          <article class="profile glass reveal">
-            <h3>Quality</h3>
-            <p>Full resolution on scaled displays, 4× multisampling and the highest textures.</p>
-          </article>
-          <article class="profile glass reveal">
-            <h3>Potato</h3>
-            <p>Lowest graphics level and textures, no grass, a plain sky, capped at 60 FPS.</p>
-          </article>
-          <article class="profile glass reveal">
-            <h3>Custom</h3>
-            <p>Starts with nothing changed. Add exactly what you want.</p>
-          </article>
-        </div>
-        <p class="fine reveal">
-          Profiles change settings. NOCT doesn't claim any of them makes Roblox faster on your PC; the Performance page
-          shows what actually happens.
-        </p>
-      </section>
-
-      <section id="download" class="wrap">
-        <div class="download glass reveal">
-          <img class="download-icon" src="assets/brand/icon.svg?v=0.4.0.1" alt="" width="96" height="96" />
-          <div class="download-text">
-            <p class="eyebrow">Download</p>
-            <h2>Get <span class="accent-text">NOCT.</span></h2>
-            <p class="lead">
-              Free for Windows 10 and 11 and macOS 11 or later. Installs without administrator rights and finds Roblox
-              by itself.
-            </p>
-            <p class="phone-note">Open this page on your Windows PC or Mac to download NOCT.</p>
-            <noct-slot data-build="download">
-              <div class="cta">
-                <a class="btn btn-primary" href="download/NOCT_0.4.1_x64-setup.exe" download
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 21h14" />
-                  </svg>
-                  Download for Windows</a
-                >
-                <a class="btn btn-primary" href="download/NOCT_0.4.1_universal.dmg" download
-                  ><svg
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                    aria-hidden="true"
-                  >
-                    <path d="M12 3v12" />
-                    <path d="m7 10 5 5 5-5" />
-                    <path d="M5 21h14" />
-                  </svg>
-                  Download for Mac</a
-                >
-              </div>
-              <ul class="facts">
-                <li><b>5.0 MB</b> installer, released 2026-12-20, no administrator rights needed</li>
-                <li>
-                  <b>Updates itself:</b> new versions show up inside NOCT, signed so only real ones install. Your
-                  settings stay.
-                </li>
-                <li>
-                  <b>Portable:</b>
-                  <a href="download/NOCT_0.4.1_x64-portable.zip" download>NOCT_0.4.1_x64-portable.zip</a> (6.2 MB),
-                  keeps everything in a folder next to NOCT.exe
-                </li>
-                <li><b>SHA-256</b> <code>e66fd3f225999374ecd527f2ea3c6ff460b369ba4fcc432d9081269efd0541ca</code></li>
-                <li>
-                  <b>macOS:</b> <a href="download/NOCT_0.4.1_universal.dmg" download>NOCT_0.4.1_universal.dmg</a> (11.5
-                  MB), macOS 11 or later, Apple silicon and Intel. SHA-256
-                  <code>f5054a095a1cff151b16e1f8572fd459173dad7ac2b93bd76f2a9877a0e5a967</code>
-                </li>
-              </ul>
+    </main>
+    <footer class="ground">
+      <div class="wrap">
+        <div class="ask" id="first-run">
+          <h2>Before you open it.</h2>
+          <div class="folds">
+            <noct-slot data-build="first-run">
               <details>
-                <summary>What's new in 0.4.1</summary>
+                <summary>Windows says it protected my PC</summary>
+                <p>
+                  NOCT is new and its installer isn’t code-signed yet, so Windows may show “Windows protected your PC”.
+                  Choose <b>More info</b>, then <b>Run anyway</b>.
+                </p>
+              </details>
+              <details>
+                <summary>Windows Security removed NOCT</summary>
+                <p>
+                  It isn’t a virus. NOCT’s shaders capture Roblox’s window and draw over it, as screen recorders and
+                  game overlays do, and Windows Security’s automatic guesswork can mistake that for something harmful.
+                  NOCT’s code is public, and nothing is ever loaded into Roblox. To get it back, open Windows Security →
+                  Virus &amp; threat protection → Protection history, choose NOCT and restore it. Reporting it as a
+                  mistake to <a href="https://www.microsoft.com/wdsi/filesubmission">Microsoft</a> helps everyone.
+                </p>
+              </details>
+              <details>
+                <summary>My Mac can’t check NOCT</summary>
+                <p>
+                  Open the disk image, drag NOCT to Applications and open it. The first time, macOS says it can’t check
+                  NOCT, because Apple hasn’t notarized it yet. Open <b>System Settings → Privacy &amp; Security</b> (<b
+                    >System Preferences → Security &amp; Privacy</b
+                  >
+                  on macOS 11 and 12) and choose <b>Open Anyway</b>. If macOS says it blocked NOCT from changing Roblox,
+                  turn NOCT on under <b>App Management</b> there. NOCT then lives in the menu bar while its window is
+                  closed.
+                </p>
+              </details>
+              <details>
+                <summary>What’s new in 0.4.1</summary>
                 <h3>Added</h3>
                 <ul>
                   <li>
@@ -1049,231 +905,53 @@
                   </li>
                 </ul>
               </details>
-              <p class="note">
-                NOCT is new and its installer isn't code-signed yet, so Windows may show
-                <b>“Windows protected your PC”</b>. Choose <b>More info</b>, then <b>Run anyway</b>.
-              </p>
-              <p class="note">
-                On a Mac, open the disk image, drag NOCT to Applications and open it. The first time, macOS says it
-                can't check NOCT: open <b>System Settings → Privacy &amp; Security</b> (<b
-                  >System Preferences → Security &amp; Privacy</b
-                >
-                on macOS 11 and 12) and choose <b>Open Anyway</b>.
-              </p>
+              <details>
+                <summary>Check your download</summary>
+                <p>SHA-256 of each file, released 2026-12-20:</p>
+                <dl class="sums">
+                  <div>
+                    <dt>NOCT_0.4.1_x64-setup.exe</dt>
+                    <dd><code>e66fd3f225999374ecd527f2ea3c6ff460b369ba4fcc432d9081269efd0541ca</code></dd>
+                  </div>
+                  <div>
+                    <dt>NOCT_0.4.1_x64-portable.zip</dt>
+                    <dd><code>c2aadcdbba2a42c5841886b9f7c1b7d29a11515cd33d54fe437c8ac106fed0d2</code></dd>
+                  </div>
+                  <div>
+                    <dt>NOCT_0.4.1_universal.dmg</dt>
+                    <dd><code>f5054a095a1cff151b16e1f8572fd459173dad7ac2b93bd76f2a9877a0e5a967</code></dd>
+                  </div>
+                </dl>
+              </details>
             </noct-slot>
-            <div class="policy" id="code-signing">
-              <h3>Code signing policy</h3>
-              <p>
-                Windows releases are built by GitHub Actions from the tagged commit in the
-                <a class="inline" href="https://github.com/kelcum/noct">public repository</a>. Free code signing
-                provided by <a class="inline" href="https://about.signpath.io">SignPath.io</a>, certificate by
-                <a class="inline" href="https://signpath.org">SignPath Foundation</a>, once the application is approved;
-                until then, releases are unsigned and Windows Security may warn about them. Committers, reviewers and
-                approvers: <a class="inline" href="https://github.com/kelcum">kelcum</a>. NOCT's
-                <a class="inline" href="privacy/">privacy page</a> lists every request it makes.
-              </p>
-            </div>
           </div>
         </div>
-      </section>
-
-      <section id="privacy" class="wrap">
-        <p class="eyebrow reveal">Privacy and security</p>
-        <h2 class="reveal">Your account <span class="accent-text">stays yours.</span></h2>
-        <p class="lead reveal">
-          NOCT starts the official Roblox client. It never injects anything, never keeps handles to Roblox's process,
-          and never touches its anti-cheat.
-        </p>
-        <div class="privacy-grid">
-          <ol class="steps glass reveal" aria-label="What NOCT connects to">
-            <li>
-              <b>Roblox's public client settings service</b>
-              <code>clientsettingscdn.roblox.com</code>, for the latest Roblox version and the Fast Flag values Roblox
-              publishes. No account, cookie or identifier is sent.
-            </li>
-            <li>
-              <b>xan.gripe, for updates</b>
-              Once when NOCT starts, if you leave automatic checks on. Updates are signed, so only real ones install,
-              and only after you click.
-            </li>
-            <li>
-              <b>Discord on your computer, if you turn it on</b>
-              Rich Presence talks to the Discord app running locally, never to a server of NOCT's.
-            </li>
-          </ol>
-          <div class="never glass reveal">
-            <h3>What NOCT never does</h3>
-            <ul>
-              <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                Read Roblox cookies, sign-in tickets, passwords or tokens.
-              </li>
-              <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                Track you. There's no telemetry, analytics, account or ads.
-              </li>
-              <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                Change Roblox files it didn't write. Anything it replaces is backed up first.
-              </li>
-              <li>
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  stroke-width="2"
-                  stroke-linecap="round"
-                  stroke-linejoin="round"
-                  aria-hidden="true"
-                >
-                  <circle cx="12" cy="12" r="10" />
-                  <path d="m9 12 2 2 4-4" />
-                </svg>
-                Put your Windows or macOS user name in logs or diagnostics.
-              </li>
-            </ul>
-            <div class="links"><a href="privacy/">Privacy statement →</a></div>
-          </div>
+        <div class="policy" id="code-signing">
+          <h3>Code signing policy</h3>
+          <p>
+            Windows releases are built by GitHub Actions from the tagged commit in the
+            <a href="https://github.com/kelcum/noct">public repository</a>. Free code signing provided by
+            <a href="https://about.signpath.io">SignPath.io</a>, certificate by
+            <a href="https://signpath.org">SignPath Foundation</a>, once the application is approved. Until then,
+            releases are unsigned and Windows Security may warn about them. Committers, reviewers and approvers:
+            <a href="https://github.com/kelcum">kelcum</a>. NOCT’s <a href="privacy/">privacy page</a> lists every
+            request it makes.
+          </p>
         </div>
-      </section>
-
-      <section id="faq" class="wrap">
-        <p class="eyebrow reveal">FAQ</p>
-        <h2 class="reveal">Questions</h2>
-        <div class="faq glass reveal">
-          <details>
-            <summary>Can I get banned for using NOCT?</summary>
-            <p>
-              NOCT launches the normal Roblox client and only changes settings and content files, the way launchers have
-              for years. It never injects code, reads memory or touches Roblox's anti-cheat. Roblox doesn't endorse
-              third-party launchers, so nobody can promise anything on Roblox's behalf.
-            </p>
-          </details>
-          <details>
-            <summary>Where's the FPS unlocker flag?</summary>
-            <p>
-              Roblox stopped honouring <code>DFIntTaskSchedulerTargetFps</code> in 2025. NOCT sets Roblox's own
-              frame-rate cap instead, which still works. If another launcher has locked that settings file, NOCT tells
-              you and leaves the lock alone.
-            </p>
-          </details>
-          <details>
-            <summary>Can I use my own picture for the emote wheel?</summary>
-            <p>
-              Yes. NOCT cuts it into a circle, darkens it a little so emotes stay readable, and draws Roblox-style slots
-              over it. The preview shows exactly what you'll get in game.
-            </p>
-          </details>
-          <details>
-            <summary>Does it work alongside Fishstrap or Bloxstrap?</summary>
-            <p>
-              Yes. NOCT uses Roblox's official install and doesn't take over game links from the website. It sees other
-              launchers' copies of Roblox and never changes their files.
-            </p>
-          </details>
-          <details>
-            <summary>Why does the FPS counter say it needs permission?</summary>
-            <p>
-              NOCT counts Direct3D frames through Windows event tracing, which only administrators and the “Performance
-              Log Users” group may use. NOCT explains how to allow it but never changes Windows security settings
-              itself. macOS doesn't let other apps count Roblox's frames at all, so on a Mac the counter shows a dash.
-            </p>
-          </details>
-          <details>
-            <summary>Does it work on a Mac?</summary>
-            <p>
-              Yes, on macOS 11 or later with Apple silicon or Intel. Drag NOCT from the disk image to Applications and
-              open it. The first time, macOS says it can't check NOCT, because NOCT isn't notarized by Apple yet: open
-              <b>System Settings → Privacy &amp; Security</b> (<b>System Preferences → Security &amp; Privacy</b> on
-              macOS 11 and 12) and choose <b>Open Anyway</b>. If macOS says it blocked NOCT from changing Roblox, turn
-              NOCT on under <b>App Management</b> there. NOCT then lives in the menu bar while its window is closed.
-            </p>
-          </details>
-          <details>
-            <summary>Can NOCT add shaders?</summary>
-            <p>
-              Yes, on Windows, without injecting anything: injected shaders (ReShade included) get caught by Roblox's
-              anti-cheat. NOCT grades a capture of Roblox's window, as screen recorders do, and lays the result over the
-              game while you play. For experiences you build yourself, the same looks come as a Roblox Studio script.
-            </p>
-          </details>
-          <details>
-            <summary>Windows Security removed NOCT. Is it a virus?</summary>
-            <p>
-              No. NOCT's shaders capture Roblox's window and draw over it, as screen recorders and game overlays do, and
-              Windows Security's automatic guesswork can mistake that for something harmful. NOCT's code is public, and
-              nothing is ever loaded into Roblox. To get it back, open Windows Security → Virus &amp; threat protection
-              → Protection history, choose NOCT and restore it. Reporting it as a mistake to
-              <a href="https://www.microsoft.com/wdsi/filesubmission">Microsoft</a> helps everyone.
-            </p>
-          </details>
-          <details>
-            <summary>Why don't I see my sky or font in some games?</summary>
-            <p>
-              NOCT replaces Roblox's default sky and Roblox's built-in fonts. Games that set their own sky, or draw text
-              with their own fonts, show theirs instead, as they do with every launcher. Roblox's menus and games that
-              keep the defaults show yours. Changes appear the next time Roblox starts.
-            </p>
-          </details>
-          <details>
-            <summary>How do I remove it?</summary>
-            <p>
-              On Windows, uninstall it from Installed apps: the uninstaller removes the flags and customizations NOCT
-              applied and restores Roblox's original frame-rate setting. On a Mac, use Settings → Backups &amp; recovery
-              to undo NOCT's changes first, then move NOCT to the Bin.
-            </p>
-          </details>
+        <div class="end">
+          <nav aria-label="Footer">
+            <a href="https://discord.gg/x4n" rel="noopener">Discord</a><a href="privacy/">Privacy</a
+            ><noct-slot data-build="footer-links">
+              <a href="https://github.com/kelcum/noct">Source</a>
+            </noct-slot>
+          </nav>
+          <p>
+            NOCT isn’t affiliated with, endorsed by, or connected to Roblox Corporation. Roblox is a trademark of Roblox
+            Corporation.
+          </p>
         </div>
-      </section>
-    </main>
-
-    <footer>
-      <div class="wrap">
-        <a class="brand" href="./"
-          ><img src="assets/brand/wordmark.svg?v=0.4.0.1" alt="NOCT" width="116" height="26"
-        /></a>
-        <span>A free Roblox launcher for Windows and macOS.</span>
-        <nav aria-label="Footer">
-          <a href="privacy/">Privacy</a>
-          <a href="https://discord.gg/x4n" rel="noopener">Discord</a>
-          <noct-slot data-build="footer-links"> </noct-slot>
-        </nav>
-        <p class="disclaimer">Not affiliated with Roblox Corporation. Roblox is a trademark of Roblox Corporation.</p>
       </div>
     </footer>
-    <script src="assets/site.js?v=0.4.0.1" defer></script>
+    <script src="assets/site.js?v=0.5.0" defer></script>
   </body>
 </html>

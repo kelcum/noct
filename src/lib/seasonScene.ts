@@ -13,6 +13,7 @@ export interface Zone {
   t: number;
   r: number;
   b: number;
+  bare?: boolean;
 }
 
 export interface PaintOptions {
@@ -164,7 +165,7 @@ function mist(c: Ctx, glowColor: string, lowColor: string, rich: boolean) {
       data[i] = tint[0];
       data[i + 1] = tint[1];
       data[i + 2] = tint[2];
-      data[i + 3] = Math.max(0, a - 0.29) * f * (rich ? 139 : 35);
+      data[i + 3] = Math.max(0, a - 0.29) * f * (rich ? (high ? 139 : 60) : 35);
     }
   }
   cloud.putImageData(im, 0, 0);
@@ -626,14 +627,15 @@ export function dropSprites() {
   spriteCache.clear();
 }
 
-function clearance(zones: Zone[], x: number, y: number, pad: number): number {
-  let nearest = 18;
+function clearance(zones: Zone[], x: number, y: number, pad: number, bareOnly: boolean): number {
+  let nearest = 1;
   for (const z of zones) {
-    const dist = Math.max(z.l - x, x - z.r, z.t - y, y - z.b) - pad;
+    if (bareOnly && !z.bare) continue;
+    const dist = (Math.max(z.l - x, x - z.r, z.t - y, y - z.b) - pad) / (z.bare ? 6 : 18);
     if (dist <= 0) return 0;
     if (dist < nearest) nearest = dist;
   }
-  return smooth(nearest / 18);
+  return smooth(nearest);
 }
 
 interface Mote {
@@ -658,9 +660,9 @@ export function createPainter(season: Season, rich: boolean, w: number, h: numbe
   const summer = season === 'summer';
   const winter = season === 'winter';
   const autumn = season === 'autumn';
-  const count = Math.round((rich ? 64 : 58) * clamp((w * h) / (W * H), 0.75, 1.7));
+  const count = (area: number) => Math.round((rich ? 64 : 58) * clamp(area / (W * H), 0.75, 1.7));
   const motes: Mote[] = [];
-  for (let i = 0; i < count; i++) {
+  for (let i = 0; i < count(Infinity); i++) {
     const near = i % 4 === 0 || i % 11 === 5 || (rich && i % 7 === 1);
     const soft = i % 13 === 0 || i % 17 === 2 || (winter && i % 9 === 5);
     const span = summer ? 26 : winter ? 8 : autumn ? 17 : 15;
@@ -694,22 +696,39 @@ export function createPainter(season: Season, rich: boolean, w: number, h: numbe
       alpha: (0.46 + 0.47 * r()) * (near ? 0.79 : 1) * (soft ? 0.77 : 1) * (rich ? 1 : 0.91),
     });
   }
+  const driftX = (p: Mote, u: number) =>
+    (Math.sin(p.phase + p.period * u) - Math.sin(p.phase)) * p.wind +
+    u * (summer ? 1.3 : winter ? 2.7 : autumn ? 7.2 : 5.6);
+  const driftY = (p: Mote, u: number) => {
+    const dy = (Math.cos((p.phase + p.period * u) * 0.8) - Math.cos(p.phase * 0.8)) * p.wind;
+    return summer ? dy - 3.4 * u : dy * 0.22 + u * (winter ? 13 : autumn ? 11 : 9);
+  };
+  const wrap = (n: number, span: number) => (((n + 32) % (span + 64)) + span + 64) % (span + 64);
+  const spread = (time: number, vw: number, vh: number) => {
+    for (const p of motes) {
+      const u = time * p.speed;
+      const dx = driftX(p, u);
+      const dy = driftY(p, u);
+      p.x = (wrap(p.x + dx, w) / (w + 64)) * (vw + 64) - 32 - dx;
+      p.y = (wrap(p.y + dy, h) / (h + 64)) * (vh + 64) - 32 - dy;
+    }
+    w = vw;
+    h = vh;
+  };
   return {
     paint(back, front, time, o) {
       const { w: vw, h: vh, k, zones } = o;
-      for (const p of motes) {
+      if (vw !== w || vh !== h) spread(time, vw, vh);
+      const shown = count(vw * vh);
+      for (let i = 0; i < shown; i++) {
+        const p = motes[i];
         const c = p.near ? front : back;
         const u = time * p.speed;
         const phase = p.phase + p.period * u;
-        const dx = (Math.sin(phase) - Math.sin(p.phase)) * p.wind;
-        const dy = (Math.cos(phase * 0.8) - Math.cos(p.phase * 0.8)) * p.wind;
-        const x =
-          ((((p.x + dx + u * (summer ? 1.3 : winter ? 2.7 : autumn ? 7.2 : 5.6) + vw + 96) % (vw + 64)) + (vw + 64)) %
-            (vw + 64)) -
-          32;
-        const travel = p.y + (summer ? dy - 3.4 * u : dy * 0.22 + u * (winter ? 13 : autumn ? 11 : 9));
-        const y = ((((travel + 32) % (vh + 64)) + vh + 64) % (vh + 64)) - 32;
-        const free = p.near ? clearance(zones, x, y, p.size * (summer ? 0.15 : 0.37)) : 1;
+        const x = wrap(p.x + driftX(p, u), vw) - 32;
+        const y = wrap(p.y + driftY(p, u), vh) - 32;
+        const away = clearance(zones, x, y, p.size * (summer ? 0.15 : 0.37), !p.near);
+        const free = p.near ? away : 0.25 + 0.75 * away;
         const pulse = summer ? 0.73 + 0.25 * Math.sin(phase * 2.7) : 0.92 + 0.08 * Math.sin(phase);
         const a = p.alpha * pulse * free * (o.faint ? 0.41 : 1) * o.alpha;
         if (a < 0.009) continue;

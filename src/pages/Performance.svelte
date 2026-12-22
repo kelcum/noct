@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Cpu, Gauge, MemoryStick, Monitor, RotateCcw, Timer, MonitorCog } from '@lucide/svelte';
-  import { onDestroy, onMount } from 'svelte';
+  import { onMount } from 'svelte';
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
   import Card from '../components/ui/Card.svelte';
@@ -15,14 +15,17 @@
   let cap = $state<FpsCapStatus | null>(null);
 
   onMount(() => {
-    api.perfWatch('performance', true);
+    const watch = () => api.perfWatch('performance', !document.hidden);
+    watch();
+    document.addEventListener('visibilitychange', watch);
     api
       .fpsCapStatus()
       .then((c) => (cap = c))
       .catch(() => {});
-  });
-  onDestroy(() => {
-    api.perfWatch('performance', false);
+    return () => {
+      document.removeEventListener('visibilitychange', watch);
+      api.perfWatch('performance', false);
+    };
   });
 
   const s = $derived(app.latestPerf);
@@ -30,6 +33,7 @@
   const frames = $derived(r?.frames ?? null);
   const sys = $derived(app.boot!.system);
   const profile = $derived(app.activeProfile);
+  const times = $derived(app.perf.map((x) => x.at));
   const series = (pick: (x: PerfSample) => number | null | undefined) => app.perf.map((x) => pick(x) ?? null);
 
   function capText(v: number | null | undefined) {
@@ -84,6 +88,9 @@
       {:else if isMac}
         <div class="value faint">—</div>
         <div class="sub">macOS doesn't let other apps count Roblox's frames</div>
+      {:else if s?.fpsStatus.state === 'off'}
+        <div class="value faint">—</div>
+        <div class="sub">Frame-rate counter is off in Settings</div>
       {:else}
         <div class="value faint">—</div>
         <div class="sub">No frames yet (minimized, loading, or not Direct3D)</div>
@@ -108,7 +115,7 @@
       <div class="label"><Monitor size={15} aria-hidden="true" /> Roblox GPU</div>
       <div class="value">{r?.gpuPercent != null ? percent(r.gpuPercent) : '—'}</div>
       <div class="sub">
-        {r?.gpuMemory
+        {r?.gpuMemory != null
           ? `${bytes(r.gpuMemory)} video memory`
           : s?.gpuError
             ? isMac
@@ -125,6 +132,7 @@
         <div class="chart">
           <span class="small muted">Frame rate</span><Sparkline
             label="Frame rate history"
+            {times}
             values={series((x) => x.roblox?.frames?.fps)}
             grid
           />
@@ -138,6 +146,7 @@
         <div class="chart">
           <span class="small muted">CPU</span><Sparkline
             label="Roblox CPU history"
+            {times}
             values={series((x) => x.roblox?.cpuPercent)}
             max={100}
             color="var(--blue-400)"
@@ -153,6 +162,7 @@
         <div class="chart">
           <span class="small muted">GPU</span><Sparkline
             label="Roblox GPU history"
+            {times}
             values={series((x) => x.roblox?.gpuPercent)}
             max={100}
             color="var(--ok)"
@@ -180,6 +190,7 @@
       <div class="chart">
         <span class="small muted">CPU</span><Sparkline
           label="System CPU history"
+          {times}
           values={series((x) => x.system.cpuPercent)}
           max={100}
           color="var(--blue-400)"
@@ -195,6 +206,7 @@
       <div class="chart">
         <span class="small muted">GPU</span><Sparkline
           label="System GPU history"
+          {times}
           values={series((x) => x.system.gpuPercent)}
           max={100}
           color="var(--ok)"
@@ -212,22 +224,24 @@
 {/if}
 
 {#if app.latestPerf?.fpsStatus.state === 'needsPermission'}
-  <Card title="Turning on the frame-rate counter" icon={Gauge}>
-    <p class="muted">
-      NOCT measures frame rate by counting Direct3D present events, the same signal PresentMon uses. Windows only lets
-      administrators and members of the <strong>Performance Log Users</strong> group read those events. NOCT doesn't change
-      Windows security settings for you; if you want the counter:
-    </p>
-    <ol class="muted steps">
-      <li>
-        Open <span class="mono">Terminal (Admin)</span> and run
-        <span class="mono">net localgroup "Performance Log Users" %USERNAME% /add</span>.
-      </li>
-      <li>Sign out of Windows and back in.</li>
-      <li>Reopen NOCT. The counter starts the next time this page or the dashboard is open.</li>
-    </ol>
-    <p class="faint small">Roblox in Vulkan or OpenGL mode may not report frames this way.</p>
-  </Card>
+  <div class="permission">
+    <Card title="Turning on the frame-rate counter" icon={Gauge}>
+      <p class="muted">
+        NOCT measures frame rate by counting Direct3D present events, the same signal PresentMon uses. Windows only lets
+        administrators and members of the <strong>Performance Log Users</strong> group read those events. NOCT doesn't change
+        Windows security settings for you; if you want the counter:
+      </p>
+      <ol class="muted steps">
+        <li>
+          Open <span class="mono">Terminal (Admin)</span> and run
+          <span class="mono">net localgroup "Performance Log Users" %USERNAME% /add</span>.
+        </li>
+        <li>Sign out of Windows and back in.</li>
+        <li>Reopen NOCT. The counter starts by itself.</li>
+      </ol>
+      <p class="faint small">Roblox in Vulkan or OpenGL mode may not report frames this way.</p>
+    </Card>
+  </div>
 {/if}
 
 <div class="charts">
@@ -272,7 +286,7 @@
     <div class="kv">
       <span>{osName}</span><span>{sys.os}</span>
       <span>Processor</span><span>{sys.cpu}</span>
-      {#each sys.gpus as g (g.name)}<span>Graphics</span><span>
+      {#each sys.gpus as g, i (i)}<span>Graphics</span><span>
           {g.name} · {g.dedicatedMemory ? bytes(g.dedicatedMemory, 0) : 'shared memory'}
         </span>{/each}
       <span>Memory</span><span>{bytes(sys.memoryTotal, 0)}</span>
@@ -287,10 +301,10 @@
     align-items: flex-end;
     justify-content: space-between;
     gap: var(--space-4);
-    margin: var(--space-2) 0 var(--space-6);
+    margin: var(--space-1) 0 var(--space-6);
   }
-  h1 {
-    font-size: var(--text-2xl);
+  .head .row {
+    flex: none;
   }
   .lede {
     margin-top: var(--space-2);
@@ -301,7 +315,7 @@
   }
   .tiles {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
     gap: var(--space-3);
   }
   .tile {
@@ -340,6 +354,9 @@
     gap: var(--space-4);
     margin-top: var(--space-4);
   }
+  .permission {
+    margin-top: var(--space-4);
+  }
   .chart {
     display: grid;
     grid-template-columns: 70px 1fr 96px;
@@ -356,6 +373,7 @@
   .kv {
     display: grid;
     grid-template-columns: auto 1fr;
+    align-items: baseline;
     gap: 8px var(--space-4);
     margin-bottom: var(--space-3);
   }
@@ -399,6 +417,11 @@
   @media (max-width: 1060px) {
     .charts {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 860px) {
+    .tiles {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
     }
   }
 </style>

@@ -1,5 +1,6 @@
 <script lang="ts" generics="T extends string">
   import { ChevronDown } from '@lucide/svelte';
+  import { app } from '../../lib/store.svelte';
 
   interface Props {
     value: T;
@@ -8,11 +9,15 @@
     onchange?: (value: T) => void;
     disabled?: boolean;
   }
-  let { value = $bindable(), options, label, onchange, disabled = false }: Props = $props();
+  let { value, options, label, onchange, disabled = false }: Props = $props();
+  let shown = $derived.by(() => {
+    void app.settled;
+    return value;
+  });
 </script>
 
 <div class="select">
-  <select aria-label={label} {disabled} bind:value onchange={() => onchange?.(value)}>
+  <select aria-label={label} {disabled} bind:value={shown} onchange={() => onchange?.(shown)}>
     {#each options as o (o.value)}
       <option value={o.value}>{o.label}</option>
     {/each}

@@ -36,6 +36,7 @@ export interface Appearance {
   motion: Motion;
   season: SeasonMode;
   scenery: SceneryStyle;
+  holidays: boolean;
   density: Density;
   scale: number;
   background: string | null;
@@ -84,7 +85,8 @@ export interface Settings {
   originalFpsCap: number | null;
 }
 
-export type SettingsPatch = { [K in keyof Settings]?: Settings[K] extends object ? Partial<Settings[K]> : Settings[K] };
+type Patch<T> = T extends object ? { [K in keyof T]?: T[K] extends unknown[] ? T[K] : Patch<T[K]> } : T;
+export type SettingsPatch = Patch<Settings>;
 
 export type FpsCap =
   { mode: 'robloxDefault' } | { mode: 'matchDisplay' } | { mode: 'fixed'; value: number } | { mode: 'unlimited' };
@@ -425,6 +427,17 @@ export interface Visit {
   joinedAt: string;
   leftAt: string | null;
   pinned: boolean;
+}
+export interface PlayedGame {
+  placeId: number;
+  universeId: number | null;
+  name: string | null;
+  creator: string | null;
+  iconUrl: string | null;
+}
+export interface Playtime {
+  days: Record<string, Record<string, number>>;
+  games: Record<string, PlayedGame>;
 }
 export interface History {
   visits: Visit[];

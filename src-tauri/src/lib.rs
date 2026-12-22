@@ -16,6 +16,7 @@ pub mod net;
 pub mod paths;
 pub mod perf;
 pub mod playing;
+pub mod playtime;
 pub mod profiles;
 pub mod redact;
 pub mod roblox;
@@ -159,10 +160,13 @@ pub fn run() {
             commands::roblox_dismiss_launch,
             commands::roblox_restart,
             commands::playing_get,
+            commands::games_art,
             commands::history_get,
             commands::history_clear,
             commands::history_remove,
             commands::history_pin,
+            commands::playtime_get,
+            commands::playtime_save_card,
             commands::games_profile_set,
             commands::shortcut_check,
             commands::playing_dismiss_end,

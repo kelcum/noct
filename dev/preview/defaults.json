@@ -101,8 +101,9 @@
     "appearance": {
       "background": null,
       "backgroundBlur": 12,
-      "backgroundDim": 55,
+      "backgroundDim": 75,
       "density": "comfortable",
+      "holidays": true,
       "motion": "system",
       "scale": 100,
       "scenery": "glass",

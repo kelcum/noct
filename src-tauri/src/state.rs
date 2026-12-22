@@ -34,6 +34,7 @@ pub mod events {
     pub const ACTIVITY: &str = "roblox://activity";
     pub const PLAYER: &str = "roblox://player";
     pub const HISTORY: &str = "history://changed";
+    pub const PLAYTIME: &str = "playtime://changed";
     pub const SHADERS: &str = "shaders://status";
     pub const BUILDS: &str = "builds://status";
     pub const BUILD_ISSUE: &str = "builds://issue";
@@ -93,9 +94,11 @@ pub struct AppState {
     pub roblox_user: Mutex<Option<u64>>,
     pub user_info: Mutex<Option<crate::roblox::web::UserInfo>>,
     pub games: Mutex<std::collections::HashMap<u64, crate::roblox::web::GameInfo>>,
+    pub art: Mutex<std::collections::HashMap<u64, String>>,
     pub universes: Mutex<std::collections::HashMap<u64, u64>>,
     pub locations: Mutex<std::collections::HashMap<String, crate::roblox::web::Location>>,
     pub history: Mutex<crate::history::History>,
+    pub playtime: Mutex<crate::playtime::Playtime>,
     pub server_cache: crate::servers::ServerCache,
     pub shade: Mutex<Option<crate::shade::Overlay>>,
     pub shade_status: Mutex<crate::shade::ShaderStatus>,
@@ -160,8 +163,13 @@ impl AppState {
             roblox_user: Mutex::new(None),
             user_info: Mutex::new(None),
             games: Mutex::new(Default::default()),
+            art: Mutex::new(Default::default()),
             universes: Mutex::new(Default::default()),
             locations: Mutex::new(Default::default()),
+            playtime: Mutex::new(crate::playtime::Playtime::load(
+                &paths.playtime_file(),
+                &crate::history::History::load(&paths.history_file()),
+            )),
             history: Mutex::new(crate::history::History::load(&paths.history_file())),
             server_cache: Default::default(),
             shade: Mutex::new(None),

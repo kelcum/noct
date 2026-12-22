@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { FPS_PRESETS } from '../../lib/format';
   import type { FpsCap } from '../../lib/types';
   import { computer } from '../../lib/platform';
@@ -6,13 +7,21 @@
   interface Props {
     value: FpsCap | null;
     displayHz: number | null;
-    onchange: (cap: FpsCap | null) => void;
+    onchange: (cap: FpsCap | null) => Promise<unknown>;
   }
   let { value, displayHz, onchange }: Props = $props();
 
+  const stored = $derived(
+    value?.mode === 'fixed' && !FPS_PRESETS.includes(value.value as never) ? String(value.value) : '',
+  );
+  let field = $state<HTMLInputElement | null>(null);
   let custom = $state('');
+  let shown = '';
+  let sending = '';
   $effect(() => {
-    custom = value?.mode === 'fixed' && !FPS_PRESETS.includes(value.value as never) ? String(value.value) : '';
+    const next = stored;
+    if (document.activeElement !== field || untrack(() => custom) === shown) custom = next;
+    shown = next;
   });
   const customError = $derived(custom && (Number(custom) < 15 || Number(custom) > 1000 || !/^\d+$/.test(custom)));
 
@@ -24,9 +33,14 @@
 
   const customSelected = $derived(value?.mode === 'fixed' && !FPS_PRESETS.includes(value.value as never));
 
-  function applyCustom() {
-    if (!custom || customError) return;
-    onchange({ mode: 'fixed', value: Number(custom) });
+  async function applyCustom() {
+    if (!custom) custom = stored;
+    if (!custom || customError || custom === (sending || stored)) return;
+    const typed = (sending = custom);
+    await onchange({ mode: 'fixed', value: Number(typed) });
+    if (sending !== typed) return;
+    sending = '';
+    if (custom === typed) custom = stored;
   }
 </script>
 
@@ -67,6 +81,7 @@
   <div class="custom" class:sel={customSelected}>
     <label for="fps-custom">Custom</label>
     <input
+      bind:this={field}
       id="fps-custom"
       inputmode="numeric"
       placeholder="e.g. 100"
@@ -124,7 +139,7 @@
     cursor: default;
   }
   .custom input {
-    width: 70px;
+    width: 84px;
     height: 22px;
     padding: 0 6px;
     border: 1px solid var(--border);

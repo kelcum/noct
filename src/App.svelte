@@ -5,13 +5,16 @@
   import { emit } from '@tauri-apps/api/event';
   import { fly } from 'svelte/transition';
   import { cubicOut } from 'svelte/easing';
-  import Sidebar from './components/shell/Sidebar.svelte';
+  import StatusBar from './components/shell/StatusBar.svelte';
   import TitleBar from './components/shell/TitleBar.svelte';
+  import TopBar from './components/shell/TopBar.svelte';
+  import VersionPicker from './components/games/VersionPicker.svelte';
   import Button from './components/ui/Button.svelte';
   import Dialog from './components/ui/Dialog.svelte';
   import ProblemView from './components/ui/ProblemView.svelte';
   import Toasts from './components/ui/Toasts.svelte';
   import { api } from './lib/api';
+  import { ms } from './lib/motion';
   import { isMac, trayName } from './lib/platform';
   import { app } from './lib/store.svelte';
   import About from './pages/About.svelte';
@@ -41,6 +44,19 @@
     else delete root.dataset.season;
   });
 
+  let scroller = $state<HTMLElement>();
+  let gutter = $state(0);
+  $effect.pre(() => {
+    void app.page;
+    void app.settingsSection;
+    scroller?.scrollTo(0, 0);
+  });
+
+  function measure() {
+    if (scroller) gutter = scroller.offsetWidth - scroller.clientWidth;
+  }
+  $effect(measure);
+
   let problemOpen = $state(false);
   $effect(() => {
     problemOpen = app.problem !== null;
@@ -62,6 +78,7 @@
 
   function onkeydown(e: KeyboardEvent) {
     if (!(isMac ? e.metaKey : e.ctrlKey) || e.altKey) return;
+    if (document.querySelector('[role="dialog"]')) return;
     const order = Object.keys(pages) as (keyof typeof pages)[];
     const n = Number(e.key);
     if (n >= 1 && n <= order.length) {
@@ -71,7 +88,7 @@
   }
 </script>
 
-<svelte:window {onkeydown} />
+<svelte:window {onkeydown} onresize={measure} />
 
 <div class="backdrop" aria-hidden="true"></div>
 <SeasonFx />
@@ -91,19 +108,18 @@
   <FirstRun />
 {:else}
   <div class="shell">
-    <Sidebar />
-    <main>
-      <TitleBar />
-      <div class="scroll">
-        {#key app.page}
-          {@const Page = pages[app.page]}
-          <div class="page" in:fly={{ y: 8, duration: 220, easing: cubicOut }}>
-            <Page />
-          </div>
-        {/key}
-      </div>
+    <TopBar />
+    <main class="scroll" bind:this={scroller} style:--gutter="{gutter}px">
+      {#key app.page}
+        {@const Page = pages[app.page]}
+        <div class="page" in:fly={{ y: -8, duration: ms(220), easing: cubicOut }}>
+          <Page />
+        </div>
+      {/key}
     </main>
+    <StatusBar />
   </div>
+  <VersionPicker bind:open={app.versionsOpen} />
 {/if}
 
 <Toasts />
@@ -111,15 +127,6 @@
 {#if app.closingIris}
   <div class="iris" aria-hidden="true" onanimationend={() => emit('launch://closed')}></div>
 {/if}
-
-<Dialog bind:open={problemOpen} title="Something went wrong" width={520} onclose={() => (app.problem = null)}>
-  {#if app.problem}
-    <ProblemView problem={app.problem} />
-  {/if}
-  {#snippet actions()}
-    <Button variant="primary" onclick={() => (app.problem = null)}>Close</Button>
-  {/snippet}
-</Dialog>
 
 <Dialog
   bind:open={app.closePrompt}
@@ -135,6 +142,15 @@
   {#snippet actions()}
     <Button variant="ghost" onclick={quitInstead}>Quit when I close</Button>
     <Button variant="primary" onclick={keepInTray}>Keep running in {trayName}</Button>
+  {/snippet}
+</Dialog>
+
+<Dialog bind:open={problemOpen} title="Something went wrong" width={520} onclose={() => (app.problem = null)}>
+  {#if app.problem}
+    <ProblemView problem={app.problem} />
+  {/if}
+  {#snippet actions()}
+    <Button variant="primary" onclick={() => (app.problem = null)}>Close</Button>
   {/snippet}
 </Dialog>
 
@@ -217,24 +233,28 @@
   }
   .shell {
     display: flex;
-    height: 100%;
-  }
-  main {
-    flex: 1;
-    min-width: 0;
-    display: flex;
     flex-direction: column;
+    height: 100%;
   }
   .scroll {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overflow-x: hidden;
     scrollbar-gutter: stable;
   }
   .page {
-    max-width: 1180px;
+    display: flow-root;
+    min-height: 100%;
+    max-width: 2000px;
     margin: 0 auto;
-    padding: 4px var(--space-8) var(--space-10);
+    padding: var(--page-top) calc(var(--pad) - var(--gutter)) var(--page-bottom) var(--pad);
+  }
+  .page:has(> :global(.home)) {
+    display: flex;
+    flex-direction: column;
+    max-width: none;
+    padding-bottom: 0;
   }
   .fatal {
     height: 100%;
@@ -255,10 +275,5 @@
   }
   .remember input {
     accent-color: var(--accent);
-  }
-  @media (max-width: 1060px) {
-    .page {
-      padding: 4px var(--space-5) var(--space-8);
-    }
   }
 </style>

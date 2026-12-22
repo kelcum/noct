@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from 'svelte';
   import { Download, RefreshCw, RotateCcw, TriangleAlert } from '@lucide/svelte';
   import Badge from '../ui/Badge.svelte';
   import Button from '../ui/Button.svelte';
@@ -26,6 +27,7 @@
   const percent = $derived(working && working.total > 0 ? Math.round((working.done / working.total) * 100) : 0);
 
   async function load(refresh = false) {
+    if (failed) await api.buildsDismiss();
     loading = true;
     loadError = null;
     try {
@@ -38,7 +40,10 @@
   }
 
   $effect(() => {
-    if (open && !list && !loading && !loadError) load();
+    if (open && !list && !loading && !loadError && !failed) load();
+  });
+  $effect(() => {
+    if (!open && untrack(() => failed)) void api.buildsDismiss();
   });
 
   function back(n: number) {
@@ -104,7 +109,7 @@
       </div>
     {/if}
     {#if list.builds.length}
-      <ul role="list">
+      <ul role="list" class:less={pinned}>
         {#each list.builds as b (b.hash)}
           <li class="row">
             <div class="info">
@@ -172,8 +177,12 @@
     display: flex;
     flex-direction: column;
     gap: 2px;
-    max-height: 290px;
+    --used: 470px;
+    max-height: clamp(96px, calc(100vh - var(--used)), 290px);
     overflow-y: auto;
+  }
+  ul.less {
+    --used: 545px;
   }
   .row {
     display: flex;
@@ -246,5 +255,11 @@
     border-radius: 3px;
     background: var(--accent-strong);
     transition: width var(--dur-fast) var(--ease-out);
+  }
+  @media (max-height: 560px) {
+    ul {
+      max-height: none;
+      overflow-y: visible;
+    }
   }
 </style>

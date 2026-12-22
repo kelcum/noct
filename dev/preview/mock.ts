@@ -4,8 +4,14 @@ import pkg from '../../package.json';
 import cursorScope from '../../src/assets/mods/cursor-scope.png';
 import defaults from './defaults.json';
 import skySunset from './sky-sunset.png';
+import harbor from './art/harbor.webp';
+import kart from './art/kart.webp';
+import meadow from './art/meadow.webp';
+import skyline from './art/skyline.webp';
+import sunset from './art/sunset.webp';
 
 const running = location.search.includes('running');
+const empty = location.search.includes('empty');
 const mac = new URLSearchParams(location.search).get('platform') === 'macos';
 const minutesAgo = (m: number) => new Date(Date.now() - m * 60_000).toISOString();
 const version = '0.742.0.7421053';
@@ -179,60 +185,130 @@ const nowPlaying = running
       pageUrl: 'https://www.roblox.com/games/1100000001',
     }
   : null;
+const playtime = (() => {
+  const names = ['Skyline Obby', 'Harbor Heist', 'Pet Meadow', 'Sunset Town 🏡RP', 'Tiny Kart League', 'Lantern Woods'];
+  const makers = ['Nimbus Studio', 'Quayside Games', 'Clover Lab', 'Porchlight', 'Pocket Works', 'Fern & Co'];
+  const colors = ['#e35d6a', '#3b7ae8', '#f2c94c', '#3fbf6f', '#b07cf0', '#e8925a'];
+  const games = Object.fromEntries(
+    names.map((name, i) => [
+      `universe:${2100000001 + i}`,
+      {
+        placeId: 1100000001 + i,
+        universeId: 2100000001 + i,
+        name,
+        creator: makers[i],
+        iconUrl: icon(colors[i]),
+      },
+    ]),
+  );
+  const keys = Object.keys(games);
+  const days: Record<string, Record<string, number>> = {};
+  const day = new Date();
+  for (let i = 0; i < 300; i++) {
+    const r = (n: number) => Math.abs(Math.sin(i * 12.9 + n * 78.2) * 43758.5) % 1;
+    if (i > 5 && r(1) < 0.3) {
+      day.setDate(day.getDate() - 1);
+      continue;
+    }
+    const k = [day.getFullYear(), day.getMonth() + 1, day.getDate()].map((n) => String(n).padStart(2, '0')).join('-');
+    days[k] = {
+      [keys[Math.floor(r(2) * 2)]]: Math.round(1500 + r(3) * 6800),
+      [keys[2 + Math.floor(r(4) * 4)]]: Math.round(600 + r(5) * 3600),
+    };
+    day.setDate(day.getDate() - 1);
+  }
+  return { days: empty ? {} : days, games, counted: [] };
+})();
+const long = location.search.includes('long');
+const pictures: Record<string, string> = {
+  2100000001: skyline,
+  2100000002: harbor,
+  2100000003: meadow,
+  2100000004: sunset,
+  2100000005: kart,
+};
 const history = {
-  visits: [
-    ...(nowPlaying
-      ? [
-          {
-            ...nowPlaying,
-            name: 'Skyline Obby',
-            creator: 'Nimbus Studio',
-            iconUrl: icon('#e35d6a'),
-            leftAt: null,
-            pinned: false,
-          },
-        ]
-      : []),
-    {
-      placeId: 1100000002,
-      universeId: 2100000002,
-      jobId: '3f8b2a61-6c0d-4e9f-8a1b-5d7e2c9f0a33',
-      kind: 'public',
-      name: 'Harbor Heist',
-      creator: 'Quayside Games',
-      iconUrl: icon('#3b7ae8'),
-      location: 'New York City, US',
-      joinedAt: minutesAgo(180),
-      leftAt: minutesAgo(118),
-      pinned: true,
-    },
-    {
-      placeId: 1100000003,
-      universeId: 2100000003,
-      jobId: '9a4d7e12-2b6f-4c80-9e3a-1f5b8c7d6e44',
-      kind: 'private',
-      name: 'Pet Meadow',
-      creator: 'Clover Lab',
-      iconUrl: icon('#f2c94c'),
-      location: 'Chicago, US',
-      joinedAt: minutesAgo(60 * 27),
-      leftAt: minutesAgo(60 * 26),
-      pinned: false,
-    },
-    {
-      placeId: 1100000004,
-      universeId: 2100000004,
-      jobId: '5e1c9b80-7a2d-4f63-8b4e-0c6d3a9f2b55',
-      kind: 'public',
-      name: 'Sunset Town 🏡RP',
-      creator: 'Porchlight',
-      iconUrl: icon('#3fbf6f'),
-      location: 'Ashburn, US',
-      joinedAt: minutesAgo(60 * 50),
-      leftAt: minutesAgo(60 * 49),
-      pinned: false,
-    },
-  ],
+  visits: empty
+    ? []
+    : [
+        ...(nowPlaying
+          ? [
+              {
+                ...nowPlaying,
+                name: 'Skyline Obby',
+                creator: 'Nimbus Studio',
+                iconUrl: icon('#e35d6a'),
+                leftAt: null,
+                pinned: false,
+              },
+            ]
+          : []),
+        {
+          placeId: 1100000002,
+          universeId: 2100000002,
+          jobId: '3f8b2a61-6c0d-4e9f-8a1b-5d7e2c9f0a33',
+          kind: 'public',
+          name: 'Harbor Heist',
+          creator: 'Quayside Games',
+          iconUrl: icon('#3b7ae8'),
+          location: 'New York City, US',
+          joinedAt: minutesAgo(180),
+          leftAt: minutesAgo(118),
+          pinned: true,
+        },
+        {
+          placeId: 1100000003,
+          universeId: 2100000003,
+          jobId: '9a4d7e12-2b6f-4c80-9e3a-1f5b8c7d6e44',
+          kind: 'private',
+          name: 'Pet Meadow',
+          creator: 'Clover Lab',
+          iconUrl: icon('#f2c94c'),
+          location: 'Chicago, US',
+          joinedAt: minutesAgo(60 * 27),
+          leftAt: minutesAgo(60 * 26),
+          pinned: false,
+        },
+        {
+          placeId: 1100000004,
+          universeId: 2100000004,
+          jobId: '5e1c9b80-7a2d-4f63-8b4e-0c6d3a9f2b55',
+          kind: 'public',
+          name: 'Sunset Town 🏡RP',
+          creator: 'Porchlight',
+          iconUrl: icon('#3fbf6f'),
+          location: 'Ashburn, US',
+          joinedAt: minutesAgo(60 * 50),
+          leftAt: minutesAgo(60 * 49),
+          pinned: false,
+        },
+        {
+          placeId: 1100000005,
+          universeId: 2100000005,
+          jobId: '7c2f4a19-8d3e-4b52-a6c7-2e9b1d5f8c66',
+          kind: 'public',
+          name: long ? '[🎄 XMAS EVENT] Tiny Kart League Simulator: Racing Tycoon' : 'Tiny Kart League',
+          creator: 'Pocket Works',
+          iconUrl: icon('#b07cf0'),
+          location: 'Dallas, US',
+          joinedAt: minutesAgo(60 * 76),
+          leftAt: minutesAgo(60 * 75),
+          pinned: false,
+        },
+        {
+          placeId: 1100000001,
+          universeId: 2100000001,
+          jobId: '2b9e6d04-1f7c-4a38-b5d2-8c4e0a7f3d77',
+          kind: 'public',
+          name: 'Skyline Obby',
+          creator: 'Nimbus Studio',
+          iconUrl: icon('#e35d6a'),
+          location: 'Ashburn, US',
+          joinedAt: minutesAgo(60 * 98),
+          leftAt: minutesAgo(60 * 97),
+          pinned: false,
+        },
+      ],
 };
 const regions = [
   { id: 'us-east', label: 'NA East' },
@@ -494,7 +570,13 @@ const handlers: Record<string, (args: any) => unknown> = {
       profileUrl: 'https://www.roblox.com/users/1/profile',
     },
   }),
+  games_art: ({ universeIds }) =>
+    location.search.includes('noart')
+      ? {}
+      : Object.fromEntries(universeIds.filter((id: number) => pictures[id]).map((id: number) => [id, pictures[id]])),
   history_get: () => history,
+  playtime_get: () => playtime,
+  playtime_save_card: () => null,
   history_pin: ({ jobId, pinned }) => {
     const v = history.visits.find((x) => x.jobId === jobId);
     if (v) v.pinned = pinned;
@@ -572,6 +654,9 @@ const handlers: Record<string, (args: any) => unknown> = {
   },
 };
 
+const themeAsked = new URLSearchParams(location.search).get('theme');
+if (themeAsked) settings.appearance.theme = themeAsked;
+
 (window as any).__TAURI_INTERNALS__ = {
   metadata: { currentWindow: { label: 'main' }, currentWebview: { windowLabel: 'main', label: 'main' } },
   transformCallback: (cb: (payload: unknown) => void) => {
@@ -601,6 +686,7 @@ if (location.search.includes('still')) {
 
 await import('../../src/main');
 const { app } = await import('../../src/lib/store.svelte');
+(window as any).__preview = { app, emit, settings, handlers };
 const page = location.hash.slice(1);
 if (page) setTimeout(() => app.go(page as never), 300);
 const query = new URLSearchParams(location.search);

@@ -145,6 +145,7 @@ pub struct Appearance {
     pub motion: Motion,
     pub season: SeasonMode,
     pub scenery: SceneryStyle,
+    pub holidays: bool,
     pub density: Density,
     pub scale: u16,
     pub background: Option<String>,
@@ -160,10 +161,11 @@ impl Default for Appearance {
             motion: Motion::System,
             season: SeasonMode::Auto,
             scenery: SceneryStyle::Glass,
+            holidays: true,
             density: Density::Comfortable,
             scale: 100,
             background: None,
-            background_dim: 55,
+            background_dim: 75,
             background_blur: 12,
         }
     }
@@ -456,6 +458,7 @@ mod tests {
         let a: Appearance = serde_json::from_str(r#"{"theme":"dark","backgroundBlur":20}"#).unwrap();
         assert_eq!(a.season, SeasonMode::Auto);
         assert_eq!(a.scenery, SceneryStyle::Glass);
+        assert!(a.holidays);
         assert_eq!(a.background_blur, 20);
         let a: Appearance = serde_json::from_str(r#"{"season":"winter","scenery":"woodland"}"#).unwrap();
         assert_eq!(a.season, SeasonMode::Winter);

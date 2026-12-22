@@ -2,6 +2,7 @@
   import { CircleAlert, CircleCheck, Info, TriangleAlert } from '@lucide/svelte';
   import { flip } from 'svelte/animate';
   import { fly } from 'svelte/transition';
+  import { ms } from '../../lib/motion';
   import { app } from '../../lib/store.svelte';
 
   const icons = { ok: CircleCheck, info: Info, warn: TriangleAlert, bad: CircleAlert };
@@ -12,9 +13,9 @@
     {@const Icon = icons[t.tone]}
     <div
       class="toast {t.tone}"
-      animate:flip={{ duration: 200 }}
-      in:fly={{ y: 12, duration: 220 }}
-      out:fly={{ x: 24, duration: 160 }}
+      animate:flip={{ duration: ms(200) }}
+      in:fly={{ y: 12, duration: ms(220) }}
+      out:fly={{ x: 24, duration: ms(160) }}
     >
       <Icon size={16} strokeWidth={2} aria-hidden="true" />
       <span>{t.message}</span>
@@ -26,8 +27,9 @@
   .toasts {
     position: fixed;
     right: var(--space-5);
-    bottom: var(--space-5);
+    bottom: calc(var(--statusbar) + var(--space-3));
     z-index: 60;
+    pointer-events: none;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
@@ -45,6 +47,10 @@
     box-shadow: var(--shadow-md);
     font-size: var(--text-sm);
     line-height: 1.45;
+  }
+  .toast span {
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
   .toast :global(svg) {
     flex: none;

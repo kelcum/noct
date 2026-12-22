@@ -1,3 +1,4 @@
+import { holidayForDate, holidays, type Holiday } from './holiday';
 import { parseDay, seasonForDate, type Season } from './season';
 import { app } from './store.svelte';
 import type { SceneryStyle, SeasonMode } from './types';
@@ -19,6 +20,11 @@ function forcedStyle(): SceneryStyle | null {
   return v === 'glass' || v === 'woodland' ? v : null;
 }
 
+function forcedHoliday(): Holiday | null {
+  const v = query('holiday') as Holiday | null;
+  return v && holidays.includes(v) ? v : null;
+}
+
 class SeasonState {
   today = $state<Date>(parseDay(query('date')) ?? new Date());
   pinned = query('date') !== null;
@@ -33,6 +39,10 @@ class SeasonState {
   style = $derived<SceneryStyle>(forcedStyle() ?? app.settings?.appearance.scenery ?? 'glass');
   active = $derived<Season | null>(
     !this.dark || this.mode === 'off' ? null : this.mode === 'auto' ? seasonForDate(this.today) : this.mode,
+  );
+
+  holiday = $derived<Holiday | null>(
+    this.active && (app.settings?.appearance.holidays ?? true) ? (forcedHoliday() ?? holidayForDate(this.today)) : null,
   );
 
   watch() {

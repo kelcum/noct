@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { onDestroy } from 'svelte';
   import { signedValue } from '../../lib/format';
   interface Props {
     value: number;
@@ -10,8 +11,43 @@
     onchange?: (value: number) => void;
   }
   let { value = $bindable(), min, max, step = 1, label, unit = '', onchange }: Props = $props();
-  const pct = $derived(((value - min) / (max - min)) * 100);
-  const shown = $derived(signedValue(value, min));
+  let held = $state<number | null>(null);
+  let keyed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+
+  const now = $derived(held ?? value);
+  const pct = $derived(((now - min) / (max - min)) * 100);
+  const shown = $derived(signedValue(now, min));
+
+  function move(next: number) {
+    held = next;
+    value = next;
+  }
+
+  function commit() {
+    clearTimeout(timer);
+    timer = undefined;
+    if (held === null) return;
+    const next = held;
+    value = next;
+    held = null;
+    onchange?.(next);
+  }
+
+  function settle() {
+    clearTimeout(timer);
+    timer = setTimeout(commit, keyed ? 180 : 0);
+  }
+
+  function release() {
+    setTimeout(() => {
+      if (timer === undefined) held = null;
+    });
+  }
+
+  onDestroy(() => {
+    if (timer) commit();
+  });
 </script>
 
 <div class="slider">
@@ -21,9 +57,13 @@
     {min}
     {max}
     {step}
-    bind:value
+    bind:value={() => now, move}
     style:--pct="{pct}%"
-    onchange={() => onchange?.(value)}
+    onkeydown={() => (keyed = true)}
+    onpointerdown={() => (keyed = false)}
+    onpointerup={release}
+    onpointercancel={release}
+    onchange={settle}
   />
   <output>{shown}{unit}</output>
 </div>

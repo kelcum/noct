@@ -61,18 +61,22 @@
       {#if a.kind === 'retry' && onretry}
         <Button size="sm" variant="primary" icon={RotateCcw} onclick={onretry}>Try again</Button>
       {:else if a.kind === 'openUrl'}
-        <Button size="sm" icon={ExternalLink} onclick={() => api.openUrl(a.value)}>
+        <Button size="sm" icon={ExternalLink} onclick={() => app.attempt(() => api.openUrl(a.value))}>
           Open {new URL(a.value).hostname}
         </Button>
       {:else if a.kind === 'openSettings'}
         <Button size="sm" icon={SettingsIcon} onclick={() => openSettings(a.value)}>Open settings</Button>
       {:else if a.kind === 'openConfigFolder'}
-        <Button size="sm" icon={FolderOpen} onclick={() => api.openFolder('config')}>Open config folder</Button>
+        <Button size="sm" icon={FolderOpen} onclick={() => app.attempt(() => api.openFolder('config'))}>
+          Open config folder
+        </Button>
       {/if}
     {/each}
     <Button size="sm" variant="ghost" icon={Copy} onclick={copyDetails}>{copied ? 'Copied' : 'Copy details'}</Button>
     {#if problem.actions.some((a) => a.kind === 'openLogs')}
-      <Button size="sm" variant="ghost" icon={FileText} onclick={() => api.openFolder('logs')}>Open logs</Button>
+      <Button size="sm" variant="ghost" icon={FileText} onclick={() => app.attempt(() => api.openFolder('logs'))}>
+        Open logs
+      </Button>
     {/if}
   </div>
 </div>
@@ -90,7 +94,7 @@
   }
   dl {
     display: grid;
-    grid-template-columns: max-content 1fr;
+    grid-template-columns: max-content minmax(0, 1fr);
     gap: 6px var(--space-4);
     margin: 0;
   }
@@ -100,11 +104,12 @@
     padding-top: 1px;
   }
   dd {
+    overflow-wrap: anywhere;
     margin: 0;
     color: var(--text-2);
   }
   .compact dl {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 2px;
   }
   .compact dd {

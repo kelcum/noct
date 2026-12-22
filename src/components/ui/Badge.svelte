@@ -37,6 +37,9 @@
     overflow: hidden;
     text-overflow: ellipsis;
   }
+  .text :global(svg) {
+    vertical-align: -1.5px;
+  }
   .ok {
     --c: var(--ok);
   }
@@ -53,6 +56,7 @@
     --c: var(--accent-strong);
   }
   .dot {
+    flex: none;
     width: 6px;
     height: 6px;
     border-radius: 50%;

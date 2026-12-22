@@ -110,6 +110,8 @@ jobs:
           }
           Copy-Item "$source/NOCT.exe" portable/
           Copy-Item LICENSE portable/LICENSE.txt
+          Copy-Item THIRD-PARTY-NOTICES.md portable/THIRD-PARTY-NOTICES.txt
+          Copy-Item src/assets/fonts/OFL.txt portable/OFL.txt
           New-Item -ItemType File portable/portable | Out-Null
           Compress-Archive -Path portable/* -DestinationPath "release/NOCT_${v}_x64-portable.zip"
 

@@ -1,26 +1,32 @@
 <script lang="ts">
+  import { app } from '../../lib/store.svelte';
+
   interface Props {
     checked: boolean;
     label: string;
     disabled?: boolean;
     onchange?: (value: boolean) => void;
   }
-  let { checked = $bindable(), label, disabled = false, onchange }: Props = $props();
+  let { checked, label, disabled = false, onchange }: Props = $props();
+  let on = $derived.by(() => {
+    void app.settled;
+    return checked;
+  });
 
   function flip() {
     if (disabled) return;
-    checked = !checked;
-    onchange?.(checked);
+    on = !on;
+    onchange?.(on);
   }
 </script>
 
 <button
   type="button"
   role="switch"
-  aria-checked={checked}
+  aria-checked={on}
   aria-label={label}
   class="toggle"
-  class:on={checked}
+  class:on
   {disabled}
   onclick={flip}
 >

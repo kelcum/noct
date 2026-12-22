@@ -113,6 +113,58 @@ pub async fn game_info(http: &reqwest::Client, universe_id: u64) -> Result<GameI
     Ok(GameInfo { universe_id, root_place_id: g.root_place_id, name: g.name, creator: g.creator.name, icon_url: icon })
 }
 
+pub const MAX_ART: usize = 30;
+
+#[derive(Deserialize)]
+struct ArtList {
+    data: Vec<ArtEntry>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ArtEntry {
+    universe_id: u64,
+    #[serde(default)]
+    thumbnails: Vec<ArtThumb>,
+}
+
+#[derive(Deserialize)]
+#[serde(rename_all = "camelCase")]
+struct ArtThumb {
+    image_url: Option<String>,
+    state: String,
+}
+
+fn art_urls(list: ArtList) -> BTreeMap<u64, String> {
+    list.data
+        .into_iter()
+        .filter_map(|e| {
+            let url = e
+                .thumbnails
+                .into_iter()
+                .filter(|t| t.state == "Completed")
+                .filter_map(|t| t.image_url)
+                .find(|u| is_roblox_cdn(u))?;
+            Some((e.universe_id, url))
+        })
+        .collect()
+}
+
+pub async fn game_art(http: &reqwest::Client, universe_ids: &[u64]) -> Result<BTreeMap<u64, String>, String> {
+    if universe_ids.is_empty() {
+        return Ok(BTreeMap::new());
+    }
+    let ids = universe_ids.iter().take(MAX_ART).map(u64::to_string).collect::<Vec<_>>().join(",");
+    let list: ArtList = get_json(
+        http,
+        &format!(
+            "https://thumbnails.roblox.com/v1/games/multiget/thumbnails?universeIds={ids}&countPerUniverse=1&defaults=true&size=768x432&format=Png&isCircular=false"
+        ),
+    )
+    .await?;
+    Ok(art_urls(list))
+}
+
 pub fn is_roblox_cdn(url: &str) -> bool {
     url::Url::parse(url)
         .ok()
@@ -341,6 +393,21 @@ mod tests {
         assert!(!is_roblox_cdn("http://tr.rbxcdn.com/x"));
         assert!(!is_roblox_cdn("https://evil.example/tr.rbxcdn.com"));
         assert!(!is_roblox_cdn("https://rbxcdn.com.evil.example/x"));
+    }
+
+    #[test]
+    fn game_pictures_skip_blocked_and_foreign_images() {
+        let list: ArtList = serde_json::from_str(
+            r#"{"data":[
+                {"universeId":1,"error":null,"thumbnails":[{"targetId":9,"state":"Completed","imageUrl":"https://tr.rbxcdn.com/a/768/432/Image/Png/noFilter"}]},
+                {"universeId":2,"error":null,"thumbnails":[{"targetId":9,"state":"Blocked","imageUrl":null}]},
+                {"universeId":3,"error":null,"thumbnails":[{"targetId":9,"state":"Completed","imageUrl":"https://evil.example/a.png"}]},
+                {"universeId":4,"error":null,"thumbnails":[]}
+            ]}"#,
+        )
+        .unwrap();
+        let art = art_urls(list);
+        assert_eq!(art.keys().copied().collect::<Vec<_>>(), [1]);
     }
 
     #[test]

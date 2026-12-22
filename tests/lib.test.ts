@@ -22,10 +22,22 @@ import {
   serverKindLabel,
   signedValue,
 } from '../src/lib/format';
-import { gameKey, hotkeyLabel, matchesQuery, profileForGame, totalsByGame } from '../src/lib/games';
+import {
+  gameKey,
+  hotkeyLabel,
+  keyOf,
+  matchesQuery,
+  profileForGame,
+  recentGames,
+  tileId,
+  titleScale,
+  totalsByGame,
+} from '../src/lib/games';
 import type { Visit } from '../src/lib/types';
 import type { Catalog } from '../src/lib/types';
 import { palettes, parseDay, seasonForDate } from '../src/lib/season';
+import { holidayForDate } from '../src/lib/holiday';
+import { buildRecap, dayKey, hoursLabel, withCurrent } from '../src/lib/recap';
 
 const catalog = catalogJson as unknown as Catalog;
 
@@ -238,6 +250,69 @@ describe('games', () => {
     expect(totals[1].totalMs).toBe(5 * 60_000);
   });
 
+  it('lists each game once, playing first, then the latest visit', () => {
+    const visits = [
+      visit({ jobId: 'a', joinedAt: '2026-11-08T10:00:00Z' }),
+      visit({ jobId: 'b', placeId: 2, universeId: 20, name: 'Harbor Heist', joinedAt: '2026-11-09T10:00:00Z' }),
+      visit({ jobId: 'c', joinedAt: '2026-11-10T10:00:00Z' }),
+      visit({ jobId: 'd', placeId: 3, universeId: 30, name: 'Pet Meadow', joinedAt: '2026-11-07T10:00:00Z' }),
+    ];
+    const idle = recentGames(visits, null);
+    expect(idle.map((g) => g.placeId)).toEqual([1, 2, 3]);
+    expect(idle[0].visit?.jobId).toBe('c');
+    expect(recentGames(visits, null, 2)).toHaveLength(2);
+    const now = {
+      placeId: 3,
+      universeId: 30,
+      jobId: 'e',
+      kind: 'public' as const,
+      joinedAt: '2026-11-11T10:00:00Z',
+      location: null,
+      game: null,
+      joinUrl: null,
+      pageUrl: 'https://www.roblox.com/games/3',
+    };
+    const playing = recentGames(visits, now);
+    expect(playing.map((g) => g.placeId)).toEqual([3, 1, 2]);
+    expect(playing[0].name).toBe('Pet Meadow');
+    expect(playing[0].now).toBe(now);
+  });
+
+  it('treats visits of one place as one game when a lookup failed', () => {
+    const old = visit({ jobId: 'a', universeId: null, name: null, joinedAt: '2026-11-08T10:00:00Z' });
+    const fresh = visit({ jobId: 'b', joinedAt: '2026-11-09T10:00:00Z' });
+    const now = { ...fresh, game: null, joinUrl: null, pageUrl: 'https://www.roblox.com/games/1' };
+    expect(recentGames([old, fresh], null)).toHaveLength(1);
+    expect(recentGames([old], now)).toHaveLength(1);
+    expect(totalsByGame([old, fresh]).map((t) => [t.name, t.visits])).toEqual([['Skyline Obby', 2]]);
+    expect(keyOf(old, [old, fresh])).toBe(keyOf(fresh, []));
+    expect(keyOf(old, [old], now)).toBe(keyOf(fresh, []));
+  });
+
+  it('gives every poster its own id', () => {
+    let seed = 7;
+    const pick = (n: number) => (seed = (seed * 48271) % 2147483647) % n;
+    for (let round = 0; round < 20_000; round++) {
+      const visits = Array.from({ length: 1 + pick(5) }, (_, i) => {
+        const placeId = 1 + pick(6);
+        return visit({
+          jobId: `j${i}`,
+          placeId,
+          universeId: pick(3) ? 100 + (placeId % 3) : null,
+          joinedAt: new Date(1_760_000_000_000 + pick(1000) * 60_000).toISOString(),
+        });
+      });
+      const games = recentGames(visits, null, 5);
+      const ids = games.map((g) => tileId(g, games));
+      expect(new Set(ids).size, JSON.stringify(visits.map((v) => [v.placeId, v.universeId]))).toBe(ids.length);
+    }
+  });
+
+  it('shrinks long game titles', () => {
+    expect(titleScale('Skyline Obby')).toBe(1);
+    expect(titleScale('x'.repeat(50))).toBeLessThan(titleScale('x'.repeat(20)));
+  });
+
   it('searches names, creators, places and locations', () => {
     const v = visit({});
     expect(matchesQuery(v, '')).toBe(true);
@@ -277,5 +352,61 @@ describe('seasonForDate', () => {
 
   it('has an accent for every season', () => {
     for (const p of Object.values(palettes)) expect(p.accent).toMatch(/^#[0-9A-F]{6}$/);
+  });
+});
+
+describe('holidayForDate', () => {
+  it('covers each event and nothing around it', () => {
+    const on = (m: number, d: number) => holidayForDate(new Date(2026, m - 1, d));
+    expect([on(10, 24), on(10, 25), on(10, 31), on(11, 1)]).toEqual([null, 'halloween', 'halloween', null]);
+    expect([on(12, 17), on(12, 18), on(12, 26), on(12, 27)]).toEqual([null, 'christmas', 'christmas', null]);
+    expect([on(12, 30), on(12, 31), on(1, 1), on(1, 2)]).toEqual([null, 'newyear', 'newyear', null]);
+  });
+});
+
+describe('recap', () => {
+  const game = (name: string) => ({ placeId: 1, universeId: 1, name, creator: null, iconUrl: null });
+  const at = new Date(2026, 11, 22, 12);
+  const time = {
+    games: { a: game('A'), b: game('B') },
+    days: {
+      '2026-12-01': { b: 600 },
+      '2026-12-10': { a: 1200 },
+      '2026-12-15': { a: 60 },
+      '2026-12-20': { a: 3600, b: 7200 },
+      '2026-12-21': { a: 1800 },
+    } as Record<string, Record<string, number>>,
+  };
+
+  it('adds up a week, ranks games and compares with the week before', () => {
+    const r = buildRecap(time, 'week', at);
+    expect(r.totalMs).toBe(12_600_000);
+    expect(r.previousMs).toBe(1_260_000);
+    expect(r.games.map((g) => g.name)).toEqual(['B', 'A']);
+    expect(r.bars).toHaveLength(7);
+    expect(r.daysPlayed).toBe(2);
+  });
+
+  it('keeps a streak going until today is over, and breaks it after a missed day', () => {
+    expect(buildRecap(time, 'week', at).streak).toBe(2);
+    expect(buildRecap(time, 'week', new Date(2026, 11, 23, 12)).streak).toBe(0);
+  });
+
+  it('leaves out the comparison when records start too late, and handles an empty ledger', () => {
+    expect(buildRecap(time, 'month', at).previousMs).toBeNull();
+    const none = buildRecap({ days: {}, games: {} }, 'year', at);
+    expect([none.totalMs, none.streak, none.games.length, none.bars.length]).toEqual([0, 0, 0, 12]);
+  });
+
+  it('counts the game being played now, split at midnight', () => {
+    const now = { placeId: 7, universeId: null, joinedAt: new Date(2026, 11, 21, 23, 30).toISOString(), game: null };
+    const p = withCurrent({ days: {}, games: {} }, now as never, new Date(2026, 11, 22, 1));
+    expect(p.days['2026-12-21']['place:7']).toBe(1800);
+    expect(p.days[dayKey(new Date(2026, 11, 22))]['place:7']).toBe(3600);
+  });
+
+  it('labels totals', () => {
+    expect(hoursLabel(59 * 60_000)).toEqual({ value: '59', unit: 'minutes' });
+    expect(hoursLabel(90 * 60_000)).toEqual({ value: '1.5', unit: 'hours' });
   });
 });

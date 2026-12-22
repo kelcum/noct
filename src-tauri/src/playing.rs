@@ -101,6 +101,26 @@ fn save_history(state: &AppState) {
     }
 }
 
+fn count_time(app: &AppHandle, a: &Activity, until: chrono::DateTime<chrono::Utc>) {
+    let state = app.state::<AppState>();
+    if !history_on(&state) {
+        return;
+    }
+    let mut v = Visit::from_activity(a);
+    if let Some(i) = a.universe_id.and_then(|u| lock(&state.games).get(&u).cloned()) {
+        v.name = Some(i.name);
+        v.creator = Some(i.creator);
+        v.icon_url = i.icon_url;
+    }
+    let mut p = lock(&state.playtime);
+    if p.record(&v, until) {
+        if let Err(e) = p.save(&state.paths.playtime_file()) {
+            log::warn!("Couldn't save play time: {e}");
+        }
+        let _ = app.emit(events::PLAYTIME, &*p);
+    }
+}
+
 fn history_on(state: &AppState) -> bool {
     lock(&state.settings).games.history
 }
@@ -148,6 +168,7 @@ fn on_change(app: &AppHandle, change: Change, tracker: &Tracker) {
         Change::Joined => {
             if let Some(p) = &previous {
                 lock(&state.history).left(&p.job_id, at);
+                count_time(app, p, at);
             }
             if let Some(a) = &tracker.current {
                 log::info!("Joined a {:?} server of place {}", a.kind, a.place_id);
@@ -161,6 +182,7 @@ fn on_change(app: &AppHandle, change: Change, tracker: &Tracker) {
         Change::Left => {
             if let Some(p) = &previous {
                 log::info!("Left place {}", p.place_id);
+                count_time(app, p, at);
                 lock(&state.history).left(&p.job_id, at);
                 save_history(&state);
                 emit_history(app);
@@ -284,6 +306,7 @@ pub fn stop(app: &AppHandle) {
     let had = lock(&state.activity).take();
     lock(&state.history).close_all(now);
     if let Some(a) = &had {
+        count_time(app, a, now);
         save_history(&state);
         emit_history(app);
         if !state.closing_roblox.load(std::sync::atomic::Ordering::Relaxed) {

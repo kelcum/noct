@@ -13,28 +13,37 @@
 <script lang="ts">
   import { Ellipsis } from '@lucide/svelte';
   import { tick } from 'svelte';
+  import { app } from '../../lib/store.svelte';
 
   interface Props {
     items: MenuItem[];
     label?: string;
     size?: 'sm' | 'md';
+    align?: 'start' | 'end';
   }
 
-  let { items, label = 'More actions', size = 'sm' }: Props = $props();
+  let { items, label = 'More actions', size = 'sm', align = 'end' }: Props = $props();
 
   let open = $state(false);
   let root: HTMLDivElement | undefined = $state();
   let trigger: HTMLButtonElement | undefined = $state();
   let list: HTMLDivElement | undefined = $state();
   let up = $state(false);
+  let flip = $state(false);
 
   const buttons = () => Array.from(list?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? []);
 
   async function show() {
     const r = trigger?.getBoundingClientRect();
-    up = !!r && window.innerHeight - r.bottom < 40 + items.length * 34;
+    const floor = trigger?.closest('.scroll')?.getBoundingClientRect().bottom ?? window.innerHeight;
+    up = !!r && floor - r.bottom < 28 + items.length * 32;
+    flip = false;
     open = true;
     await tick();
+    if (align === 'end' && list && (r?.right ?? 0) - list.offsetWidth < 8) {
+      flip = true;
+      await tick();
+    }
     buttons()[0]?.focus();
   }
 
@@ -42,6 +51,11 @@
     open = false;
     if (refocus) trigger?.focus();
   }
+
+  $effect(() => {
+    void app.page;
+    open = false;
+  });
 
   function pick(item: MenuItem) {
     hide(true);
@@ -88,7 +102,7 @@
     <Ellipsis size={size === 'sm' ? 15 : 17} strokeWidth={2} aria-hidden="true" />
   </button>
   {#if open}
-    <div class="list" class:up bind:this={list} role="menu" aria-label={label}>
+    <div class="list" class:up class:start={align === 'start' || flip} bind:this={list} role="menu" aria-label={label}>
       {#each items as item (item.label)}
         {@const Icon = item.icon}
         <button
@@ -158,6 +172,14 @@
     top: auto;
     bottom: calc(100% + 6px);
     transform-origin: bottom right;
+  }
+  .list.start {
+    right: auto;
+    left: 0;
+    transform-origin: top left;
+  }
+  .list.start.up {
+    transform-origin: bottom left;
   }
   .list button {
     display: flex;

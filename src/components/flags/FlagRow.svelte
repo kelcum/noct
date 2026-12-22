@@ -1,8 +1,12 @@
 <script lang="ts">
   import { ChevronDown, ExternalLink, Trash } from '@lucide/svelte';
+  import { tick, untrack } from 'svelte';
   import { slide } from 'svelte/transition';
   import { api } from '../../lib/api';
   import { kindOf, normalizeValue, verificationBadge, type FlagRow } from '../../lib/flags';
+  import { ms } from '../../lib/motion';
+  import { afterPress } from '../../lib/press';
+  import { app } from '../../lib/store.svelte';
   import type { Catalog } from '../../lib/types';
   import Badge from '../ui/Badge.svelte';
   import Button from '../ui/Button.svelte';
@@ -12,34 +16,78 @@
     row: FlagRow;
     catalog: Catalog;
     published: string | null;
-    onset: (name: string, value: string | null) => void;
+    profile: string;
+    onset: (name: string, value: string | null) => Promise<unknown>;
   }
-  let { row, catalog, published, onset }: Props = $props();
+  let { row, catalog, published, profile, onset }: Props = $props();
 
   let open = $state(false);
   const info = $derived(row.info);
   const badge = $derived(verificationBadge(row));
   const kind = $derived(kindOf(row.name));
+  const stored = $derived(row.value ?? '');
+  let sending = $state.raw<{ profile: string; value: string | null } | null>(null);
+  const current = $derived(sending?.profile === profile ? sending.value : row.value);
+  const boolValue = $derived<'default' | 'True' | 'False'>(
+    current === 'True' ? 'True' : current === 'False' ? 'False' : 'default',
+  );
+  let chosen = $derived(current ?? '');
+  let field = $state<HTMLInputElement | null>(null);
   let draft = $state('');
   let draftError = $state<string | null>(null);
+  let shown = { profile: '', value: '' };
+
   $effect(() => {
-    draft = row.value ?? '';
+    const next = { profile, value: stored };
+    const typing =
+      document.activeElement === field && next.profile === shown.profile && untrack(() => draft) !== shown.value;
+    if (!typing) {
+      draft = next.value;
+      draftError = null;
+    }
+    shown = next;
   });
+
+  async function save(value: string | null) {
+    if (value === current) return;
+    const typed = draft;
+    const mine = { profile, value };
+    sending = mine;
+    await onset(row.name, value);
+    if (sending !== mine) return;
+    sending = null;
+    if (draft === typed) {
+      draft = stored;
+      draftError = null;
+    }
+  }
 
   function commitDraft() {
     if (draft.trim() === '') {
-      if (row.value !== null && info) onset(row.name, null);
       draftError = null;
+      if (info) save(null);
+      else draft = stored;
       return;
     }
     const r = normalizeValue(row.name, draft);
     draftError = r.error ?? null;
-    if (r.value !== undefined && r.value !== row.value) onset(row.name, r.value);
+    if (r.value === undefined) return;
+    draft = r.value;
+    save(r.value);
   }
 
-  const boolValue = $derived<'default' | 'True' | 'False'>(
-    row.value === 'True' ? 'True' : row.value === 'False' ? 'False' : 'default',
-  );
+  async function remove(e: MouseEvent) {
+    const line = (e.currentTarget as HTMLElement).closest('.row');
+    const near = line?.nextElementSibling ?? line?.previousElementSibling;
+    await save(null);
+    await tick();
+    if (e.detail || (document.activeElement && document.activeElement !== document.body)) return;
+    const next = field?.isConnected
+      ? field
+      : (line?.isConnected ? line : near)?.querySelector<HTMLElement>('button, input');
+    (next ?? document.querySelector<HTMLElement>('.search input'))?.focus();
+  }
+
   const defaultText = $derived.by(() => {
     if (!info) return null;
     if (published != null) return `Roblox ships ${published} today.`;
@@ -93,15 +141,15 @@
             { value: 'True', label: 'On' },
             { value: 'False', label: 'Off' },
           ]}
-          onchange={(v) => onset(row.name, v === 'default' ? null : v)}
+          onchange={(v) => save(v === 'default' ? null : v)}
         />
       {:else if info?.input.kind === 'choice'}
         <div class="choice-wrap">
           <select
             class="choice"
             aria-label="{info.title} value"
-            value={row.value ?? ''}
-            onchange={(e) => onset(row.name, (e.currentTarget as HTMLSelectElement).value || null)}
+            bind:value={chosen}
+            onchange={() => save(chosen || null)}
           >
             <option value="">Default</option>
             {#each info.input.options as o (o.value)}<option value={o.value}>{o.label}</option>{/each}
@@ -114,13 +162,14 @@
       {:else}
         <div class="num">
           <input
+            bind:this={field}
             class="mono"
             class:invalid={!!draftError}
             aria-label="{info?.title ?? row.name} value"
             placeholder="Default"
             inputmode={kind === 'int' ? 'numeric' : 'text'}
             bind:value={draft}
-            onblur={commitDraft}
+            onblur={() => afterPress(commitDraft)}
             onkeydown={(e) => e.key === 'Enter' && commitDraft()}
           />
           {#if row.value !== null}
@@ -130,27 +179,20 @@
               icon={Trash}
               label="Remove {row.name}"
               title={info ? 'Back to default' : 'Remove'}
-              onclick={() => onset(row.name, null)}
+              onclick={remove}
             />
           {/if}
         </div>
       {/if}
       {#if row.custom && kind === 'bool'}
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={Trash}
-          label="Remove {row.name}"
-          title="Remove"
-          onclick={() => onset(row.name, null)}
-        />
+        <Button size="sm" variant="ghost" icon={Trash} label="Remove {row.name}" title="Remove" onclick={remove} />
       {/if}
     </div>
   </div>
   {#if draftError}<p class="draft-error">{draftError}</p>{/if}
 
   {#if open}
-    <div class="details" transition:slide={{ duration: 180 }}>
+    <div class="details" transition:slide={{ duration: ms(180) }}>
       {#if info}
         <p>{info.details}</p>
         {#if info.input.kind === 'number'}<p class="faint">Usual range {info.input.min}–{info.input.max}.</p>{/if}
@@ -170,7 +212,7 @@
           {#each info.references as ref (ref)}
             {@const s = catalog.sources[ref]}
             {#if s}
-              <button class="ref" onclick={() => api.openUrl(s.url)}>
+              <button class="ref" onclick={() => app.attempt(() => api.openUrl(s.url))}>
                 {s.label}
                 <ExternalLink size={12} aria-hidden="true" />
               </button>
@@ -195,6 +237,7 @@
 
 <style>
   .row {
+    display: block;
     border-top: 1px solid var(--border);
     padding: var(--space-4) var(--space-4) var(--space-4) var(--space-2);
     transition: background var(--dur-fast);
@@ -207,7 +250,7 @@
   }
   .main {
     display: grid;
-    grid-template-columns: 28px 1fr auto auto;
+    grid-template-columns: 28px minmax(0, 1fr) 180px 220px;
     gap: var(--space-3);
     align-items: start;
   }
@@ -236,11 +279,13 @@
     flex-wrap: wrap;
     gap: 8px;
     font-weight: 600;
+    overflow-wrap: anywhere;
   }
   .name {
     margin-top: 2px;
     color: var(--text-3);
     font-size: var(--text-xs);
+    overflow-wrap: anywhere;
     user-select: all;
   }
   .summary {
@@ -362,7 +407,7 @@
   }
   @media (max-width: 1060px) {
     .main {
-      grid-template-columns: 28px 1fr;
+      grid-template-columns: 28px minmax(0, 1fr);
     }
     .side,
     .editor {

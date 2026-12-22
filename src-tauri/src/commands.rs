@@ -11,6 +11,7 @@ use crate::flags::validate::{validate, Issue};
 use crate::flags::verification::VerificationStore;
 use crate::logging::{self, LogEntry};
 use crate::perf::system::SystemInfo;
+use crate::playtime;
 use crate::profiles::{Profile, ProfileError, ProfilePatch, ProfileStore};
 use crate::roblox::cdn::{self, LatestVersion, PublishedValues};
 use crate::roblox::deeplink::{self, LaunchTarget};
@@ -37,6 +38,20 @@ fn profile_problem(e: ProfileError) -> Problem {
         .what(e.to_string())
         .why("The profile didn't pass validation.")
         .fix("Adjust the value and try again.")
+}
+
+fn change_profiles<T>(
+    app: &AppHandle,
+    state: &AppState,
+    change: impl FnOnce(&mut ProfileStore) -> std::result::Result<T, ProfileError>,
+) -> Result<ProfileStore> {
+    let before = lock(&state.profiles).clone();
+    change(&mut lock(&state.profiles)).map_err(profile_problem)?;
+    let done = after_profiles_change(app, state);
+    if done.is_err() {
+        *lock(&state.profiles) = before;
+    }
+    done
 }
 
 fn after_profiles_change(app: &AppHandle, state: &AppState) -> Result<ProfileStore> {
@@ -137,7 +152,10 @@ pub fn settings_update(app: AppHandle, state: State<'_, AppState>, patch: Value)
         }
     }
     *lock(&state.settings) = new.clone();
-    state.save_settings()?;
+    if let Err(e) = state.save_settings() {
+        *lock(&state.settings) = old;
+        return Err(e);
+    }
 
     if old.general.start_with_windows != new.general.start_with_windows {
         use tauri_plugin_autostart::ManagerExt;
@@ -284,6 +302,25 @@ pub fn playing_get(state: State<'_, AppState>) -> PlayingInfo {
 }
 
 #[tauri::command]
+pub async fn games_art(
+    state: State<'_, AppState>,
+    universe_ids: Vec<u64>,
+) -> Result<std::collections::BTreeMap<u64, String>> {
+    let missing: Vec<u64> = {
+        let known = lock(&state.art);
+        universe_ids.iter().copied().filter(|id| !known.contains_key(id)).collect()
+    };
+    if !missing.is_empty() {
+        match crate::roblox::web::game_art(&state.http, &missing).await {
+            Ok(found) => lock(&state.art).extend(found),
+            Err(e) => log::debug!("Couldn't get game pictures: {e}"),
+        }
+    }
+    let known = lock(&state.art);
+    Ok(universe_ids.iter().filter_map(|id| Some((*id, known.get(id)?.clone()))).collect())
+}
+
+#[tauri::command]
 pub fn history_get(state: State<'_, AppState>) -> crate::history::History {
     lock(&state.history).clone()
 }
@@ -294,6 +331,29 @@ fn history_changed(app: &AppHandle, state: &AppState) -> Result<crate::history::
     let _ = app.emit(events::HISTORY, &h);
     crate::tray::refresh(app);
     Ok(h)
+}
+
+fn playtime_changed(app: &AppHandle, state: &AppState) -> Result<()> {
+    let p = lock(&state.playtime);
+    p.save(&state.paths.playtime_file()).map_err(|e| Problem::io("Couldn't save play time.", &e))?;
+    let _ = app.emit(events::PLAYTIME, &*p);
+    Ok(())
+}
+
+#[tauri::command]
+pub fn playtime_get(state: State<'_, AppState>) -> playtime::Playtime {
+    lock(&state.playtime).clone()
+}
+
+#[tauri::command]
+pub fn playtime_save_card(path: PathBuf, png: String) -> Result<()> {
+    use base64::Engine;
+    let bad = || Problem::new("recap.image", "Couldn't save the recap").fix("Try again, or use Copy image instead.");
+    let bytes = base64::engine::general_purpose::STANDARD.decode(png).map_err(|_| bad())?;
+    if !bytes.starts_with(b"\x89PNG\r\n\x1a\n") || !path.extension().is_some_and(|e| e.eq_ignore_ascii_case("png")) {
+        return Err(bad());
+    }
+    std::fs::write(&path, bytes).map_err(|e| Problem::io("Couldn't save the recap image.", &e))
 }
 
 #[tauri::command]
@@ -354,13 +414,26 @@ pub fn playing_dismiss_end(app: AppHandle) {
 #[tauri::command]
 pub fn history_clear(app: AppHandle, state: State<'_, AppState>) -> Result<crate::history::History> {
     lock(&state.history).visits.clear();
+    let playing = lock(&state.activity).as_ref().map(crate::history::Visit::from_activity);
+    lock(&state.playtime).clear(playing.as_ref(), chrono::Utc::now());
+    playtime_changed(&app, &state)?;
     log::info!("Cleared the recent games list");
     history_changed(&app, &state)
 }
 
 #[tauri::command]
 pub fn history_remove(app: AppHandle, state: State<'_, AppState>, job_id: String) -> Result<crate::history::History> {
-    lock(&state.history).remove(&job_id);
+    let gone = {
+        let mut h = lock(&state.history);
+        let k = h.visits.iter().find(|v| v.job_id == job_id).map(|v| playtime::key(v.place_id, v.universe_id));
+        h.remove(&job_id);
+        k.filter(|k| !h.visits.iter().any(|v| playtime::key(v.place_id, v.universe_id) == *k))
+    };
+    if let Some(k) = gone {
+        let playing = lock(&state.activity).as_ref().map(crate::history::Visit::from_activity);
+        lock(&state.playtime).forget(&k, playing.as_ref(), chrono::Utc::now());
+        playtime_changed(&app, &state)?;
+    }
     history_changed(&app, &state)
 }
 
@@ -498,14 +571,12 @@ pub fn profiles_get(state: State<'_, AppState>) -> ProfileStore {
 
 #[tauri::command]
 pub fn profiles_set_active(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<ProfileStore> {
-    lock(&state.profiles).set_active(&id).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.set_active(&id))
 }
 
 #[tauri::command]
 pub fn profiles_set_default(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<ProfileStore> {
-    lock(&state.profiles).set_default(&id).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.set_default(&id))
 }
 
 #[tauri::command]
@@ -515,14 +586,12 @@ pub fn profiles_create(
     name: String,
     from: Option<String>,
 ) -> Result<ProfileStore> {
-    lock(&state.profiles).create(&name, from.as_deref()).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.create(&name, from.as_deref()))
 }
 
 #[tauri::command]
 pub fn profiles_duplicate(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<ProfileStore> {
-    lock(&state.profiles).duplicate(&id).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.duplicate(&id))
 }
 
 #[tauri::command]
@@ -532,20 +601,17 @@ pub fn profiles_update(
     id: String,
     patch: ProfilePatch,
 ) -> Result<ProfileStore> {
-    lock(&state.profiles).update(&id, patch).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.update(&id, patch))
 }
 
 #[tauri::command]
 pub fn profiles_delete(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<ProfileStore> {
-    lock(&state.profiles).delete(&id).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.delete(&id))
 }
 
 #[tauri::command]
 pub fn profiles_reset(app: AppHandle, state: State<'_, AppState>, id: String) -> Result<ProfileStore> {
-    lock(&state.profiles).reset(&id).map_err(profile_problem)?;
-    after_profiles_change(&app, &state)
+    change_profiles(&app, &state, |p| p.reset(&id))
 }
 
 #[tauri::command]

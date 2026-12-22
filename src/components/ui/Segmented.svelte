@@ -1,4 +1,7 @@
 <script lang="ts" generics="T extends string">
+  import { tick } from 'svelte';
+  import { app } from '../../lib/store.svelte';
+
   interface Option {
     value: T;
     label: string;
@@ -13,23 +16,28 @@
     onchange?: (value: T) => void;
   }
   let { options, value = $bindable(), label, size = 'md', disabled = false, onchange }: Props = $props();
+  let shown = $derived.by(() => {
+    void app.settled;
+    return value;
+  });
 
   function pick(v: T) {
-    if (disabled || v === value) return;
-    value = v;
-    onchange?.(v);
+    if (disabled || v === shown) return;
+    shown = v;
+    if (onchange) onchange(v);
+    else value = v;
   }
 
-  function onkeydown(e: KeyboardEvent) {
+  async function onkeydown(e: KeyboardEvent) {
     if (disabled) return;
-    const i = options.findIndex((o) => o.value === value);
-    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
-      e.preventDefault();
-      pick(options[(i + 1) % options.length].value);
-    } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
-      e.preventDefault();
-      pick(options[(i - 1 + options.length) % options.length].value);
-    }
+    const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+    if (!step) return;
+    e.preventDefault();
+    const group = e.currentTarget as HTMLElement;
+    const i = options.findIndex((o) => o.value === shown);
+    pick(options[(i + step + options.length) % options.length].value);
+    await tick();
+    group.querySelector<HTMLElement>('[aria-checked="true"]')?.focus();
   }
 </script>
 
@@ -46,11 +54,11 @@
     <button
       type="button"
       role="radio"
-      aria-checked={o.value === value}
-      tabindex={o.value === value ? 0 : -1}
+      aria-checked={o.value === shown}
+      tabindex={o.value === shown ? 0 : -1}
       title={o.title}
       {disabled}
-      class:active={o.value === value}
+      class:active={o.value === shown}
       onclick={() => pick(o.value)}
     >
       {o.label}
@@ -93,10 +101,8 @@
     color: var(--text);
   }
   button.active {
-    background: var(--surface-3);
-    color: var(--text);
-    box-shadow:
-      inset 0 1px 0 var(--highlight),
-      var(--shadow-sm);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: 620;
   }
 </style>

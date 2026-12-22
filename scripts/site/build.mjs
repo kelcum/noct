@@ -4,6 +4,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import * as prettier from 'prettier';
 import { sectionFor } from '../release/notes.mjs';
+import { writeScenery } from './scenery.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
 const site = join(root, 'website/noct');
@@ -51,6 +52,7 @@ for (const f of ['Geist-Variable.woff2', 'GeistMono-Variable.woff2', 'OFL.txt'])
   copyFileSync(join(root, 'src/assets/fonts', f), join(site, 'assets/fonts', f));
 }
 
+writeScenery();
 copyFileSync(join(root, 'assets/branding/wordmark.svg'), join(site, 'assets/brand/wordmark.svg'));
 ensure(join(site, 'shots'));
 const pngs = readdirSync(join(root, 'docs/screenshots')).filter((f) => f.endsWith('.png'));
@@ -68,42 +70,33 @@ execFileSync(
 );
 
 const catalog = JSON.parse(read('src-tauri/resources/flags/catalog.json'));
-const label = {
-  rendering: 'Rendering',
-  graphics: 'Graphics',
-  performance: 'Performance',
-  ui: 'UI',
-  debug: 'Debug',
-  engine: 'Engine',
-};
 const rows = catalog.flags
   .map((f) => {
-    const confidence =
+    const note =
       f.status === 'removal-announced'
-        ? '<span class="chip warn">Being removed</span>'
+        ? ' <em>Roblox is removing it.</em>'
         : f.behavior === 'established'
-          ? '<span class="chip ok">Established</span>'
-          : '<span class="chip neutral">Uncertain</span>';
-    const cats = f.categories.map((c) => label[c] ?? c).join(', ');
-    return `<tr><td><strong>${esc(f.title)}</strong><span class="name">${esc(f.name)}</span></td><td><p>${esc(f.summary)}</p></td><td>${esc(cats)}</td><td>${confidence}</td></tr>`;
+          ? ''
+          : ' <em>Allowed, but its effect isn’t documented.</em>';
+    return `<li><b>${esc(f.title)}</b><code>${esc(f.name)}</code><p>${esc(f.summary)}${note}</p></li>`;
   })
   .join('\n');
-const table = `<div class="table-wrap"><table>
-<thead><tr><th scope="col">Flag</th><th scope="col">What it does</th><th scope="col">Area</th><th scope="col">Effect</th></tr></thead>
-<tbody>
+const flagList = `<details class="flaglist"><summary>See all ${catalog.flags.length} flags Roblox still reads</summary><ul>
 ${rows}
-</tbody></table></div>
-<p class="table-note">Catalog reviewed ${esc(catalog.reviewed)}. Source: <a href="${esc(catalog.allowlist.url)}">Roblox's allowlist announcement</a>.</p>`;
+</ul>
+<p class="source">Checked ${esc(catalog.reviewed)} against <a href="${esc(catalog.allowlist.url)}">Roblox’s own list</a>.</p></details>`;
 
 const release = JSON.parse(readFileSync(join(site, 'release.json'), 'utf8'));
 let html = readFileSync(join(site, 'index.html'), 'utf8');
-html = replaceBlock(html, 'flags', table);
+html = replaceBlock(html, 'flags', flagList);
 
-const footerLinks = release.repoPublic
-  ? `<a href="${esc(release.repo)}">GitHub</a>\n<a href="${esc(release.repo)}/releases">Changelog</a>`
-  : '';
+const footerLinks =
+  `<a href="${esc(release.repo)}">Source</a>` +
+  (release.repoPublic ? `\n<a href="${esc(release.repo)}/releases">Releases</a>` : '');
 const downloadIcon =
-  '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>';
+  '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></svg>';
+const fact = (title, text) => `<p><b>${title}</b>${text}</p>`;
+const fold = (title, body) => `<details><summary>${title}</summary>${body}</details>`;
 html = replaceBlock(html, 'footer-links', footerLinks);
 
 if (release.status === 'released' && release.installer) {
@@ -115,75 +108,70 @@ if (release.status === 'released' && release.installer) {
       );
     }
   }
-  const href = `download/${encodeURIComponent(inst.file)}`;
-  const macHref = release.mac ? `download/${encodeURIComponent(release.mac.file)}` : null;
-  const macButton = macHref
-    ? `\n<a class="btn btn-primary" href="${macHref}" download>${downloadIcon} Download for Mac</a>`
-    : '';
+  const href = (file) => `download/${encodeURIComponent(file.file)}`;
+  const buttons =
+    `<a class="btn main" href="${href(inst)}" download>${downloadIcon}Download for Windows</a>` +
+    (release.mac
+      ? `\n<a class="btn side" href="${href(release.mac)}" download>${downloadIcon}Download for Mac</a>`
+      : '');
+  html = replaceBlock(html, 'hero-cta', buttons);
+  html = replaceBlock(html, 'get-cta', buttons);
   html = replaceBlock(
     html,
-    'nav-cta',
-    macHref
-      ? '<a class="btn btn-primary" href="#download">Download</a>'
-      : `<a class="btn btn-primary" href="${href}" download>Download</a>`,
+    'facts',
+    [
+      fact('Windows 10 and 11', `64-bit, ${sizeLabel(inst.size)} installer`),
+      release.mac ? fact('macOS 11 or later', `Apple silicon and Intel, ${sizeLabel(release.mac.size)}`) : '',
+      fact(`Version ${esc(release.version)}`, 'Updates itself, and only signed updates install'),
+      release.portable
+        ? fact(`<a href="${href(release.portable)}" download>Portable ZIP</a>`, 'Keeps everything in one folder')
+        : '',
+    ].join('\n'),
   );
-  html = replaceBlock(
-    html,
-    'hero-cta',
-    `<a class="btn btn-primary" href="${href}" download>${downloadIcon} Download for Windows</a>${macButton}`,
-  );
-  html = replaceBlock(
-    html,
-    'hero-meta',
-    macHref
-      ? `<p class="cta-meta reveal">Version ${esc(release.version)} · Windows 10 &amp; 11 (64-bit) and macOS 11 or later · updates itself</p>`
-      : `<p class="cta-meta reveal">Version ${esc(release.version)} · ${sizeLabel(inst.size)} · Windows 10 &amp; 11 (64-bit) · updates itself</p>`,
-  );
-  const portable = release.portable
-    ? `<li><b>Portable:</b> <a href="download/${encodeURIComponent(release.portable.file)}" download>${esc(release.portable.file)}</a> (${sizeLabel(release.portable.size)}), keeps everything in a folder next to NOCT.exe</li>`
-    : '';
-  const mac = release.mac
-    ? `<li><b>macOS:</b> <a href="download/${encodeURIComponent(release.mac.file)}" download>${esc(release.mac.file)}</a> (${sizeLabel(release.mac.size)}), macOS 11 or later, Apple silicon and Intel. SHA-256 <code>${esc(release.mac.sha256)}</code></li>`
-    : '';
   const notes = sectionFor(read('CHANGELOG.md'), release.version);
+  const sums = [inst, release.portable, release.mac]
+    .filter(Boolean)
+    .map((file) => `<div><dt>${esc(file.file)}</dt><dd><code>${esc(file.sha256)}</code></dd></div>`)
+    .join('\n');
   html = replaceBlock(
     html,
-    'download',
-    `<div class="cta"><a class="btn btn-primary" href="${href}" download>${downloadIcon} ${macHref ? 'Download for Windows' : `Download NOCT ${esc(release.version)}`}</a>${macButton}</div>
-<ul class="facts">
-<li><b>${sizeLabel(inst.size)}</b> installer, released ${esc(release.date)}, no administrator rights needed</li>
-<li><b>Updates itself:</b> new versions show up inside NOCT, signed so only real ones install. Your settings stay.</li>
-${portable}
-<li><b>SHA-256</b> <code>${esc(inst.sha256)}</code></li>
-${mac}
-</ul>
-${notes ? `<details><summary>What's new in ${esc(release.version)}</summary>${changelogHtml(notes)}</details>` : ''}
-<p class="note">NOCT is new and its installer isn't code-signed yet, so Windows may show <b>“Windows protected your PC”</b>. Choose <b>More info</b>, then <b>Run anyway</b>.</p>${
+    'first-run',
+    [
+      fold(
+        'Windows says it protected my PC',
+        '<p>NOCT is new and its installer isn’t code-signed yet, so Windows may show “Windows protected your PC”. Choose <b>More info</b>, then <b>Run anyway</b>.</p>',
+      ),
+      fold(
+        'Windows Security removed NOCT',
+        '<p>It isn’t a virus. NOCT’s shaders capture Roblox’s window and draw over it, as screen recorders and game overlays do, and Windows Security’s automatic guesswork can mistake that for something harmful. NOCT’s code is public, and nothing is ever loaded into Roblox. To get it back, open Windows Security → Virus &amp; threat protection → Protection history, choose NOCT and restore it. Reporting it as a mistake to <a href="https://www.microsoft.com/wdsi/filesubmission">Microsoft</a> helps everyone.</p>',
+      ),
       release.mac
-        ? `\n<p class="note">On a Mac, open the disk image, drag NOCT to Applications and open it. The first time, macOS says it can't check NOCT: open <b>System Settings → Privacy &amp; Security</b> (<b>System Preferences → Security &amp; Privacy</b> on macOS 11 and 12) and choose <b>Open Anyway</b>.</p>`
-        : ''
-    }`,
+        ? fold(
+            'My Mac can’t check NOCT',
+            '<p>Open the disk image, drag NOCT to Applications and open it. The first time, macOS says it can’t check NOCT, because Apple hasn’t notarized it yet. Open <b>System Settings → Privacy &amp; Security</b> (<b>System Preferences → Security &amp; Privacy</b> on macOS 11 and 12) and choose <b>Open Anyway</b>. If macOS says it blocked NOCT from changing Roblox, turn NOCT on under <b>App Management</b> there. NOCT then lives in the menu bar while its window is closed.</p>',
+          )
+        : '',
+      notes ? fold(`What’s new in ${esc(release.version)}`, changelogHtml(notes)) : '',
+      fold(
+        'Check your download',
+        `<p>SHA-256 of each file, released ${esc(release.date)}:</p><dl class="sums">${sums}</dl>`,
+      ),
+    ].join('\n'),
   );
 } else {
-  html = replaceBlock(html, 'nav-cta', '<a class="btn btn-primary" href="#download">Download</a>');
+  const soon = '<span class="btn main" aria-disabled="true">Coming soon</span>';
+  html = replaceBlock(html, 'hero-cta', soon);
+  html = replaceBlock(html, 'get-cta', soon);
   html = replaceBlock(
     html,
-    'hero-cta',
-    '<a class="btn btn-primary" href="#download">Download for Windows</a><a class="btn btn-primary" href="#download">Download for Mac</a>',
+    'facts',
+    [
+      fact('Windows 10 and 11', '64-bit'),
+      fact('macOS 11 or later', 'Apple silicon and Intel'),
+      fact(`Version ${esc(release.version)}`, 'Downloads appear here after the release'),
+    ].join('\n'),
   );
-  html = replaceBlock(
-    html,
-    'hero-meta',
-    '<p class="cta-meta reveal">Version ' +
-      esc(release.version) +
-      ' · Windows 10 &amp; 11 (64-bit) and macOS 11 or later</p>',
-  );
-  html = replaceBlock(
-    html,
-    'download',
-    `<div class="cta"><span class="btn soon" aria-disabled="true">Coming soon</span></div>
-<p class="note">NOCT ${esc(release.version)} downloads and checksums will appear here after the signed release.</p>`,
-  );
+  html = replaceBlock(html, 'first-run', fold('When can I get it?', '<p>As soon as the release is published.</p>'));
 }
 
 const indexPath = join(site, 'index.html');

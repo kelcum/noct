@@ -56,6 +56,9 @@ h4 {
 }
 h1 {
   font-size: var(--text-2xl);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+  line-height: 1.08;
 }
 h2 {
   font-size: var(--text-xl);
@@ -101,7 +104,7 @@ textarea {
 
 * {
   scrollbar-width: thin;
-  scrollbar-color: var(--surface-3) transparent;
+  scrollbar-color: color-mix(in srgb, var(--text) 24%, transparent) transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -90,6 +90,10 @@ impl AppPaths {
         self.config.join("history.json")
     }
 
+    pub fn playtime_file(&self) -> PathBuf {
+        self.config.join("playtime.json")
+    }
+
     pub fn datacenters_file(&self) -> PathBuf {
         self.cache.join("datacenters.json")
     }

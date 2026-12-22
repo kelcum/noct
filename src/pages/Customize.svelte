@@ -22,11 +22,13 @@
   import Badge from '../components/ui/Badge.svelte';
   import Button from '../components/ui/Button.svelte';
   import Card from '../components/ui/Card.svelte';
+  import Shelf, { type ShelfItem } from '../components/ui/Shelf.svelte';
   import Slider from '../components/ui/Slider.svelte';
   import Toggle from '../components/ui/Toggle.svelte';
   import RobloxScene from '../components/customize/RobloxScene.svelte';
   import WheelPreview from '../components/customize/WheelPreview.svelte';
   import { api } from '../lib/api';
+  import { scenes } from '../lib/scenes';
   import { invalidateBackground } from '../lib/appearance';
   import { isMac } from '../lib/platform';
   import { app } from '../lib/store.svelte';
@@ -83,6 +85,44 @@
 
   onMount(load);
 
+  type Tab = 'cursor' | 'wheel' | 'font' | 'sky' | 'sound' | 'shaders' | 'extras';
+  const asked = app.settingsSection as Tab | null;
+  let tab = $state<Tab>(asked ?? 'cursor');
+  function show(id: string) {
+    tab = id as Tab;
+    recording = false;
+    tryAt = null;
+  }
+  let shelfHeight = $state(280);
+  let sceneWidth = $state(340);
+  const wheelSize = $derived(Math.max(170, Math.min(340, shelfHeight - 26, sceneWidth - 26)));
+  const items = $derived<(ShelfItem & { id: Tab })[]>([
+    { id: 'cursor', label: 'Cursor', icon: MousePointer2, fallback: scenes.lake, position: '86% 50%' },
+    { id: 'wheel', label: 'Emote wheel', icon: LifeBuoy, fallback: scenes.dusk, position: '74% 50%' },
+    { id: 'font', label: 'Font', icon: Type, fallback: scenes.frost, position: '64% 50%' },
+    {
+      id: 'sky',
+      label: 'Sky',
+      icon: CloudSun,
+      image: view?.previews.sky,
+      fallback: scenes.valley,
+      position: '30% 50%',
+    },
+    { id: 'sound', label: 'Death sound', icon: Volume2, fallback: scenes.dusk, position: '10% 50%' },
+    ...(isMac
+      ? []
+      : [
+          {
+            id: 'shaders' as const,
+            label: 'Shaders',
+            icon: Paintbrush,
+            fallback: scenes.valley,
+            position: '79% 50%',
+          },
+        ]),
+    { id: 'extras', label: 'Extras', icon: FolderTree, fallback: scenes.frost, position: '12% 50%' },
+  ]);
+
   const SKY_ART: Record<string, string> = {
     midnight: 'linear-gradient(#04050d, #111739 60%, #1d2550)',
     sunset: 'linear-gradient(#2c2f6b, #d8667a 55%, #ffa05a)',
@@ -122,6 +162,7 @@
   function onHotkey(e: KeyboardEvent) {
     if (!recording) return;
     e.preventDefault();
+    e.stopImmediatePropagation();
     if (e.key === 'Escape') {
       recording = false;
       return;
@@ -173,8 +214,7 @@
     sliderValues = next;
   });
   function setParam(key: keyof ShaderParams, v: number, scale: number) {
-    const params = { ...shaders.params, [key]: v / scale };
-    app.saveSettings({ shaders: { params, preset: null } });
+    app.saveSettings({ shaders: { params: { [key]: v / scale }, preset: null } });
   }
   async function shaderLook(id: string) {
     const params = await app.attempt(() => api.shadersPreset(id));
@@ -228,13 +268,23 @@
     }
   }
 
-  async function run(key: string, fn: () => Promise<ModsView>) {
+  let queue: Promise<unknown> = Promise.resolve();
+  let waiting = 0;
+  function run(key: string, fn: () => Promise<ModsView>) {
+    waiting += 1;
+    const turn = queue.then(() => change(key, fn));
+    queue = turn;
+    return turn;
+  }
+
+  async function change(key: string, fn: () => Promise<ModsView>) {
     busy = key;
     const v = await app.attempt(fn);
     busy = null;
+    waiting -= 1;
     if (v) {
       view = v;
-      syncControls();
+      if (!waiting) syncControls();
       const r = v.lastReport;
       if (r?.missing.length)
         app.toast(`${r.missing.length} file(s) aren't in this Roblox version, so they were skipped.`, 'warn');
@@ -255,6 +305,9 @@
           'ok',
         );
       }
+    } else if (view) {
+      view = $state.snapshot(view) as ModsView;
+      if (!waiting) syncControls();
     }
   }
 
@@ -278,12 +331,13 @@
     run('cursor', () => api.modsSetCursor({ preset: id, scale: cursorScale, color: cfg?.cursor?.color ?? null }));
   }
 
-  function cursorRedraw(change: { scale?: number; color?: string | null; shiftLock?: boolean }) {
+  function cursorRedraw(next: { scale?: number; color?: string | null; shiftLock?: boolean }) {
     if (!cfg?.cursor) return;
-    const color = 'color' in change ? change.color : cfg.cursor.color;
-    run('cursor', () =>
-      api.modsSetCursor({ scale: change.scale ?? cursorScale, color, reuse: true, shiftLock: change.shiftLock }),
-    );
+    run('cursor', () => {
+      if (!cfg?.cursor) return api.modsGet();
+      const color = 'color' in next ? next.color : cfg.cursor.color;
+      return api.modsSetCursor({ scale: next.scale ?? cursorScale, color, reuse: true, shiftLock: next.shiftLock });
+    });
   }
 
   function tryCursor(e: PointerEvent) {
@@ -304,23 +358,25 @@
       );
   }
 
-  function wheelLook(change: { dim?: number; dividers?: boolean }) {
-    run('wheel', () => api.modsSetWheel({ ...change, accent: cfg?.emoteWheel?.accent ?? null, reuse: true }));
+  function wheelLook(next: { dim?: number; dividers?: boolean }) {
+    run('wheel', () => api.modsSetWheel({ ...next, accent: cfg?.emoteWheel?.accent ?? null, reuse: true }));
   }
 
   function wheelPreset(id: string | null) {
-    const accent = view?.config.emoteWheel?.accent ?? null;
-    if (id === null) {
-      if (accent) run('wheel', () => api.modsSetWheel({ accent }));
-      else run('wheel', () => api.modsClear('emoteWheel'));
-    } else run('wheel', () => api.modsSetWheel({ preset: id, accent }));
+    run('wheel', () => {
+      const accent = view?.config.emoteWheel?.accent ?? null;
+      if (id !== null) return api.modsSetWheel({ preset: id, accent });
+      return accent ? api.modsSetWheel({ accent }) : api.modsClear('emoteWheel');
+    });
   }
 
   function wheelAccent(accent: string | null) {
-    const src = view?.config.emoteWheel?.source;
-    if (!src && !accent) return run('wheel', () => api.modsClear('emoteWheel'));
-    if (src?.kind === 'file') return run('wheel', () => api.modsSetWheel({ accent, reuse: true }));
-    run('wheel', () => api.modsSetWheel({ preset: src?.kind === 'preset' ? src.id : undefined, accent }));
+    run('wheel', () => {
+      const src = view?.config.emoteWheel?.source;
+      if (!src && !accent) return api.modsClear('emoteWheel');
+      if (src?.kind === 'file') return api.modsSetWheel({ accent, reuse: true });
+      return api.modsSetWheel({ preset: src?.kind === 'preset' ? src.id : undefined, accent });
+    });
   }
 
   async function chooseBackground() {
@@ -350,20 +406,105 @@
 <header class="head">
   <div>
     <h1>Customize</h1>
-    <p class="muted lede">
-      Swap Roblox's cursor, emote wheel, font and death sound. NOCT backs up every original file and puts it back when
-      you switch something off. Changes take effect the next time Roblox starts.
-      {#if isMac}Before applying, files another tool changed are put back to Roblox's own.{/if}
-    </p>
   </div>
   {#if view?.robloxRunning}<Badge tone="warn" dot>Roblox is running · changes apply next launch</Badge>{/if}
 </header>
+<p class="muted lede">
+  NOCT backs up every original file and puts it back when you switch something off. Changes show the next time Roblox
+  starts.
+  {#if isMac}Before applying, files another tool changed are put back to Roblox's own.{/if}
+</p>
 
 {#if !app.install}
   <p class="note glass">Install Roblox first; customizations are applied to its files.</p>
 {/if}
 
-<div class="grid">
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <filter id="phosphor-grade" color-interpolation-filters="sRGB">
+    <feColorMatrix type="saturate" values={String(1 - shaders.params.phosphor)} />
+    <feComponentTransfer>
+      <feFuncR type="table" tableValues={ramp(0.35, 0.39)} />
+      <feFuncG type="table" tableValues={ramp(1.06, 0.04)} />
+      <feFuncB type="table" tableValues={ramp(0.56, 0.24)} />
+    </feComponentTransfer>
+  </filter>
+</svg>
+<div class="shelf-wrap" bind:clientHeight={shelfHeight}>
+  <Shelf {items} value={tab} label="What to customize" plain onchange={show}>
+    {#snippet panel(item)}
+      {#if item.id === 'cursor'}
+        <RobloxScene hideCursor onpointermove={tryCursor} onpointerleave={() => (tryAt = null)}>
+          {#if view?.previews.cursor}
+            <img
+              class="try-cursor"
+              src={view.previews.cursor}
+              alt="Current cursor"
+              width="64"
+              height="64"
+              style:left={tryAt ? `${tryAt.x}px` : '50%'}
+              style:top={tryAt ? `${tryAt.y}px` : '50%'}
+            />
+          {/if}
+          {#if !tryAt}<span class="scene-hint">Move your mouse here to try it</span>{/if}
+        </RobloxScene>
+      {:else if item.id === 'wheel'}
+        <RobloxScene bind:width={sceneWidth}>
+          <WheelPreview
+            size={wheelSize}
+            background={view?.previews.wheelBackground ?? null}
+            ring={view?.previews.wheelRing ?? null}
+            gradient={view?.previews.wheelGradient ?? null}
+            line={view?.previews.wheelLine ?? null}
+          />
+        </RobloxScene>
+      {:else if item.id === 'font'}
+        <div class="over">
+          {#if cfg?.font}
+            <div class="font-sample" style:font-family={fontFamily ? `"${fontFamily}", var(--font-sans)` : null}>
+              <span class="aa" aria-hidden="true">Aa</span>
+              <span class="lines">
+                <span>The quick brown fox jumps over the lazy dog</span>
+                <span class="digits">0123456789 · Select an Emote · Leave game?</span>
+              </span>
+            </div>
+          {:else}
+            <p class="big">Roblox's own fonts</p>
+          {/if}
+        </div>
+      {:else if item.id === 'sky'}
+        {#if !view?.previews.sky}<div class="over"><p>Roblox's sky preview isn't available.</p></div>{/if}
+        {#if busy === 'sky'}<span class="sky-busy">Building the sky…</span>{/if}
+      {:else if item.id === 'sound'}
+        <div class="over">
+          <p class="big">{cfg?.deathSound ? cfg.deathSound.name : "Roblox's default"}</p>
+          <p>Plays when your character resets or dies.</p>
+        </div>
+      {:else if item.id === 'shaders'}
+        <div class="sh-scene" style:filter={previewFilter}>
+          <RobloxScene>
+            <div class="sh-parts" aria-hidden="true">
+              <span style:--c="#e8473b" style:--h="58px"></span>
+              <span style:--c="#3b7ae8" style:--h="88px"></span>
+              <span style:--c="#f2c94c" style:--h="42px"></span>
+              <span style:--c="#3fbf6f" style:--h="70px"></span>
+              <span style:--c="#f7f7f7" style:--h="30px"></span>
+            </div>
+          </RobloxScene>
+          {#if shaders.params.vignette > 0}<span class="sh-vignette" style:opacity={shaders.params.vignette}
+            ></span>{/if}
+        </div>
+      {:else}
+        <div class="over">
+          <p class="big">Extras</p>
+          <p>NOCT's own background, and any other file you want to swap.</p>
+        </div>
+      {/if}
+      {#if !['sound', 'extras'].includes(item.id) && !tryAt}<span class="stamp">{item.label}</span>{/if}
+    {/snippet}
+  </Shelf>
+</div>
+
+{#if tab === 'cursor'}
   <Card title="Cursor" subtitle="The arrow you aim with in game" icon={MousePointer2}>
     {#snippet actions()}
       {#if app.install}<Button
@@ -383,20 +524,6 @@
           Reset
         </Button>{/if}
     {/snippet}
-    <RobloxScene height={170} hideCursor onpointermove={tryCursor} onpointerleave={() => (tryAt = null)}>
-      {#if view?.previews.cursor}
-        <img
-          class="try-cursor"
-          src={view.previews.cursor}
-          alt="Current cursor"
-          width="64"
-          height="64"
-          style:left={tryAt ? `${tryAt.x}px` : '50%'}
-          style:top={tryAt ? `${tryAt.y}px` : '50%'}
-        />
-      {/if}
-      {#if !tryAt}<span class="scene-hint">Move your mouse here to try it</span>{/if}
-    </RobloxScene>
     <div class="tiles" style:grid-template-columns={cursorColumns}>
       <button
         class="tile"
@@ -474,7 +601,9 @@
       above 100% the edges are cut off.
     </p>
   </Card>
+{/if}
 
+{#if tab === 'wheel'}
   <Card title="Emote wheel" subtitle="The radial menu on the period (.) key" icon={LifeBuoy}>
     {#snippet actions()}
       {#if app.install}<Button
@@ -494,14 +623,6 @@
           Reset
         </Button>{/if}
     {/snippet}
-    <RobloxScene height={250}>
-      <WheelPreview
-        background={view?.previews.wheelBackground ?? null}
-        ring={view?.previews.wheelRing ?? null}
-        gradient={view?.previews.wheelGradient ?? null}
-        line={view?.previews.wheelLine ?? null}
-      />
-    </RobloxScene>
     <div class="tiles">
       <button class="tile" class:sel={wheelSel === null} onclick={() => wheelPreset(null)} disabled={busy === 'wheel'}>
         <span class="tile-art roblox">R</span><span>Roblox</span>
@@ -540,7 +661,14 @@
       </div>
       <div class="field">
         <span class="small muted">Lines between slots</span>
-        <Toggle label="Lines between slots" bind:checked={wheelDividers} onchange={(v) => wheelLook({ dividers: v })} />
+        <Toggle
+          label="Lines between slots"
+          checked={wheelDividers}
+          onchange={(v) => {
+            wheelDividers = v;
+            wheelLook({ dividers: v });
+          }}
+        />
       </div>
     {/if}
     <div class="field">
@@ -569,7 +697,9 @@
       Point at the preview to see a slot highlighted. NOCT makes every size Roblox uses (small screens, PC, TV).
     </p>
   </Card>
+{/if}
 
+{#if tab === 'font'}
   <Card title="Font" subtitle="Replaces the text font across Roblox's interface" icon={Type}>
     {#snippet actions()}
       {#if app.install}<Button
@@ -590,13 +720,6 @@
         </Button>{/if}
     {/snippet}
     {#if cfg?.font}
-      <div class="font-sample" style:font-family={fontFamily ? `"${fontFamily}", var(--font-sans)` : null}>
-        <span class="aa" aria-hidden="true">Aa</span>
-        <span class="lines">
-          <span>The quick brown fox jumps over the lazy dog</span>
-          <span class="digits">0123456789 · Select an Emote · Leave game?</span>
-        </span>
-      </div>
       <p class="current">
         {view?.fontName ?? cfg.font.name}
         {#if view?.fontName && view.fontName !== cfg.font.name}<span class="faint from">· {cfg.font.name}</span>{/if}
@@ -622,7 +745,11 @@
           </Button>
         {/if}
       {/each}
-      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://fonts.google.com')}>
+      <Button
+        variant="ghost"
+        icon={ExternalLink}
+        onclick={() => app.attempt(() => api.openUrl('https://fonts.google.com'))}
+      >
         Find free fonts
       </Button>
     </div>
@@ -632,7 +759,9 @@
       that bring their own fonts keep them. Restart Roblox to see a change.
     </p>
   </Card>
+{/if}
 
+{#if tab === 'sky'}
   <Card title="Sky" subtitle="The skybox in games that don't set their own" icon={CloudSun}>
     {#snippet actions()}
       {#if app.install}<Button
@@ -652,14 +781,6 @@
           Reset
         </Button>{/if}
     {/snippet}
-    <div class="sky-view">
-      {#if view?.previews.sky}
-        <img src={view.previews.sky} alt="The sky all the way around the horizon" />
-      {:else}
-        <span class="faint small">Roblox's sky preview isn't available.</span>
-      {/if}
-      {#if busy === 'sky'}<span class="sky-busy">Building the sky…</span>{/if}
-    </div>
     <div class="tiles" style:grid-template-columns={skyColumns}>
       <button
         class="tile"
@@ -688,7 +809,11 @@
     </div>
     {#if cfg?.sky?.source.kind === 'file'}<p class="current">{cfg.sky.source.name}</p>{/if}
     <div class="row-buttons">
-      <Button variant="ghost" icon={ExternalLink} onclick={() => api.openUrl('https://polyhaven.com/hdris')}>
+      <Button
+        variant="ghost"
+        icon={ExternalLink}
+        onclick={() => app.attempt(() => api.openUrl('https://polyhaven.com/hdris'))}
+      >
         Find free 360° skies
       </Button>
     </div>
@@ -699,7 +824,9 @@
       see a change.
     </p>
   </Card>
+{/if}
 
+{#if tab === 'sound'}
   <Card title="Death sound" subtitle="Plays when your character resets or dies" icon={Volume2}>
     {#snippet actions()}
       {#if app.install}<Button
@@ -719,98 +846,107 @@
           Reset
         </Button>{/if}
     {/snippet}
-    <p class="current">{cfg?.deathSound ? cfg.deathSound.name : "Roblox's default"}</p>
-    <Button
-      icon={FilePlus}
-      loading={busy === 'sound'}
-      onclick={async () => {
-        const p = await pick('Sound', ['ogg', 'mp3']);
-        if (p) run('sound', () => api.modsSetSound(p));
-      }}
-    >
-      Choose sound…
-    </Button>
+    <div class="row-buttons">
+      <Button
+        icon={FilePlus}
+        loading={busy === 'sound'}
+        onclick={async () => {
+          const p = await pick('Sound', ['ogg', 'mp3']);
+          if (p) run('sound', () => api.modsSetSound(p));
+        }}
+      >
+        Choose sound…
+      </Button>
+    </div>
     <p class="faint xs">.ogg works best. Games with their own death sounds keep them.</p>
   </Card>
+{/if}
 
-  <Card title="NOCT background" subtitle="An image behind NOCT's window" icon={ImageIcon}>
-    {#snippet actions()}
-      {#if app.settings.appearance.background}
-        <Button
-          size="sm"
-          variant="ghost"
-          icon={RotateCcw}
-          onclick={async () => {
-            const s = await app.attempt(() => api.backgroundClear());
-            if (s) {
-              invalidateBackground();
-              app.settings = s;
-            }
-          }}
-        >
-          Remove
+{#if tab === 'extras'}
+  <div class="grid">
+    <Card title="NOCT background" subtitle="An image behind NOCT's window" icon={ImageIcon}>
+      {#snippet actions()}
+        {#if app.settings.appearance.background}
+          <Button
+            size="sm"
+            variant="ghost"
+            icon={RotateCcw}
+            onclick={async () => {
+              const s = await app.attempt(() => api.backgroundClear());
+              if (s) {
+                invalidateBackground();
+                app.settings = s;
+              }
+            }}
+          >
+            Remove
+          </Button>
+        {/if}
+      {/snippet}
+      <div class="row-buttons">
+        <Button icon={ImagePlus} loading={busy === 'bg'} onclick={chooseBackground}>
+          {app.settings.appearance.background ? 'Change image…' : 'Choose image…'}
         </Button>
-      {/if}
-    {/snippet}
-    <Button icon={ImagePlus} loading={busy === 'bg'} onclick={chooseBackground}>
-      {app.settings.appearance.background ? 'Change image…' : 'Choose image…'}
-    </Button>
-    {#if app.settings.appearance.background}
-      <div class="field">
-        <span class="small muted">Darken</span>
-        <Slider
-          label="Background dim"
-          min={0}
-          max={90}
-          step={5}
-          unit="%"
-          value={app.settings.appearance.backgroundDim}
-          onchange={(v) => app.saveSettings({ appearance: { backgroundDim: v } })}
-        />
       </div>
-      <div class="field">
-        <span class="small muted">Blur</span>
-        <Slider
-          label="Background blur"
-          min={0}
-          max={40}
-          step={2}
-          unit="px"
-          value={app.settings.appearance.backgroundBlur}
-          onchange={(v) => app.saveSettings({ appearance: { backgroundBlur: v } })}
-        />
-      </div>
-    {/if}
-    <p class="faint xs">
-      Stored as a resized copy in NOCT's settings folder, so large photos don't slow the window down.
-    </p>
-  </Card>
-
-  <Card title="Custom files" subtitle="Anything else, in Roblox's own folder layout" icon={FolderTree}>
-    {#snippet actions()}
-      <Toggle
-        label="Apply custom files"
-        checked={!!cfg?.customFiles}
-        onchange={(v) => run('custom', () => api.modsSetCustom(v))}
-      />
-    {/snippet}
-    <p class="muted small">
-      {#if isMac}
-        Put files in the folder below using the same paths as inside Roblox.app/Contents/Resources, e.g.
-        <span class="mono">content/textures/…</span>.
-      {:else}
-        Put files in the folder below using the same paths as inside Roblox's version folder, e.g.
-        <span class="mono">content\textures\…</span>.
+      {#if app.settings.appearance.background}
+        <div class="field">
+          <span class="small muted">Darken</span>
+          <Slider
+            label="Background dim"
+            min={0}
+            max={90}
+            step={5}
+            unit="%"
+            value={app.settings.appearance.backgroundDim}
+            onchange={(v) => app.saveSettings({ appearance: { backgroundDim: v } })}
+          />
+        </div>
+        <div class="field">
+          <span class="small muted">Blur</span>
+          <Slider
+            label="Background blur"
+            min={0}
+            max={40}
+            step={2}
+            unit="px"
+            value={app.settings.appearance.backgroundBlur}
+            onchange={(v) => app.saveSettings({ appearance: { backgroundBlur: v } })}
+          />
+        </div>
       {/if}
-      {view?.customFileCount ?? 0} file(s) there now.
-    </p>
-    <Button icon={FolderOpen} onclick={() => api.modsOpenCustomFolder()}>Open folder</Button>
-  </Card>
-</div>
+      <p class="faint xs">
+        Stored as a resized copy in NOCT's settings folder, so large photos don't slow the window down.
+      </p>
+    </Card>
 
-<svelte:window onkeydown={onHotkey} />
+    <Card title="Custom files" subtitle="Anything else, in Roblox's own folder layout" icon={FolderTree}>
+      {#snippet actions()}
+        <Toggle
+          label="Apply custom files"
+          checked={!!cfg?.customFiles}
+          onchange={(v) => run('custom', () => api.modsSetCustom(v))}
+        />
+      {/snippet}
+      <p class="muted small">
+        {#if isMac}
+          Put files in the folder below using the same paths as inside Roblox.app/Contents/Resources, e.g.
+          <span class="mono">content/textures/…</span>.
+        {:else}
+          Put files in the folder below using the same paths as inside Roblox's version folder, e.g.
+          <span class="mono">content\textures\…</span>.
+        {/if}
+        {view?.customFileCount ?? 0} file(s) there now.
+      </p>
+      <div class="row-buttons">
+        <Button icon={FolderOpen} onclick={() => app.attempt(() => api.modsOpenCustomFolder())}>Open folder</Button>
+      </div>
+    </Card>
+  </div>
+{/if}
 
-{#if !isMac}<section class="shaders glass">
+<svelte:window onkeydowncapture={onHotkey} />
+
+{#if !isMac && tab === 'shaders'}<section class="shaders glass">
     <div class="row top">
       <span class="ico"><Paintbrush size={16} aria-hidden="true" /></span>
       <div class="sh-titles">
@@ -842,29 +978,6 @@
     </div>
     <div class="sh-body">
       <div class="sh-preview">
-        <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-          <filter id="phosphor-grade" color-interpolation-filters="sRGB">
-            <feColorMatrix type="saturate" values={String(1 - shaders.params.phosphor)} />
-            <feComponentTransfer>
-              <feFuncR type="table" tableValues={ramp(0.35, 0.39)} />
-              <feFuncG type="table" tableValues={ramp(1.06, 0.04)} />
-              <feFuncB type="table" tableValues={ramp(0.56, 0.24)} />
-            </feComponentTransfer>
-          </filter>
-        </svg>
-        <div class="sh-scene" style:filter={previewFilter}>
-          <RobloxScene height={190}>
-            <div class="sh-parts" aria-hidden="true">
-              <span style:--c="#e8473b" style:--h="58px"></span>
-              <span style:--c="#3b7ae8" style:--h="88px"></span>
-              <span style:--c="#f2c94c" style:--h="42px"></span>
-              <span style:--c="#3fbf6f" style:--h="70px"></span>
-              <span style:--c="#f7f7f7" style:--h="30px"></span>
-            </div>
-          </RobloxScene>
-          {#if shaders.params.vignette > 0}<span class="sh-vignette" style:opacity={shaders.params.vignette}
-            ></span>{/if}
-        </div>
         <p class="faint xs">Preview is approximate; the real grade runs on your graphics card.</p>
         <div class="tiles looks">
           {#each shaderLooks as l (l.id)}
@@ -906,7 +1019,7 @@
       <Button
         variant="ghost"
         icon={ExternalLink}
-        onclick={() => api.openUrl('https://www.microsoft.com/wdsi/filesubmission')}
+        onclick={() => app.attempt(() => api.openUrl('https://www.microsoft.com/wdsi/filesubmission'))}
       >
         Report a mistake to Microsoft
       </Button>
@@ -931,27 +1044,59 @@
 {#if view?.lastReport && (view.lastReport.errors.length || view.lastReport.missing.length)}
   <section class="report glass">
     <h3>Last apply</h3>
-    {#each view.lastReport.missing as m (m)}<p class="small warn">
+    {#each view.lastReport.missing as m, i (i)}<p class="small warn">
         Not in this Roblox version: <span class="mono">{m}</span>
       </p>{/each}
-    {#each view.lastReport.errors as e (e)}<p class="small bad">{e}</p>{/each}
+    {#each view.lastReport.errors as e, i (i)}<p class="small bad">{e}</p>{/each}
   </section>
 {/if}
 
 <style>
   .head {
     display: flex;
-    align-items: flex-end;
+    align-items: center;
     justify-content: space-between;
     gap: var(--space-4);
-    margin: var(--space-2) 0 var(--space-6);
-  }
-  h1 {
-    font-size: var(--text-2xl);
+    margin: var(--space-1) 0 6px;
   }
   .lede {
-    margin-top: var(--space-2);
-    max-width: 64ch;
+    margin-bottom: var(--space-4);
+  }
+  .shelf-wrap {
+    display: grid;
+    height: clamp(260px, 40vh, 420px);
+    margin-bottom: var(--space-4);
+  }
+  .over {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    justify-content: flex-end;
+    gap: 6px;
+    padding: clamp(20px, 2.6vw, 44px);
+    border-radius: inherit;
+    background: linear-gradient(0deg, rgba(7, 17, 15, 0.94), rgba(8, 20, 16, 0.6) 46%, rgba(8, 20, 16, 0.1));
+  }
+  .big {
+    font-size: clamp(28px, 3.2vw, 50px);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+  }
+  .stamp {
+    position: absolute;
+    top: 16px;
+    left: 16px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    background: rgba(12, 26, 20, 0.86);
+    font-size: var(--text-sm);
+    font-weight: 600;
+    pointer-events: none;
   }
   .note {
     padding: var(--space-4);
@@ -962,6 +1107,7 @@
     grid-template-columns: repeat(2, 1fr);
     gap: var(--space-4);
   }
+  .shelf-wrap ~ :global(.card),
   .grid :global(.card) {
     gap: var(--space-3);
   }
@@ -1073,30 +1219,23 @@
   }
   .font-sample {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: var(--space-4);
-    padding: var(--space-4);
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background:
-      linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent), var(--surface-2);
+    gap: var(--space-2) var(--space-5);
+    max-width: 100%;
     min-width: 0;
   }
   .font-sample .aa {
-    font-size: 44px;
+    font-size: clamp(64px, 8vw, 120px);
     line-height: 1;
     color: var(--text);
   }
   .font-sample .lines {
     display: flex;
+    flex: 1 1 200px;
     flex-direction: column;
     gap: 4px;
     min-width: 0;
-  }
-  .font-sample .lines span {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
   }
   .font-sample .digits {
     color: var(--text-2);
@@ -1114,6 +1253,9 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
+  }
+  .report p {
+    overflow-wrap: anywhere;
   }
   .shaders p {
     max-width: 90ch;
@@ -1143,8 +1285,9 @@
     gap: var(--space-2);
   }
   .sh-scene {
-    position: relative;
-    border-radius: var(--radius-md);
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
     overflow: hidden;
   }
   .sh-parts {
@@ -1198,27 +1341,15 @@
     font-weight: 600;
     color: var(--text-2);
   }
+  .hotkey > :global(svg) {
+    flex: none;
+  }
   .studio summary {
     cursor: pointer;
     color: var(--text-3);
   }
   .studio .row {
     margin-top: var(--space-2);
-  }
-  .sky-view {
-    position: relative;
-    display: grid;
-    place-items: center;
-    aspect-ratio: 4 / 1;
-    overflow: hidden;
-    border-radius: var(--radius-md);
-    border: 1px solid var(--border);
-    background: var(--surface-3);
-  }
-  .sky-view img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
   }
   .sky-busy {
     position: absolute;
@@ -1250,6 +1381,17 @@
   @media (max-width: 1060px) {
     .grid {
       grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 750px) {
+    .shelf-wrap :global(.shelf) {
+      --closed: 46px;
+    }
+    .shelf-wrap :global(.spine .name) {
+      display: none;
+    }
+    .shelf-wrap :global(.spine .corner) {
+      right: 8px;
     }
   }
 </style>
